@@ -40,7 +40,9 @@
 .pcost{display:block;color:#dfbd91;font-size:12px;line-height:1.5;font-weight:400;overflow-wrap:anywhere}.pcost.entered{color:#6de5ce}.contents .priceitem{display:flex;align-items:center;justify-content:space-between;text-align:left;border-bottom:1px solid #302943;padding:11px 6px;color:#eee9fc}.contents button.priceitem:before{display:none}.priceitem:after{content:'›';color:#998bb6;font-size:20px}.priceitem:hover{background:#26213e}.priceitem span{min-width:0;overflow-wrap:anywhere}.priceitem .pcost{margin-top:5px}.rackcost{width:100%;display:flex;align-items:center;text-align:left;justify-content:space-between;padding:10px 0;background:#1c192f}.pricebox{color:#f4eeff;background:#1c192f;border:1px solid #6c5687;border-radius:15px;width:min(92vw,400px);padding:22px;max-height:90dvh}.pricebox::backdrop{background:#060413c9}.pricebox label{display:block;margin:16px 0 0;font-size:13px}.pricebox input{width:100%;margin-top:5px;font-size:16px}.estimate{padding:11px 13px;background:#141225;border-radius:8px;color:#ada4c2;font-size:13px}.estimate b{color:#ffce96;font-size:19px}.pricebox h2{margin:15px 0}.pricebox p{font-size:13px}.pricehelp{font-size:12px;color:#bbb0cf;margin:10px 0}.contents button[aria-pressed] .pcost{font-size:11px;margin-top:4px}.contents button[aria-pressed]>span{overflow-wrap:anywhere;min-width:0}
 .workbench{max-width:510px;margin:auto}.workbench h1{font-size:24px;margin:6px 0 10px}.backlink{color:#e6adcd;padding:5px 0}.stagebox{background:radial-gradient(ellipse at bottom,#5a3358,#271a40 60%,#171329);border:1px solid #5c4269;border-radius:12px;overflow:hidden;position:relative}.stagebox canvas{display:block;width:100%;max-height:255px;object-fit:contain;image-rendering:pixelated}.replay{position:absolute;top:6px;right:7px;color:#eddfff;font-size:12px;background:#150f26db;padding:7px 9px;border-radius:20px}.timeline{display:flex;gap:5px;margin:15px 0}.timeline button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-top:3px solid #49405b;color:#b1a8c9;font-size:12px}.timeline span{font:bold 12px monospace}.timeline .current{border-color:#ff84c7;color:#ff99ce;background:linear-gradient(#fc72b61c,transparent)}.timeline .done{color:#65e8d3;border-color:currentColor}.guidetext{font-size:18px;line-height:1.55;min-height:84px;display:flex;align-items:center;padding:10px 13px;background:#211b36;border-left:3px solid #ff88ca;border-radius:4px}.stepnav{margin:16px 0}.stepnav button{min-height:46px}.stepnav button:disabled{opacity:.38}.stepnav .primary{flex:1}.stepnav .chip{width:30%}
 @media(orientation:landscape) and (max-height:550px){.workbench{max-width:none;display:grid;grid-template-columns:43% 1fr;gap:5px 16px}.workbench>.row:first-child,.workbench h1,.workbench>p,.workbench>small,.workbench>.line{grid-column:1/-1}.workbench .stagebox{grid-column:1;grid-row:3/6;align-self:center}.workbench .guidetext{font-size:15px}.timeline,.stepnav{margin:0}.workbench h1{font-size:18px;margin:0}}
-.trimReplay{display:block;margin:6px auto 0;padding:7px 15px;color:#ffacd7;font-size:13px;border:1px solid #664461;border-radius:20px}.timeline{margin:9px 0}@media(orientation:landscape) and (max-height:550px){.trimReplay{grid-column:1;grid-row:6}} </style><header><button onclick="go(0)"><strong>AFTER<span>GLOW</span></strong></button><nav></nav><small id="local">● OFFLINE</small></header><main></main>
+.trimReplay{display:block;margin:6px auto 0;padding:7px 15px;color:#ffacd7;font-size:13px;border:1px solid #664461;border-radius:20px}.timeline{margin:9px 0}@media(orientation:landscape) and (max-height:550px){.trimReplay{grid-column:1;grid-row:6}} .inventoryRows{display:block}.contents .ownedrow,.contents .quickadd{display:flex;align-items:center;gap:9px;width:100%;border-bottom:1px solid #302943;padding:10px 0}.ownedtitle{flex:1;min-width:0;overflow-wrap:anywhere}.ownedtitle .pcost{margin-top:4px}.ownedtitle br{display:block}.ownedtitle br+span{margin-left:6px}.ownedrow .chip{flex:none;font-size:12px}.removeone{font-size:21px;width:38px;height:38px;color:#ffa0c6}.contents .quickadd{justify-content:space-between;color:#f8edff}.quickadd b{white-space:nowrap}.contents.selecting button{min-height:50px}.menunone{padding:22px 8px;text-align:center}.menuFamily{font-size:11px;color:#e7bd87;max-width:36%;text-align:right}.homeSearch .menuopen{white-space:nowrap}.stocktop:has(.mini) #bagq{margin-top:5px}
+@media(max-width:500px){.stocktop:has(.mini) .rackhead{display:none}.stocktop:has(.mini) .wood{margin-top:7px}.stocktop:has(.mini) .bottle{height:70px}.stocktop:has(.mini) .bottle svg{height:44px}.stock .primary{padding:9px 10px;font-size:13px}}
+</style><header><button onclick="go(0)"><strong>AFTER<span>GLOW</span></strong></button><nav></nav><small id="local">● OFFLINE</small></header><main></main>
 <script>
 const names='단맛 산미 쓴맛 술맛 탄산감'.split(' '),items='아가베100%데킬라 트리플섹 라임 쿠바산화이트럼 고운설탕 진 레몬 코냑 캄파리 스위트레드베르무트 탄산수 민트 백사탕수수설탕 콜라 프로세코 아페롤 오렌지 심플시럽'.split(' ')
 items[0]="아가베 100% 데킬라";items[3]="쿠바산 화이트 럼";items[9]="스위트 레드 베르무트";items[12]="백색 사탕수수 설탕";const sh='칵테일 잔|셰이커용 각얼음 3cm · 서빙은 얼음 없이|잔을 미리 차갑게 식혀둬.|계량한 재료를 셰이커에 넣어.|얼음을 넣고 흔든 뒤 잔에 걸러 따라.'
@@ -156,7 +158,7 @@ const D=[
 
 D.forEach((d,i)=>{d.e=catalog[i][1];d.slug=catalog[i][0];d.series=catalog[i][2]})
 const $=s=>document.querySelector(s),sample=[0,1,2,3,4,5,6,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,36,41,42,38,39,7]
-let S={bag:[...sample],ratings:{},fav:[],log:[]},page=0,tab=0,query='',stack=[],idx=0,step=0
+let S={bag:[],ratings:{},fav:[],log:[]},page=0,tab=0,query='',stack=[],idx=0,step=0
 try{Object.assign(S,JSON.parse(localStorage.afterglow1||'{}'))}catch{}
 function save(){try{localStorage.afterglow1=JSON.stringify(S)}catch{$('#local').textContent='임시 모드'}}
 function toggle(a,i){let pos=positions();a.includes(i)?a.splice(a.indexOf(i),1):a.push(i);save();render();restore(pos)}
@@ -258,12 +260,14 @@ function endDrag(e){
 for(const type of ['pointerup','pointercancel','lostpointercapture']) document.addEventListener(type,endDrag)
 function moveRail(id,sign){let r=document.getElementById(id);r.scrollBy({left:sign*(r.children[1].offsetLeft-r.children[0].offsetLeft)*Math.max(1,Math.floor(r.clientWidth/(r.children[0].offsetWidth+14))-1),behavior:'smooth'})}
 const menus={
- all:['전체 메뉴',d=>true],ready:['지금 만들 수 있어요',d=>!miss(d).length],almost:['재료 하나만 더',d=>miss(d).length===1],spark:['탄산이 있는 칵테일',d=>d.v[4]>=3],lime:['새콤한 시트러스',d=>d.v[1]>=4],dessert:['커피와 크림',d=>d.t.includes('커피')||d.t.includes('크리미한')],recent:['최근 본 칵테일',d=>S.recent?.includes(d.i)]}
+ all:['내 홈바 메뉴',d=>true],ready:['지금 만들 수 있어요',d=>!miss(d).length],almost:['재료 하나만 더',d=>miss(d).length===1],spark:['탄산이 있는 칵테일',d=>d.v[4]>=3],lime:['새콤한 시트러스',d=>d.v[1]>=4],dessert:['커피와 크림',d=>d.t.includes('커피')||d.t.includes('크리미한')],recent:['최근 본 칵테일',d=>S.recent?.includes(d.i)]}
 let menuBase='',menuIds=[],menuLeft=0
 function expand(id){
+ if(id==='almost'){go(1);tab=2;render();return}
  stack.push([page,idx,scrollY,positions()])
  menuBase='';menuLeft=0;expanded=id;page=6
  menuIds=id==='recent'?[...(S.recent||[])]:D.filter(menus[id][1]).sort((a,b)=>miss(a).length-miss(b).length||score(b)-score(a)).map(d=>d.i)
+ menuIds=menuIds.filter(i=>D[i]&&!miss(D[i]).length)
  render();scrollTo(0,0)
 }
 const menuKeys=[0,3,5,14,3,5,7,9,3,14,5,3,5,5,5,19,19,23,19,19,7,5,5,5,5,5,0,0,0,36,36,36,36,43,3,47,14,8,49,7,53,7,56,19,59,7,63,63,65,67,5,36,5,76,79,29,26,5,5,86,87,90,7,36,0,94,95,100,102,105,36,36,109,63,108,108,65,23,117,118,120,120,122,124,127,47,5,23,36,7,36,136,5,124,7,142,102,21,67,145,5,148]
@@ -274,15 +278,15 @@ function family(d){
  return Object.keys(baseKeys).find(n=>baseKeys[n].includes(k))||'기타'
 }
 function menuEntry(d){
- return `<button class=entry onclick="openD(${d.i})"><canvas data-art="${d.i}" width=110 height=92></canvas><span class=entrytext><span class=entrytitle><strong class=kn>${d.n}</strong><i></i>${statusText(d)}</span><span class=en>${d.e}</span><span class=taste>${d.t.join(' · ')}</span></span></button>`
+ return `<button class=entry onclick="openD(${d.i})"><canvas data-art="${d.i}" width=110 height=92></canvas><span class=entrytext><span class=entrytitle><strong class=kn>${d.n}</strong><i></i><span class=menuFamily>${family(d)}</span></span><span class=en>${d.e}</span><span class=taste>${d.t.join(' · ')}</span></span></button>`
 }
 function menu(){
- const data=menuIds.map(i=>D[i]),groupsHere=familyNames.filter(n=>data.some(d=>family(d)===n))
+ const data=menuIds.map(i=>D[i]).filter(d=>d&&!miss(d).length),groupsHere=familyNames.filter(n=>data.some(d=>family(d)===n))
  const rows=menuBase?data.filter(d=>family(d)===menuBase):data
  return `<div class=menubar><button onclick="back()">‹　돌아가기</button><span>${menus[expanded][0]}　<b>${rows.length}종</b></span></div>
  <article class=book><div class=mast><div class=orn>✦　 A F T E R G L O W 　✦</div><div class=script>Cocktail Menu</div><div class=orn>◆</div></div>
  <div class=genres>${['',...groupsHere].map(n=>`<button aria-pressed="${menuBase===n}" onclick="pickBase('${n}')">${n||'전체'}</button>`).join('')}</div>
- ${rows.length?`<div class=entries>${rows.map(menuEntry).join('')}</div>`:'<p>이 메뉴에 해당하는 칵테일이 없어.</p>'}
+ ${rows.length?`<div class=entries>${rows.map(menuEntry).join('')}</div>`:`<div class="menunone"><p>필수 재료가 모두 있는 칵테일만 여기에 표시돼.</p><button class=primary onclick="go(2);editBag()">＋ 재료 추가</button></div>`}
  <div class=orn>✦</div><button class=toplink onclick="window.scrollTo(0,0)">메뉴판 맨 위로 ↑</button></article>`
 }
 function pickBase(n){
@@ -292,7 +296,7 @@ function pickBase(n){
 function shelf(id,title,arr){
 if(!arr.length||expanded&&expanded!==id)return ''
 let all=expanded===id
-return `<section class=shelf id="s${id}"><div class=row><h2>${title} <small>${arr.length}</small></h2><div class=row><button class=chip onclick="expand('${id}')">${all?'← 추천으로':'전체 보기'}</button>${all?'':[-1,1].map((x,j)=>`<button class=move aria-label="${title} ${j?'다음':'이전'}" onclick="moveRail('${id}',${x})">${j?'›':'‹'}</button>`).join('')}</div></div><div id="${id}" class="${all?'grid':'rail'}" ${all?'':'tabindex="0" onscroll="sync(this)"'}>${arr.map(d=>card(d,id==='ready'?reason(d):'')).join('')}</div></section>`
+return `<section class=shelf id="s${id}"><div class=row><h2>${title} <small>${arr.length}</small></h2><div class=row><button class=chip onclick="expand('${id}')">${id==='almost'?'도감 보기':'전체 보기'}</button>${all?'':[-1,1].map((x,j)=>`<button class=move aria-label="${title} ${j?'다음':'이전'}" onclick="moveRail('${id}',${x})">${j?'›':'‹'}</button>`).join('')}</div></div><div id="${id}" class="${all?'grid':'rail'}" ${all?'':'tabindex="0" onscroll="sync(this)"'}>${arr.map(d=>card(d,id==='ready'?reason(d):'')).join('')}</div></section>`
 }
 function list(){
 let q=query.trim().toLowerCase().replaceAll(' ',''),arr=D.filter(d=>[d.n,d.e,d.slug.replaceAll('-',''),...d.t,...d.k.map(k=>items[k])].join('').toLowerCase().replaceAll(' ','').includes(q))
@@ -301,8 +305,9 @@ if(page===1)arr=arr.filter(d=>!series||d.series===series).filter(d=>!baseFilter|
 if(page===0&&!q){
 const home=$('#list')
 home.className=''
-home.innerHTML=shelf('ready','지금 만들 수 있어요',arr.filter(d=>!miss(d).length))+shelf('almost','재료 하나만 더',arr.filter(d=>miss(d).length===1))+shelf('spark','탄산이 있는 칵테일',arr.filter(d=>d.v[4]>=3))+shelf('lime','새콤한 시트러스',arr.filter(d=>d.v[1]>=4))+shelf('dessert','커피와 크림',arr.filter(d=>d.t.includes('커피')||d.t.includes('크리미한')))+shelf('recent','최근 본 칵테일',(S.recent||[]).map(i=>D[i]))
-if(!arr.some(d=>!miss(d).length)&&!expanded)home.insertAdjacentHTML('afterbegin','<div class=box>아직 재료가 모두 갖춰진 칵테일이 없어. <button class=chip onclick="go(2)">재료 추가</button></div>')
+const ready=arr.filter(d=>!miss(d).length)
+home.innerHTML=shelf('ready','지금 만들 수 있어요',arr.filter(d=>!miss(d).length))+shelf('almost','재료 하나만 더',arr.filter(d=>miss(d).length===1))+shelf('spark','탄산이 있는 칵테일',ready.filter(d=>d.v[4]>=3))+shelf('lime','새콤한 시트러스',ready.filter(d=>d.v[1]>=4))+shelf('dessert','커피와 크림',ready.filter(d=>d.t.includes('커피')||d.t.includes('크리미한')))+shelf('recent','최근 본 칵테일',(S.recent||[]).map(i=>D[i]).filter(d=>d&&!miss(d).length))
+if(!arr.some(d=>!miss(d).length)&&!expanded)home.insertAdjacentHTML('afterbegin','<div class=box><b>내 홈바를 채워봐.</b><p>재료만 고르면 만들 수 있는 칵테일이 메뉴판에 나타나. 가격은 나중에 입력해도 돼.</p><button class=chip onclick="go(2);editBag()">＋ 재료 추가</button></div>')
 draw();$$('.rail').forEach(sync);return}
 $('#list').className='grid'
 $('#list').innerHTML=arr.map(d=>card(d,page===0?reason(d):'')).join('')||'<p>해당하는 칵테일이 없어.</p>';draw()}
@@ -317,7 +322,7 @@ if(/와인|셰리|친자노|릴레/.test(n))baseKeys['와인 · 샴페인'].push
 }
 let series=''
 function library(){let count=D.filter(d=>!miss(d).length).length
-if(page===0)return `<div class=hero><canvas id=sky width=480 height=96></canvas><span class=label>MY HOME BAR　/　01</span><h1>지금 만들 수 있는 칵테일 <b>${count}종</b></h1><button class=primary onclick="go(2)">내 재료 ${S.bag.length}개 관리　→</button></div><div class=homeSearch><input id=q placeholder="⌕　이름, 재료, 향으로 검색" oninput="expanded='';query=this.value;list()"><small>카드를 좌우로 드래그　/　별점과 하트로 맞춤 추천</small><button class=menuopen onclick="expand('all')">전체 메뉴판</button></div><div id=list></div>`
+if(page===0)return `<div class=hero><canvas id=sky width=480 height=96></canvas><span class=label>MY HOME BAR　/　01</span><h1>지금 만들 수 있는 칵테일 <b>${count}종</b></h1><button class=primary onclick="go(2)">내 재료 ${S.bag.length}개 관리　→</button></div><div class=homeSearch><input id=q placeholder="⌕　이름, 재료, 향으로 검색" oninput="expanded='';query=this.value;list()"><small>카드를 좌우로 드래그　/　별점과 하트로 맞춤 추천</small><button class=menuopen onclick="expand('all')">내 메뉴판 ${count}종</button></div><div id=list></div>`
 return (page===1?'<h1>칵테일 도감 <b>102종</b></h1><select id=series class=chip onchange="series=this.value;list()"><option value="">IBA 전체 분류</option><option>The unforgettables</option><option>Contemporary Classics</option><option>New Era</option></select>':'<h1>내 기록</h1>')+`<div class=tools><div class=chips>${(page===1?['전체','제작 가능','1개 부족','탄산','새콤한','쌉쌀한']:page===3?['즐겨찾기','평가한 술','만들어 본 술']:[]).map((t,i)=>`<button class="chip ${tab===i?'on':''}" onclick="tab=${i};render()">${t}</button>`).join('')}</div><input id=q placeholder="⌕　이름, 재료, 향으로 검색" oninput="query=this.value;list()"></div>${page===0?'<p>재료가 갖춰진 순서로 보여줘. 같은 조건에선 별점과 하트를 반영해.</p>':''}${page===1?`<div class=chips style="margin-bottom:18px">${['',...Object.keys(baseKeys)].map(k=>`<button class="chip ${k===baseFilter?'on':''}" onclick="baseFilter='${k}';render()">${k||'모든 기주'}</button>`).join('')}</div>`:''}<div class=grid id=list></div>`}
 
 const groups=[["기주",[0,3,5,63,65,67,7,19,23,49,36,43,47,59,69,76,79,85,86,87,88,94,95,96,100,101,102,105,107,108,109,110,117,118,119,120,122,124,142,143,145,148,149,150]],["와인 · 베르무트",[9,14,18,29,56,84,116,127,129,134,136,137]],["주스 · 탄산 · 커피",[10,13,22,25,34,39,40,41,42,46,70,103,123]],["과일 · 허브 · 크림",[2,6,11,16,31,45,48,52,83,98,99,115,121,128,141]],["당류 · 시럽 · 소금",[4,12,17,20,24,32,33,35,66,71,72,73,74,80,82,89,104,106,112,114,126,131,132,139,140,146,147,151]],["리큐르 · 비터스",[1,8,15,21,26,27,28,30,37,38,44,50,51,53,54,55,57,58,60,61,62,64,68,75,77,78,81,90,91,92,93,97,111,113,125,130,133,135,138,144,152]]]
@@ -329,17 +334,26 @@ const paths=['M9 2h6v3h-1v5l4 4v15H6V14l4-4V5H9Z','M9 1h6v10l2 4v14H7V15l2-4Z','
 return `<svg aria-hidden="true" viewBox="0 0 24 32" width="25" height="32" style="color:${colors[i]}" shape-rendering="crispEdges"><path d="${paths[i]}" fill="currentColor" fill-opacity=".26" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d="${i===3?'M6 14h3v6H6Z':'M7 17h10v7H7ZM9 4h6v2H9Z'}"/><path fill="#fff" opacity=".8" d="M8 16h2v5H8Z"/></svg>`
 }
 function setBagTab(n){rackPage=0;bottleKey=-1;bagTab=n;bagSearch='';opened.clear();render();scrollTo(0,0)}
-function editBag(){rackPage=0;bottleKey=-1;draft=S.bag.slice();setBagTab(0)}
-function doneBag(apply){rackPage=0;if(apply){S.bag=draft;save()}draft=null;setBagTab(0)}
+function editBag(){rackPage=0;bottleKey=-1;bagUndo=S.bag.slice();draft=S.bag.slice();setBagTab(0)}
+function applyBag(next){
+ S.bag=[...new Set(next)];save();rackPage=0;bottleKey=-1
+ if(draft)draft=S.bag.slice()
+}
+function bulkBag(next){applyBag(next);bagList()}
+function quickAdd(k){applyBag([...S.bag,k]);bagList()}
+function removeOne(k){applyBag(S.bag.filter(x=>x!==k));bagList()}
+
+function doneBag(apply){rackPage=0;if(!apply&&bagUndo)applyBag(bagUndo);bagUndo=null;draft=null;setBagTab(0)}
 function changeBag(k,el){rackPage=0;
  const pos=draft.indexOf(k)
  if(pos<0)draft.push(k);else draft.splice(pos,1)
+ applyBag(draft)
  el.setAttribute('aria-pressed',pos<0)
  updateTotals()
 }
 function available(bag){return D.filter(d=>d.k.every(k=>options(d,k).some(x=>bag.includes(x)))).length}
 function updateTotals(){rack();
- const bag=draft||S.bag,n=available(bag),diff=n-available(S.bag)
+ const bag=draft||S.bag,n=available(bag),diff=n-available(draft&&bagUndo?bagUndo:S.bag)
  $('#total').innerHTML=`보유 <b>${bag.length}개</b>　·　제작 가능 <b>${n}종</b> ${diff?'('+ (diff>0?'+':'')+diff+')':''}`
  if(draft)for(let i of order){let el=$('#cnt'+i);if(el)el.textContent=groups[i][1].filter(k=>draft.includes(k)).length}
 }
@@ -397,16 +411,16 @@ function moneyDialog(k){
 }
 
 function bagList(){
- const term=bagSearch.trim().replaceAll(' ','')
+ if($('#rack'))$('#rack').hidden=!!bagSearch.trim()&&!draft;const term=bagSearch.trim().replaceAll(' ','')
  let html=''
  if(bagTab===1){
  const picks=items.map((n,k)=>[k,D.filter(d=>miss(d).length===1&&options(d,miss(d)[0]).includes(k))]).filter(([k,a])=>a.length&&items[k].replaceAll(' ','').includes(term)).sort((a,b)=>b[1].length-a[1].length)
- html=picks.map(([k,a])=>`<div class="row pick"><div>${items[k]} <b>+${a.length}종</b>${costLine(k)}<p>${a.map(d=>d.n).join(' · ')}</p></div><button class=chip onclick="S.bag.push(${k});save();bagList()">보유로 추가</button></div>`).join('')
+ html=picks.map(([k,a])=>`<div class="row pick"><div>${items[k]} <b>+${a.length}종</b>${costLine(k)}<p>${a.map(d=>d.n).join(' · ')}</p></div><button class=chip onclick="quickAdd(${k})">보유로 추가</button></div>`).join('')
  }else for(let i of order){
  const [name,keys]=groups[i],owned=keys.filter(k=>S.bag.includes(k))
- const visible=(draft?keys:owned).filter(k=>items[k].replaceAll(' ','').includes(term))
+ const visible=(draft||term?keys:owned).filter(k=>items[k].replaceAll(' ','').includes(term))
  if(!visible.length)continue
- html+=`<details class=bin ${term||opened.has(i)?'open':''} ontoggle="if(!bagSearch.trim()&&this.isConnected)this.open?opened.add(${i}):opened.delete(${i})"><summary>${icon(i)}<span class=binname>${name}<small>${draft?'전체 '+keys.length+'개':visible.map(k=>items[k]).join(' · ')}</small></span><b id=cnt${i}>${owned.length}</b></summary><div class=contents>${visible.map(k=>draft?`<button aria-pressed="${draft.includes(k)}" onclick="changeBag(${k},this)"><span>${items[k]}${costLine(k)}</span></button>`:`<button class=priceitem onclick="moneyDialog(${k})"><span>${items[k]}${costLine(k)}</span></button>`).join('')}</div></details>`
+ html+=`<details class=bin ${term||opened.has(i)?'open':''} ontoggle="if(!bagSearch.trim()&&this.isConnected)this.open?opened.add(${i}):opened.delete(${i})"><summary>${icon(i)}<span class=binname>${name}<small>${draft?'전체 '+keys.length+'개':visible.map(k=>items[k]).join(' · ')}</small></span><b id=cnt${i}>${owned.length}</b></summary><div class="contents ${draft?'selecting':'inventoryRows'}">${visible.map(k=>draft?`<button type=button aria-pressed="${draft.includes(k)}" onclick="changeBag(${k},this)">${items[k]}</button>`:S.bag.includes(k)?`<div class=ownedrow><div class=ownedtitle>${items[k]}${costLine(k)}</div><button class=chip onclick="moneyDialog(${k})">구매가</button><button class=removeone aria-label="${items[k]} 빼기" onclick="removeOne(${k})">−</button></div>`:`<button class=quickadd onclick="quickAdd(${k})"><span>${items[k]}</span><b>＋ 추가</b></button>`).join('')}</div></details>`
  }
  $('#bags').innerHTML=html||`<p class=box>${term?'일치하는 재료가 없어.':bagTab?'재료 한 개만 부족한 레시피가 없어.':'아직 등록된 재료가 없어.'}</p>`
  updateTotals()
@@ -451,12 +465,12 @@ function pickBottle(k){
 }
 
 function bar(){
-return `<section class=stock><div class=row><h1>내 홈바</h1>${draft?'<button class=chip onclick="doneBag(false)">취소</button>':'<button class=primary onclick="editBag()">＋ 재료 편집</button>'}</div>
-<div class=stocktop><div class=row><span id=total aria-live=polite></span>${draft?'<button class=primary onclick="doneBag(true)">저장</button>':'<button class=showall onclick="go(0)">추천 보기 →</button>'}</div>
+return `<section class=stock><div class=row><h1>내 홈바</h1>${draft?'<button class=chip onclick="doneBag(false)">되돌리기</button>':'<button class=primary onclick="editBag()">＋ 재료 추가 · 편집</button>'}</div>
+<div class=stocktop><div class=row><span id=total aria-live=polite></span>${draft?'<button class=primary onclick="doneBag(true)">완료</button>':'<button class=showall onclick="expand(&quot;all&quot;)">내 메뉴판 →</button>'}</div>
 ${draft?'':`<div class=sections>${['보유 재료','하나만 더 있으면'].map((s,i)=>`<button class="${i===bagTab?'chosen':''}" onclick="setBagTab(${i})">${s}</button>`).join('')}</div>`}
-${draft?'<div id=rack></div>':''}<input type=search id=bagq placeholder="${draft?'전체 153개 재료에서 검색':bagTab?'부족한 재료 검색':'내 재료 검색'}" oninput="bagSearch=this.value;bagList()"></div>
-${!draft&&!bagTab?'<div id=rack></div>':''}<p class=pricehelp>${draft||bagTab?'표시 가격은 해당 용량의 예상가 또는 입력한 구매가야.':'재료를 누르면 예상 가격대를 확인하고 내 구매가를 저장할 수 있어.'}</p><div id=bags></div>
-${draft?`<div class="row line"><button class=chip onclick="draft=[];bagList()">전체 해제</button><button class=chip onclick="draft=sample.slice();bagList()">예시 재료 불러오기</button></div><p>저장하기 전에는 취소할 수 있어.</p>`:'<p>과일은 생즙으로 쓸 수 있다고 봐. 얼음·도구·장식과 남은 용량은 제외해.</p>'}</section>`}
+${draft?'<div id=rack></div>':''}<input type=search id=bagq placeholder="${draft?'전체 153개 재료에서 검색':bagTab?'부족한 재료 검색':'전체 재료 검색 · 바로 추가'}" oninput="bagSearch=this.value;bagList()"></div>
+${!draft&&!bagTab?'<div id=rack></div>':''}<p class=pricehelp>${draft?'재료를 누르면 바로 저장돼. 다시 누르면 해제돼.':bagTab?'구매가 입력 없이 바로 추가할 수 있어.':'검색해서 바로 추가하고 − 버튼으로 뺄 수 있어. 가격은 선택 사항이야.'}</p><div id=bags></div>
+${draft?`<div class="row line"><button class=chip onclick="bulkBag([])">전체 해제</button><button class=chip onclick="bulkBag(sample)">예시 28개로 교체</button></div><p>되돌리기를 누르면 이번 편집 전 상태로 돌아가.</p>`:'<p>과일은 생즙으로 쓸 수 있다고 봐. 얼음·도구·장식과 남은 용량은 제외해.</p>'}</section>`}
 function ingredients(d){return d.k.map(k=>`<div class="row line"><span class=${has(d,k)?'ok':'no'}>${has(d,k)?'✓':'◇'} ${k===19&&options(d,k).length>1?'버번 또는 라이 위스키':items[k]}${[2,6,16].includes(k)&&!['카이피리냐','셰리 코블러'].includes(d.n)?' 생즙':''}</span><span>${d.r[k]}${typeof d.r[k]==='number'?' ml':''}</span></div>`).join('')}
 function detail(d){return `<div class=row><button onclick="back()">← 이전</button><button class=chip onclick="toggle(S.fav,idx)">${S.fav.includes(idx)?'♥ 저장됨':'♡ 즐겨찾기'}</button></div><div class=detail><section>${art(d)}<div class=quote><span class=label>BARTENDER'S NOTE</span><br>${d.q}</div>
 <div class=box>내 취향 평가<div class=row><div>${[1,2,3,4,5].map(i=>`<button class="star ${S.ratings[idx]>=i?'lit':''}" aria-label="${i}점" onclick="S.ratings[idx]=${i};save();render()">★</button>`).join('')}</div><button class=chip onclick="delete S.ratings[idx];save();render()">지우기</button></div><small>별점이 홈 추천에 바로 반영돼.</small></div></section>
@@ -739,7 +753,7 @@ function guide(d){
 }
 function render(){
 $('nav').innerHTML=['추천','도감','내 홈바','내 기록'].map((n,i)=>`<button class="${page===i||page===6&&i===0?'on':''}" onclick="go(${i})">${n}</button>`).join('')
-$('main').innerHTML=(page===2?bar():page===4?detail(D[idx]):page===5?guide(D[idx]):page===6?menu():library())+'<footer>AFTERGLOW　/　LOCAL PROTOTYPE 04.4　·　IBA 기반 102종<br>이 브라우저에만 저장돼. 재료 보유 여부 기준이며 장식과 도구는 별도로 확인해.</footer>'
+$('main').innerHTML=(page===2?bar():page===4?detail(D[idx]):page===5?guide(D[idx]):page===6?menu():library())+'<footer>AFTERGLOW　/　LOCAL PROTOTYPE 04.5　·　IBA 기반 102종<br>이 브라우저에만 저장돼. 재료 보유 여부 기준이며 장식과 도구는 별도로 확인해.</footer>'
 if(page===2){$('#bagq').value=bagSearch;bagList()}if($('#sky'))city()
 if(page===6)$('.genres').scrollLeft=menuLeft;if($('#series'))$('#series').value=series;if($('#list')){$('#q').value=query;list()}else draw()
 if(page===5)playStep()
