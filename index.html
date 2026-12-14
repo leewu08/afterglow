@@ -38,6 +38,8 @@
 @media(max-width:900px){.entries{grid-template-columns:1fr}.homeSearch small{display:none}.book{max-width:670px}.menubar{max-width:670px}}
 @media(max-width:540px){.book{padding:15px 14px}.entry canvas{width:58px;margin-left:-5px}.entry{gap:4px;padding:12px 0}.entrytitle{gap:5px}.entrytitle .kn{font-size:16px}.entrytitle .ok,.entrytitle .no{font-size:11px}.taste{font-size:12px}.en{font-size:14px}.homeSearch .menuopen{font-size:13px;padding:10px}.menubar{font-size:13px}.genres button{padding:7px 12px;font-size:13px}.homeSearch{gap:6px}}
 .pcost{display:block;color:#dfbd91;font-size:12px;line-height:1.5;font-weight:400;overflow-wrap:anywhere}.pcost.entered{color:#6de5ce}.contents .priceitem{display:flex;align-items:center;justify-content:space-between;text-align:left;border-bottom:1px solid #302943;padding:11px 6px;color:#eee9fc}.contents button.priceitem:before{display:none}.priceitem:after{content:'›';color:#998bb6;font-size:20px}.priceitem:hover{background:#26213e}.priceitem span{min-width:0;overflow-wrap:anywhere}.priceitem .pcost{margin-top:5px}.rackcost{width:100%;display:flex;align-items:center;text-align:left;justify-content:space-between;padding:10px 0;background:#1c192f}.pricebox{color:#f4eeff;background:#1c192f;border:1px solid #6c5687;border-radius:15px;width:min(92vw,400px);padding:22px;max-height:90dvh}.pricebox::backdrop{background:#060413c9}.pricebox label{display:block;margin:16px 0 0;font-size:13px}.pricebox input{width:100%;margin-top:5px;font-size:16px}.estimate{padding:11px 13px;background:#141225;border-radius:8px;color:#ada4c2;font-size:13px}.estimate b{color:#ffce96;font-size:19px}.pricebox h2{margin:15px 0}.pricebox p{font-size:13px}.pricehelp{font-size:12px;color:#bbb0cf;margin:10px 0}.contents button[aria-pressed] .pcost{font-size:11px;margin-top:4px}.contents button[aria-pressed]>span{overflow-wrap:anywhere;min-width:0}
+.workbench{max-width:510px;margin:auto}.workbench h1{font-size:24px;margin:6px 0 10px}.backlink{color:#e6adcd;padding:5px 0}.stagebox{background:radial-gradient(ellipse at bottom,#5a3358,#271a40 60%,#171329);border:1px solid #5c4269;border-radius:12px;overflow:hidden;position:relative}.stagebox canvas{display:block;width:100%;max-height:255px;object-fit:contain;image-rendering:pixelated}.replay{position:absolute;top:6px;right:7px;color:#eddfff;font-size:12px;background:#150f26db;padding:7px 9px;border-radius:20px}.timeline{display:flex;gap:5px;margin:15px 0}.timeline button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-top:3px solid #49405b;color:#b1a8c9;font-size:12px}.timeline span{font:bold 12px monospace}.timeline .current{border-color:#ff84c7;color:#ff99ce;background:linear-gradient(#fc72b61c,transparent)}.timeline .done{color:#65e8d3;border-color:currentColor}.guidetext{font-size:18px;line-height:1.55;min-height:84px;display:flex;align-items:center;padding:10px 13px;background:#211b36;border-left:3px solid #ff88ca;border-radius:4px}.stepnav{margin:16px 0}.stepnav button{min-height:46px}.stepnav button:disabled{opacity:.38}.stepnav .primary{flex:1}.stepnav .chip{width:30%}
+@media(orientation:landscape) and (max-height:550px){.workbench{max-width:none;display:grid;grid-template-columns:43% 1fr;gap:5px 16px}.workbench>.row:first-child,.workbench h1,.workbench>p,.workbench>small,.workbench>.line{grid-column:1/-1}.workbench .stagebox{grid-column:1;grid-row:3/6;align-self:center}.workbench .guidetext{font-size:15px}.timeline,.stepnav{margin:0}.workbench h1{font-size:18px;margin:0}}
 </style><header><button onclick="go(0)"><strong>AFTER<span>GLOW</span></strong></button><nav></nav><small id="local">● OFFLINE</small></header><main></main>
 <script>
 const names='단맛 산미 쓴맛 술맛 탄산감'.split(' '),items='아가베100%데킬라 트리플섹 라임 쿠바산화이트럼 고운설탕 진 레몬 코냑 캄파리 스위트레드베르무트 탄산수 민트 백사탕수수설탕 콜라 프로세코 아페롤 오렌지 심플시럽'.split(' ')
@@ -459,12 +461,165 @@ function ingredients(d){return d.k.map(k=>`<div class="row line"><span class=${h
 function detail(d){return `<div class=row><button onclick="back()">← 이전</button><button class=chip onclick="toggle(S.fav,idx)">${S.fav.includes(idx)?'♥ 저장됨':'♡ 즐겨찾기'}</button></div><div class=detail><section>${art(d)}<div class=quote><span class=label>BARTENDER'S NOTE</span><br>${d.q}</div>
 <div class=box>내 취향 평가<div class=row><div>${[1,2,3,4,5].map(i=>`<button class="star ${S.ratings[idx]>=i?'lit':''}" aria-label="${i}점" onclick="S.ratings[idx]=${i};save();render()">★</button>`).join('')}</div><button class=chip onclick="delete S.ratings[idx];save();render()">지우기</button></div><small>별점이 홈 추천에 바로 반영돼.</small></div></section>
 <section><div class=row><span class=label>${d.e.toUpperCase()}</span>${statusText(d)}</div><small>IBA · ${d.series}</small><h1>${d.n}</h1><p>#${d.t.join('　#')}</p>${names.map((n,j)=>`<div class=row style="margin:6px 0;font-size:13px">${n}<div class=bar><div style="background:#74dece;width:${d.v[j]*20}%"></div></div>${d.v[j]}/5</div>`).join('')}<h2>한 잔 분량</h2>${ingredients(d)}<p>${d.g[0]} · ${d.g[1]}</p><button class="primary wide" onclick="page=5;step=0;render();scrollTo(0,0)">단계별 제조법 보기　→</button><p><a href="https://iba-world.com/iba-cocktail/${d.slug}/" target=_blank rel=noopener>IBA 원문 ↗</a>　풍미·얼음은 앱의 제안이야. 선택 재료는 생략할 수 있어.</p></section></div><h2>비슷한 칵테일</h2><div class=grid>${matches(d).slice(0,4).map(a=>card(a,(shared(d.t,a.t).join(' · ')||'비슷한 맛의 균형')+' / '+items[menuKeys[a.i]])).join('')}</div>`}
-function guide(d){return `<button onclick="page=4;render()">← 상세 정보</button><div style="max-width:580px;margin:20px auto"><h1>${d.n}</h1>${art(d)}<div class=box><span class=label>STEP 0${step+1} / 03</span><h2>${d.g[step+2]}</h2><div class=row><button class=chip onclick="step=Math.max(0,step-1);render()">이전</button><button class=primary onclick="if(step<2)step++;else{page=4;if(!S.log.includes(idx))S.log.push(idx);save();scrollTo(0,0)}render()">${step<2?'다음 →':S.log.includes(idx)?'기록됨 · 마치기':'만들어 본 술에 저장'}</button></div></div>${d.g[0]} · ${d.g[1]}${ingredients(d)}</div>`}
+const actions={
+ chill:'잔 칠링',ice:'얼음 넣기',prep:'잔 준비',rim:'테두리 준비',rinse:'잔 헹구기',mint:'민트 섞기',muddle:'재료 으깨기',sugar:'각설탕 적시기',crush:'으깨고 얼음 채우기',load:'셰이커에 담기',shake:'셰이킹',mix:'믹싱 글라스 준비',stir:'젓기',strain:'걸러 따르기',add:'재료 붓기',fill:'잔 채우기',top:'마무리 붓기',finish:'마무리',garnish:'장식하기',layer:'층 만들기',soft:'가볍게 젓기',herb:'얼음 채우기',blendprep:'블렌더 준비',blend:'블렌딩',reserve:'따로 준비하기',dry:'얼음 없이 흔들기',steam:'커피 붓기',cream:'크림 띄우기',spoon:'시럽 섞기',ginger:'재료 으깨기',float:'위에 띄우기',soda:'탄산수 더하기',extra:'얼음 더하기',serve:'잔에 옮기기'}
+const plans=D.map(()=>['load','shake','strain'])
+function assignStages(ids,seq){for(const n of ids)plans[n]=seq.split(' ')}
+assignStages([0,4,5,6],'chill load shake+strain')
+assignStages([1],'mint herb top')
+assignStages([2,3,14,20,29,38,61,62],'ice fill soft')
+assignStages([7,8,59,90],'ice add top')
+assignStages([9,27,31,71],'add fill soft')
+assignStages([10,23,88],'shake strain top')
+assignStages([12,13,16,17,36,41,45,46,51,73,96,98],'mix stir strain')
+assignStages([15],'sugar crush fill+soft')
+assignStages([18,49,72],'load shake+strain garnish')
+assignStages([19,35,54],'muddle fill soft')
+assignStages([28],'ice fill layer')
+assignStages([32,37],'ice fill garnish')
+assignStages([34,60,95],'blendprep blend+serve garnish')
+assignStages([42],'chill add top')
+assignStages([48],'spoon shake strain')
+assignStages([52],'shake strain layer')
+assignStages([53],'rim stir strain')
+assignStages([55],'sugar fill garnish')
+assignStages([56],'fill soft extra')
+assignStages([64],'rim shake strain')
+assignStages([66],'ginger shake strain')
+assignStages([68],'steam soft cream')
+assignStages([75],'blendprep blend serve')
+assignStages([77,78],'reserve shake+strain layer')
+assignStages([79,80],'ginger shake+strain float')
+assignStages([82],'prep fill finish')
+assignStages([83],'reserve shake+strain garnish')
+assignStages([85],'add soft garnish')
+assignStages([86],'shake dry strain+soda')
+assignStages([87,89],'rinse stir strain')
+assignStages([91],'load shake strain')
+assignStages([94],'shake serve top')
+assignStages([101],'reserve blend serve')
+plans[59][2]='layer';plans[78][2]='top';plans[80][2]='top';plans[60][2]=plans[95][2]='extra'
+const stageName=x=>x.split('+').map(y=>actions[y]).join(' · ')
+let frameHandle=0
+function playStep(){
+ cancelAnimationFrame(frameHandle)
+ const el=$('#bench');if(!el)return
+ const ctx=el.getContext('2d'),d=D[idx],i=d.i,s=step,seq=plans[i][s].split('+'),start=performance.now(),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+ const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+ const dot=(x,y,a,c)=>{for(let j=-a;j<=a;j++){let w=Math.round(Math.sqrt(a*a-j*j));r(x-w,y+j,w*2+1,1,c)}}
+ const ice=(x,y)=>{r(x,y,10,10,'#b5eaffaa');r(x+1,y+1,7,7,'#98abd999');r(x,y,9,2,'#faffff');r(x,y,2,9,'#eafaff');r(x+6,y+6,3,3,'#c6eaff')}
+ const leaf=(x,y)=>{dot(x-4,y-4,5,'#4aab5e');dot(x+3,y-6,4,'#c0ef68');r(x-1,y-3,2,6,'#70c664')}
+ const star=(x,y,c)=>{r(x-3,y,7,1,c);r(x,y-3,1,7,c);r(x-1,y-1,3,3,c)}
+ function scene(a,t,final){
+  const p=Math.min(1,t*1.4),wave=Math.sin(25*t),ease=1-(1-p)**3
+  ctx.clearRect(0,0,220,126)
+  for(let f of [0,1]){
+   ctx.save();if(f){ctx.translate(220,0);ctx.scale(-1,1)}
+   for(let j=0;j<3;j++){let y=33+31*j;r(0,y,38,2,'#6d4476');r(0,y+2,38,1,'#33203f');for(let k=0;k<3;k++){let x=2+k*12,h=9+(k+j+f)%3*3,c=['#613659','#305067','#56416c'][(k+j+f)%3];r(x+2,y-h-6,4,6,c);r(x,y-h,8,h,c);r(x+1,y-h+3,6,5,'#181831');r(x+2,y-h+4,4,1,'#fff4')}}
+   ctx.restore()
+  }
+  r(0,107,220,19,'#291939');r(0,107,220,1,'#b05b99');r(0,109,220,2,'#5a305a')
+  r(66,113,88,2,'#100d20');r(83,116,54,1,d.c+'88')
+  const mixer=['load','shake','dry','ginger','spoon'].includes(a),mix=['mix','stir'].includes(a),blend=a.startsWith('blend'),shaking=['shake','dry'].includes(a)
+  const glass=d.g[0],type=mixer?'shaker':blend?'blend':mix?'mix':/록스|패션드|뮬 컵/.test(glass)?'short':/플루트/.test(glass)?'thin':/와인|고블릿|허리케인/.test(glass)?'wine':/마티니|칵테일|쿠페/.test(glass)?'v':'tall'
+  const stem=['v','thin','wine'].includes(type),y0={shaker:49,blend:34,mix:44,short:67,tall:41,thin:33,wine:40,v:46}[type],base=stem?82:blend?92:111
+  const half=y=>{let u=(y-y0)/(base-y0);return Math.round(({shaker:22-6*u,blend:25-9*u,mix:23-4*u,short:25-3*u,tall:17-2*u,thin:11-6*u,wine:19+8*Math.sin(Math.PI*u)-13*u,v:37-35*u})[type])}
+  const blank=['prep','chill','rim','ice','sugar','crush','reserve'].includes(a)
+  let fill=blank?0:({mint:.15,herb:.35,muddle:.14,ginger:.1,spoon:.18,rinse:.08,load:.44,add:.32,mix:.6,stir:.66,shake:.55,dry:.55,steam:.65,blendprep:.5,blend:.75})[a]??(final?.88:.72)
+  if(s===1&&[10,23,78,80,88,94].includes(i))fill=.54
+  const pouring=['load','add','fill','top','mix','strain','serve','steam','soda','float','layer','cream'].includes(a)
+  let prior=['top','soda','cream','float','layer'].includes(a)?.55:a==='fill'&&plans[i][0]==='add'?.27:0
+  if(pouring)fill=prior+(fill-prior)*ease
+  let liquid=d.c
+  if(i===28)liquid='#ffb13e'
+  if(i===8&&s===1)liquid='#deecaa'
+  if(i===59)liquid='#e6be64'
+  if(i===77)liquid='#edc378'
+  if(i===52)liquid='#f2e399'
+  if(a==='herb')liquid='#acdfdf'
+  if(a==='reserve'){liquid=i===77?'#931947':'#f3ce74';fill=.5}
+  const surface=base-Math.round((base-y0)*fill)
+  ctx.save()
+  if(shaking){let speed=t<.85?1:0;ctx.translate(110+wave*12*speed,73+wave*5*speed);ctx.rotate((.35+wave*.18)*speed);ctx.translate(-110,-73)}
+  if(stem){r(108,81,4,28,'#a495c9');r(109,81,1,29,'#fff');r(94,110,32,2,'#cac4fa');r(103,108,14,2,'#b59bdd')}
+  if(blend){r(91,92,38,20,'#725993');r(95,95,30,13,'#352b56');r(103,99,14,4,a==='blend'?'#7af4db':'#ee8bbf')}
+  if(i===68){r(125,55,15,3,'#b0b7cd');r(137,57,3,25,'#b0b7cd');r(125,82,14,3,'#b0b7cd')}
+  for(let y=y0;y<=base;y++){
+   let w=half(y),x=110-w
+   r(x,y,w*2,1,mixer?'#716e95':'#a7caff24')
+   if(y>=surface&&fill){
+    let color=liquid
+    if(a==='layer'&&i===28&&y>base-25*p)color='#e94747'
+    if(a==='layer'&&i!==28&&y<surface+10*p)color=i===77?'#971c48':i===59?'#713523':'#933465'
+    if(a==='cream'&&y<surface+13*p)color='#fbe8cd'
+    if(a==='float'&&y<surface+6*p)color='#ad7635'
+    r(x,y,w*2,1,color);r(x,y,w*2,1,'#2c112d35')
+    if(y===surface)r(x,y,w*2,1,'#fff9')
+   }
+   r(x,y,2,1,'#e1e4ff');r(108+w,y,2,1,'#b3a2d8')
+   if(w>6){r(x+4,y,2,1,'#fff6');r(105+w,y,3,1,'#25164344')}
+   if(y===y0||y===base)r(x,y,w*2,2,'#efe4ff')
+  }
+  if(a==='sugar'){r(105,100,10,10,'#ffefd9');r(107,100,6,3,'#c57543')}
+  if((a==='mint'||a==='muddle'||i===1||i===35)&&type!=='v'){leaf(106,106);dot(116,103,5,'#c1dd54')}
+  if(['muddle','ginger','crush'].includes(a)){let y=base-5+Math.min(0,wave*7);r(103,y-66,8,64,'#d3935e');r(102,y-6,11,7,'#996440')}
+  const cubes=i===3||a==='ice'||a==='crush'||a==='herb'||a==='rim'&&i===64||mix&&i!==51||(!blank&&!mixer&&!blend&&!stem&&!['mint','muddle','ginger','rinse','steam'].includes(a)&&!d.g[1].includes('없')&&i!==68&&i!==86&&i!==51&&i!==89&&!(s===0&&[27,31,85].includes(i)))
+  if(cubes)for(let k=0;k<3;k++){let q=['ice','crush','herb'].includes(a)?Math.min(1,Math.max(0,(t-k*.15)*2.4)):1;ice(99+k%2*12,(base-13-k*10)*q*q+10*(1-q*q))}
+  if(a==='stir'||a==='soft'||a==='spoon'){let x=110+Math.round(Math.sin(t*14)*Math.min(10,half(y0)-3));r(x,y0-23,2,base-y0+13,'#e9d8ff');dot(x+1,y0-23,3,'#ecc99b');r(x-3,Math.max(surface,y0)+2,7,1,'white')}
+  if(a==='dry'){r(93,surface-4,34,6,'#fff4dc');for(let j=0;j<10;j++)dot(95+3*j,surface-4-(j%3),2,'#fff4dc')}
+  if(shaking){r(87,45,46,5,'#e0d8fb');r(91,39,38,6,'#a5a5ce');r(96,33,28,6,'#8482ac');r(101,24,18,10,'#d7d3fb');r(99,22,22,3,'#fdf5ff');r(99,61,22,23,'#282543');r(102,64,16,16,a==='dry'?'#fff3da':d.c);star(110,72,'white')}
+  if(a==='blend'){r(82,29,56,6,'#9991ba');r(103,24,14,5,'#ded5f9');for(let k=0;k<24;k++)r(110+Math.sin(t*30+k)*14,58+k,3,2,'#fff9')}
+  ctx.restore()
+  if(pouring&&t<.78){
+   let x=110,y=y0-14
+   r(x-1,y,3,Math.max(1,surface-y),a==='cream'?'#fff6db':liquid)
+   r(x-1,y,1,surface-y,'#fff8')
+   ctx.save();ctx.translate(x,y);ctx.rotate(-.65)
+   r(-6,-5,13,5,'#fce3fd');r(-7,-15,14,11,'#b4abdb');r(-13,-37,26,24,'#74658f');r(-10,-34,4,19,'#d8cdff');r(-12,-18,24,3,liquid);ctx.restore()
+  }
+  if(i===83&&final){r(156,72,12,2,'#faf4ff');r(157,74,10,20,'#f5d679');r(161,94,2,16,'white');r(155,110,14,2,'#f5eeff')}
+  if(a==='rim'||i===0&&a==='chill')for(let k=0;k<half(y0);k++)r(110-k,y0-k%3,1,3,'#fff')
+  if(final&&p>.6){
+   const last=d.g[4],x=110+half(y0)-3,y=y0
+   if(/레몬|오렌지|라임|감귤/.test(last)){dot(x,y,10,/라임/.test(last)?'#66b74e':'#ff9340');dot(x,y,8,'#ffeba1');r(x,y-8,1,17,'white');r(x-8,y,17,1,'white')}
+   if(/민트/.test(last))leaf(105-half(y0)/2,y0)
+   if(/체리|라즈베리/.test(last))dot(113,y0+4,5,'#e03064')
+   if(i===30||i===81||i===86||i===57){let w=half(surface)-2;r(110-w,surface-3,2*w,5,i===30?'#e3b48e':'#fff4da')}
+   if(i===30)for(let k=-1;k<=1;k++)dot(110+6*k,surface-2,2,'#4b221c')
+   if(i===0||i===64)for(let k=0;k<half(y0);k++)r(110-k,y0-k%3,1,3,'#fff')
+  }
+  if(d.v[4]&&final)for(let k=0;k<10;k++)r(106+k*7%9,surface+3+(k*5+Math.round(15*(1-t)))%Math.max(4,base-surface-9),1,2,'#fffc')
+  if(final||a==='chill'){star(64,41,'#ffbce3');star(157,60,'#77eadc');star(143,21,'#fff')}
+ }
+ function tick(now){
+  if(!el.isConnected)return
+  let q=reduce?seq.length:Math.max(0,(now-start)/1050),n=Math.min(seq.length-1,Math.floor(q))
+  scene(seq[n],Math.min(1,q-n),s===2&&n===seq.length-1)
+  if(q<seq.length)frameHandle=requestAnimationFrame(tick)
+ }
+ tick(start)
+}
+function setStage(n){
+ step=n;render()
+ const top=$('.workbench').getBoundingClientRect().top
+ if(top<0)scrollBy(0,top-8)
+}
+function guide(d){
+ const plan=plans[d.i]
+ return `<section class=workbench><div class=row><button class=backlink onclick="page=4;render();scrollTo(0,0)">‹ 상세 정보</button><small>STEP 0${step+1} / 03</small></div>
+ <h1>${d.n}</h1>
+ <div class=stagebox><canvas id=bench width=220 height=126 role=img aria-label="${stageName(plan[step])}"></canvas><button class=replay onclick="playStep()" aria-label="동작 다시 보기">↻ 다시 보기</button></div>
+ <div class=timeline>${plan.map((a,n)=>`<button class="${n===step?'current':n<step?'done':''}" onclick="setStage(${n})" aria-current="${step===n?'step':'false'}"><span>${n<step?'✓':'0'+(n+1)}</span>${stageName(a)}</button>`).join('')}</div>
+ <div class=guidetext aria-live=polite>${d.g[step+2]}</div>
+ <div class="row stepnav"><button class=chip ${step?'':'disabled'} onclick="setStage(step-1)">← 이전</button><button class=primary onclick="if(step<2)setStage(step+1);else{page=4;if(!S.log.includes(idx))S.log.push(idx);save();render();scrollTo(0,0)}">${step<2?'다음 단계 →':S.log.includes(idx)?'기록됨 · 마치기':'만들어 본 술에 저장'}</button></div>
+ <p>${d.g[0]} · ${d.g[1]}</p><small>동작은 설명용이야. 시간과 분량은 제조법을 따라줘.</small>${ingredients(d)}</section>`
+}
 function render(){
 $('nav').innerHTML=['추천','도감','내 홈바','내 기록'].map((n,i)=>`<button class="${page===i||page===6&&i===0?'on':''}" onclick="go(${i})">${n}</button>`).join('')
-$('main').innerHTML=(page===2?bar():page===4?detail(D[idx]):page===5?guide(D[idx]):page===6?menu():library())+'<footer>AFTERGLOW　/　LOCAL PROTOTYPE 04.2　·　IBA 기반 102종<br>이 브라우저에만 저장돼. 재료 보유 여부 기준이며 장식과 도구는 별도로 확인해.</footer>'
+$('main').innerHTML=(page===2?bar():page===4?detail(D[idx]):page===5?guide(D[idx]):page===6?menu():library())+'<footer>AFTERGLOW　/　LOCAL PROTOTYPE 04.3　·　IBA 기반 102종<br>이 브라우저에만 저장돼. 재료 보유 여부 기준이며 장식과 도구는 별도로 확인해.</footer>'
 if(page===2){$('#bagq').value=bagSearch;bagList()}if($('#sky'))city()
 if(page===6)$('.genres').scrollLeft=menuLeft;if($('#series'))$('#series').value=series;if($('#list')){$('#q').value=query;list()}else draw()
+if(page===5)playStep()
 }
 render()
 </script></html>
