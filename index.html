@@ -48,6 +48,11 @@
 #bags .bin summary{padding:9px 12px;gap:9px}#bags .contents{padding:4px 8px;gap:2px 7px}#bags .contents .ownedrow,#bags .contents .quickadd{padding:5px 0;gap:5px}#bags .contents .quickadd span:nth-child(2){flex:1}#bags .contents.selecting button{padding:4px 0;gap:4px;min-height:46px;font-size:13px;overflow-wrap:anywhere}#bags .contents.selecting .miniArt{width:22px}.pick .miniArt+div{flex:1}.pick{padding:8px}.stock .hint{margin:5px 0}.stock .pricehelp{margin:5px 0}.stock .rackhead{min-height:31px}.stock .wood p{font-size:12px}
 .menurow{display:flex;align-items:center;border-top:1px solid #84627a60;min-width:0;gap:5px}.menurow .entry{flex:1;min-width:0;border:0}.menurow .en{overflow-wrap:anywhere}.sale{color:#f9ce94;font:600 15px Georgia,serif;white-space:nowrap;padding:12px 0;flex:none}.sale:hover{color:#fff}.menurow .entrytitle{gap:5px}.salehint{text-align:center;font-size:11px;margin:0 0 12px;color:#bc9e9b}.menurow .taste{line-height:1.5}.menurow .entrytext{min-width:0}.menurow .entrytitle .kn{overflow-wrap:anywhere}
 @media(max-width:540px){.sale{font-size:13px}.menurow canvas{width:50px}.menurow .taste{font-size:11px}.menurow .entrytitle .kn{font-size:15px}.stock .ownedtitle{font-size:13px}.stock .pcost{font-size:11px}.stock .pick{gap:5px}}
+.handoff{padding:0;background:#191329;color:#fff2ea;width:min(93vw,510px);max-height:94dvh;border:1px solid #96587e;border-radius:15px;text-align:center;box-shadow:0 15px 90px #080514cc}.handoff::backdrop{background:#060514d9;backdrop-filter:blur(5px)}.ticket{padding:22px 12px 0}.serviceTitle{color:#ff9ac8;font:12px monospace;letter-spacing:3px}.ticket h1{margin:7px 0 1px;font-size:24px}.delivered{font:italic 18px Georgia;color:#ffcc98}.handoff canvas{width:100%;display:block;image-rendering:pixelated}.receipt{padding:18px 18px 22px}.receipt p{margin:5px 0 17px;font-size:13px}.receipt button{flex:1;min-height:45px}.added.placed{display:flex;align-items:center;gap:12px;background:#1d1932;border:1px solid #80739e;text-align:left;color:#fff;box-shadow:0 8px 24px #080814a6;pointer-events:none}.placed small{display:block;color:#7af5dd;font:12px system-ui;margin-top:2px}.placed .miniArt{border-bottom:2px solid #ff8dcc}.wood .bottle svg[viewBox="0 0 24 24"]{width:66%;height:calc(var(--rh)*.48);margin-top:auto}.wood.very .bottle svg[viewBox="0 0 24 24"]{margin:0;width:72%;height:69%;align-self:center;position:relative;top:13%}.wood .bottle.landed{background:#83ffe421}.wood .bottle.landed:after{content:'✦';position:absolute;top:4px;right:3px;color:#fffac1;text-shadow:0 0 6px #ffbc38}.stock .rackhead small{letter-spacing:0;font-size:11px}.stock.searching #rack{order:4}.stock.searching{display:flex;flex-direction:column}.stock.searching #bags{order:2;flex:none}.stock.searching .pricehelp{order:1}.stock.searching>p:not(.pricehelp),.stock.searching>.row.line{order:5}.stock.searching .stocktop{z-index:3}.stock.searching #rack{width:100%}
+@keyframes placeOnShelf{0%{opacity:0;transform:translate(5px,-36px) rotate(8deg)}55%{opacity:1;transform:translate(0,0)}72%{transform:translateY(-5px) rotate(-3deg)}100%{transform:none}}
+@keyframes shineSlot{0%,100%{opacity:0;transform:scale(.3)}65%{opacity:1;transform:scale(1.2)}}
+@keyframes receiptIn{0%,60%{opacity:.2;transform:translateY(5px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){.wood .landed svg,.placed svg{animation:placeOnShelf .66s cubic-bezier(.4,0,.4,1)}.wood .landed:after{animation:shineSlot .95s both}.receipt b{display:block;animation:receiptIn 1.5s both}}
 </style><header><button onclick="go(0)"><strong>AFTER<span>GLOW</span></strong></button><nav></nav><small id="local">● OFFLINE</small></header><main></main>
 <script>
 const names='단맛 산미 쓴맛 술맛 탄산감'.split(' '),items='아가베100%데킬라 트리플섹 라임 쿠바산화이트럼 고운설탕 진 레몬 코냑 캄파리 스위트레드베르무트 탄산수 민트 백사탕수수설탕 콜라 프로세코 아페롤 오렌지 심플시럽'.split(' ')
@@ -344,9 +349,35 @@ return `<svg aria-hidden="true" viewBox="0 0 24 32" width="25" height="32" style
 }
 function setBagTab(n){bottleKey=-1;bagTab=n;bagSearch='';opened.clear();render();scrollTo(0,0)}
 function editBag(){bottleKey=-1;bagUndo=S.bag.slice();draft=S.bag.slice();setBagTab(0)}
+let waiting=new Set()
+function addedNow(added){
+ if(!added.length)return
+ for(let k of added)waiting.add(k)
+ const k=added.at(-1)
+ $('.added')?.remove()
+ const toast=document.createElement('div')
+ toast.className='added placed';toast.setAttribute('role','status')
+ toast.innerHTML=graphic(k)+'<span>'+(added.length>1?added.length+'개 재료':items[k])+' 추가됨<small>내 진열장 '+S.bag.length+'종 · 제작 가능 '+available(S.bag)+'종</small></span>'
+ document.body.append(toast)
+ setTimeout(()=>toast.remove(),1750)
+}
+const watchNew=new IntersectionObserver(list=>{
+ for(let e of list){
+  if(!e.isIntersecting||!e.target.isConnected)continue
+  const node=e.target,key=+node.dataset.slot
+  watchNew.unobserve(node)
+  if(!waiting.has(key))continue
+  node.classList.add('landed')
+  setTimeout(()=>{if(node.isConnected){waiting.delete(key);node.classList.remove('landed')}},950)
+ }
+},{threshold:.2})
+
 function applyBag(next){
+ const added=next.filter(k=>!S.bag.includes(k))
+ for(const k of waiting)if(!next.includes(k))waiting.delete(k)
+
  S.bag=[...new Set(next)];save();bottleKey=-1
- if(draft)draft=S.bag.slice()
+ if(draft)draft=S.bag.slice();addedNow(added)
 }
 function bulkBag(next){applyBag(next);bagList()}
 function quickAdd(k){applyBag([...S.bag,k]);bagList()}
@@ -420,7 +451,7 @@ function moneyDialog(k){
 }
 
 function bagList(){
- if($('#rack'))$('#rack').hidden=!!bagSearch.trim();const term=bagSearch.trim().replaceAll(' ','')
+ $('.stock').classList.toggle('searching',!!bagSearch.trim());const term=bagSearch.trim().replaceAll(' ','')
  let html=''
  if(bagTab===1){
  const picks=items.map((n,k)=>[k,D.filter(d=>miss(d).length===1&&options(d,miss(d)[0]).includes(k))]).filter(([k,a])=>a.length&&items[k].replaceAll(' ','').includes(term)).sort((a,b)=>b[1].length-a[1].length)
@@ -453,16 +484,17 @@ function bottle(k){
 }
 function rack(){
  let host=$('#rack');if(!host)return
- const bottles=(draft||S.bag).filter(k=>alcohol.has(k)),shown=bottles
+ const bottles=S.bag,shown=bottles,liquor=bottles.filter(k=>alcohol.has(k)).length;watchNew.disconnect()
  if(!bottles.includes(bottleKey))bottleKey=-1
  const width=(host.clientWidth||Math.min(innerWidth*.92,760))-6,n=bottles.length
  const target=draft?Math.max(27,46-n*.6):Math.max(37,72-6.1*Math.sqrt(n))
  const cols=Math.max(3,Math.floor(width/target)),cell=width/cols
  const very=draft||cell<46,rh=n?Math.round(very?Math.min(70,cell*1.46):Math.min(106,cell*1.32+22)):74
  const choices=bottleKey<0?[]:D.filter(d=>d.k.some(k=>options(d,k).includes(bottleKey))).sort((a,b)=>miss(a).length-miss(b).length)
- host.innerHTML=`<div class="row rackhead"><span>${draft?'진열 미리보기':'내 진열장'}　<b>${bottles.length}병</b></span></div>
-<div class="wood ${draft?'mini':''} ${very?'very':''}" style="--cols:${cols};--rh:${rh}px">${shown.map(k=>`<button type=button class="bottle ${bottleKey===k?'shine':''} ${!S.bag.includes(k)?'fresh':''}" aria-label="${items[k]}" title="${items[k]}" ${draft?'disabled':''} onclick="pickBottle(${k})">${bottle(k)}<span>${items[k]}</span></button>`).join('')||'<p>재료 편집에서 술을 고르면 여기에 병이 놓여.</p>'}</div>
-${draft?'':bottleKey<0?(bottles.length?'<p class=hint>병을 누르면 관련 레시피가 보여. 등록한 순서대로 한 종류에 한 병씩 보여.</p>':''):`<div class="box related"><div class=row><b>${items[bottleKey]} · ${choices.length}종</b><button aria-label="닫기" onclick="bottleKey=-1;rack()">✕</button></div><button class=rackcost onclick="moneyDialog(${bottleKey})">${costLine(bottleKey)}<span class=chip>구매가 편집</span></button>${choices.map(d=>`<button class="row line wide" onclick="openD(${d.i})">${d.n}${statusText(d)}</button>`).join('')}</div>`}`
+ host.innerHTML=`<div class="row rackhead"><span>${draft?'진열 미리보기':'내 진열장'}　<b>${n}종</b></span><small>주류·비터스 ${liquor} · 부재료 ${n-liquor}</small></div>
+<div class="wood ${draft?'mini':''} ${very?'very':''}" style="--cols:${cols};--rh:${rh}px">${shown.map(k=>`<button type=button class="bottle ${bottleKey===k?'shine':''} " data-slot="${k}" aria-label="${items[k]}" title="${items[k]}" ${draft?'disabled':''} onclick="pickBottle(${k})">${alcohol.has(k)?bottle(k):graphic(k).replace(/^<span class=miniArt>|<\/span>$/g,'')}<span>${items[k]}</span></button>`).join('')||'<p>재료를 고르면 여기에 하나씩 놓여.</p>'}</div>
+${draft?'':bottleKey<0?(bottles.length?'<p class=hint>재료를 누르면 가격과 관련 레시피를 볼 수 있어.</p>':''):`<div class="box related"><div class=row><b>${items[bottleKey]} · ${choices.length}종</b><button aria-label="닫기" onclick="bottleKey=-1;rack()">✕</button></div><button class=rackcost onclick="moneyDialog(${bottleKey})">${costLine(bottleKey)}<span class=chip>구매가 편집</span></button>${choices.map(d=>`<button class="row line wide" onclick="openD(${d.i})">${d.n}${statusText(d)}</button>`).join('')}</div>`}`
+ for(const item of host.querySelectorAll('[data-slot]'))if(waiting.has(+item.dataset.slot))watchNew.observe(item)
 }
 
 window.addEventListener('resize',()=>{if(page===2)rack()})
@@ -522,6 +554,7 @@ function recipeUpdate(k,yes){
  applyBag(yes?[...S.bag,k]:S.bag.filter(v=>v!==k))
  if(page===4)render();else $('.recipeItems').outerHTML=ingredients(D[idx])
  scrollTo(0,y)
+ if(yes)return
  $('.added')?.remove()
  const toast=document.createElement('div');toast.className='added';toast.setAttribute('role','status')
  toast.textContent=items[k]+(yes?' 추가됨':' 해제됨')+' · 제작 가능 '+available(S.bag)+'종'
@@ -622,9 +655,62 @@ trimFor([93],'chili')
 trimFor([95],'pine','trio')
 trimFor([99],'zest','grape')
 
-function playStep(only=false){
+function finishDrink(){
+ if(page!==5||step!==2||$('.handoff'))return
+ const d=D[idx],repeat=S.log.includes(idx)
+ if(!repeat){S.log.push(idx);save()}
+ const modal=document.createElement('dialog')
+ modal.className='handoff'
+ modal.innerHTML=`<div class="ticket"><div class="serviceTitle">✦　AFTERGLOW　✦</div><h1>${d.n}</h1><div class=delivered>${d.e}</div></div><canvas id=service width=280 height=164 role=img aria-label="${d.n} 서빙"></canvas><div class="receipt"><b>주문하신 ${d.n} 나왔습니다.</b><p>${repeat?'내 기록에 있는 메뉴':'제작 기록에 추가했어'}　·　${won(sale(d))}</p><div class=row><button class=chip id=again>↻ 다시 서빙</button><button class=primary id=closeService>마치기</button></div></div>`
+ document.body.append(modal)
+ modal.onclose=()=>{cancelAnimationFrame(frameHandle);modal.remove();page=4;render();scrollTo(0,0)}
+ modal.querySelector('#closeService').onclick=()=>modal.close()
+ modal.querySelector('#again').onclick=()=>playStep(false,true)
+ modal.showModal();playStep(false,true)
+}
+function deliver(glass,d){
+ const out=$('#service'),c=out.getContext('2d'),start=performance.now(),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ c.imageSmoothingEnabled=false
+ const R=(x,y,w,h,fill)=>{c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+ const oval=(x,y,w,h,color)=>{for(let j=-h;j<=h;j++){let dx=Math.round(w*Math.sqrt(1-(j/h)**2));R(x-dx,y+j,dx*2,1,color)}}
+ const sparkle=(x,y,v,tone)=>{if(v<1)return;R(x-v,y,v*2+1,1,tone);R(x,y-v,1,v*2+1,tone);R(x-1,y-1,3,3,'#fff')}
+ const clamp=t=>Math.max(0,Math.min(t,1))
+ function slide(now){
+  if(!out.isConnected)return
+  const sec=still?2.05:(now-start)/1000,u=clamp((sec-.16)/1.1),p=1-(1-u)**2.55
+  const bg=c.createLinearGradient(0,0,0,164)
+  bg.addColorStop(0,'#191329');bg.addColorStop(.46,'#542252');bg.addColorStop(.47,'#20162e');bg.addColorStop(1,'#49243f');R(0,0,280,164,bg)
+  for(let col=0;col<2;col++){
+   const x=col?210:0
+   for(let j=0;j<2;j++){
+    const y=34+j*33;R(x,y,70,3,'#22152e');R(x,y,70,1,'#af5287')
+    for(let k=0;k<5;k++){const xx=x+4+13*k,h=11+(k*3+j*4+col*3)%7,v=['#633863','#395369','#913e63','#4f3870'][(j+k+col)%4]
+     R(xx+2,y-h-7,4,8,v);R(xx,y-h,8,h,v);R(xx+1,y-h+4,6,5,'#f6b59855');R(xx+1,y-h+1,1,h-3,'#fff3')}
+   }
+  }
+  for(let j=0;j<6;j++){let y=78+3*j*j;R(0,y,280,1,'#a9547844');R((j*53)%220,y+2,50,1,'#ffa37522')}
+  R(0,77,280,2,'#e879ae');R(0,80,280,1,'#7c356d')
+  for(let j=0;j<18;j++)R((j*37)%278,84+j*4,9+j%9,1,'#f379ac27')
+  const handoff=clamp(sec/.42),co=140+Math.round(195*(1-handoff)**3)
+  oval(co,142,62,13,'#150f23');oval(co,139,60,12,'#c48a69');oval(co,138,57,11,'#322039');oval(co,138,51,9,'#875065');oval(co,138,49,8,'#372240')
+  const x=Math.round(-42+182*p),y=Math.round(88+49*p),z=.58+.61*p
+  oval(x,y+2,Math.round(34*z),Math.round(5*z),'#110d20ad')
+  if(u>0&&u<.87)for(let j=0;j<3;j++)R(x-54-j*8,y-4-j*7,Math.ceil(27*(1-u)),1,'#ffdfb699')
+  c.drawImage(glass,Math.round(x-110*z),Math.round(y-112*z),Math.round(220*z),Math.round(126*z))
+  if(sec>1.02){
+   for(let j=0;j<6;j++){
+    const v=clamp((sec-1.02-j*.09)/.54),r=still?3:Math.round(5*Math.sin(Math.PI*v))
+    sparkle(140+(j%2?1:-1)*(57+j*5),[54,87,104,43,76,61][j]-v*12,r,j%2?'#ff96d3':'#70fff2')
+   }
+  }
+  if(sec<2.05)frameHandle=requestAnimationFrame(slide)
+ }
+ slide(start)
+}
+
+function playStep(only=false,serving=false){
  cancelAnimationFrame(frameHandle)
- const el=$('#bench');if(!el)return
+ const el=serving?document.createElement('canvas'):$('#bench');if(!el)return;if(serving){el.width=220;el.height=126}
  const ctx=el.getContext('2d'),d=D[idx],i=d.i,s=step,seq=plans[i][s].split('+'),start=performance.now(),reduce=!only&&matchMedia('(prefers-reduced-motion:reduce)').matches
  const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
  const dot=(x,y,a,c)=>{for(let j=-a;j<=a;j++){let w=Math.round(Math.sqrt(a*a-j*j));r(x-w,y+j,w*2+1,1,c)}}
@@ -718,13 +804,14 @@ function playStep(only=false){
  function scene(a,t,final,elapsed){
   const p=Math.min(1,t*1.4),wave=Math.sin(25*t),ease=1-(1-p)**3
   ctx.clearRect(0,0,220,126)
-  for(let f of [0,1]){
+  if(!serving){for(let f of [0,1]){
    ctx.save();if(f){ctx.translate(220,0);ctx.scale(-1,1)}
    for(let j=0;j<3;j++){let y=33+31*j;r(0,y,38,2,'#6d4476');r(0,y+2,38,1,'#33203f');for(let k=0;k<3;k++){let x=2+k*12,h=9+(k+j+f)%3*3,c=['#613659','#305067','#56416c'][(k+j+f)%3];r(x+2,y-h-6,4,6,c);r(x,y-h,8,h,c);r(x+1,y-h+3,6,5,'#181831');r(x+2,y-h+4,4,1,'#fff4')}}
    ctx.restore()
   }
   r(0,107,220,19,'#291939');r(0,107,220,1,'#b05b99');r(0,109,220,2,'#5a305a')
   r(66,113,88,2,'#100d20');r(83,116,54,1,d.c+'88')
+  }
   const mixer=['load','shake','dry','ginger','spoon'].includes(a),mix=['mix','stir'].includes(a),blend=a.startsWith('blend'),shaking=['shake','dry'].includes(a)
   const glass=d.g[0],type=mixer?'shaker':blend?'blend':mix?'mix':/록스|패션드|뮬 컵/.test(glass)?'short':/플루트/.test(glass)?'thin':/와인|고블릿|허리케인/.test(glass)?'wine':/마티니|칵테일|쿠페/.test(glass)?'v':'tall'
   const stem=['v','thin','wine'].includes(type),y0={shaker:49,blend:34,mix:44,short:67,tall:41,thin:33,wine:40,v:46}[type],base=stem?82:blend?92:111
@@ -770,7 +857,7 @@ function playStep(only=false){
   if(['muddle','ginger','crush'].includes(a)){let y=base-5+Math.min(0,wave*7);r(103,y-66,8,64,'#d3935e');r(102,y-6,11,7,'#996440')}
   const cubes=i===3||a==='ice'||a==='crush'||a==='herb'||a==='rim'&&i===64||mix&&i!==51||(!blank&&!mixer&&!blend&&!stem&&!['mint','muddle','ginger','rinse','steam'].includes(a)&&!d.g[1].includes('없')&&i!==68&&i!==86&&i!==51&&i!==89&&!(s===0&&[27,31,85].includes(i)))
   if(cubes)for(let k=0;k<3;k++){let q=['ice','crush','herb'].includes(a)?Math.min(1,Math.max(0,(t-k*.15)*2.4)):1;ice(99+k%2*12,(base-13-k*10)*q*q+10*(1-q*q))}
-  if(a==='stir'||a==='soft'||a==='spoon'){let x=110+Math.round(Math.sin(t*14)*Math.min(10,half(y0)-3));r(x,y0-23,2,base-y0+13,'#e9d8ff');dot(x+1,y0-23,3,'#ecc99b');r(x-3,Math.max(surface,y0)+2,7,1,'white')}
+  if(!serving&&(a==='stir'||a==='soft'||a==='spoon')){let x=110+Math.round(Math.sin(t*14)*Math.min(10,half(y0)-3));r(x,y0-23,2,base-y0+13,'#e9d8ff');dot(x+1,y0-23,3,'#ecc99b');r(x-3,Math.max(surface,y0)+2,7,1,'white')}
   if(a==='dry'){r(93,surface-4,34,6,'#fff4dc');for(let j=0;j<10;j++)dot(95+3*j,surface-4-(j%3),2,'#fff4dc')}
   if(shaking){r(87,45,46,5,'#e0d8fb');r(91,39,38,6,'#a5a5ce');r(96,33,28,6,'#8482ac');r(101,24,18,10,'#d7d3fb');r(99,22,22,3,'#fdf5ff');r(99,61,22,23,'#282543');r(102,64,16,16,a==='dry'?'#fff3da':d.c);star(110,72,'white')}
   if(a==='blend'){r(82,29,56,6,'#9991ba');r(103,24,14,5,'#ded5f9');for(let k=0;k<24;k++)r(110+Math.sin(t*30+k)*14,58+k,3,2,'#fff9')}
@@ -791,7 +878,7 @@ function playStep(only=false){
   }
   if(d.v[4]&&final)for(let k=0;k<10;k++)r(106+k*7%9,surface+3+(k*5+Math.round(15*(1-t)))%Math.max(4,base-surface-9),1,2,'#fffc')
   if(final)garnish(elapsed,y0,surface,half(y0))
-  if(final||a==='chill'){star(64,41,'#ffbce3');star(157,60,'#77eadc');star(143,21,'#fff')}
+  if(!serving&&(final||a==='chill')){star(64,41,'#ffbce3');star(157,60,'#77eadc');star(143,21,'#fff')}
  }
  function tick(now){
   if(!el.isConnected)return
@@ -801,6 +888,7 @@ function playStep(only=false){
   scene(seq[n],Math.min(1,q-n),s===2&&n===seq.length-1,dt-wait)
   if(dt<Math.max(only?0:seq.length*1050,wait+drawTime))frameHandle=requestAnimationFrame(tick)
  }
+ if(serving){scene(seq.at(-1),1,true,drawTime+100);deliver(el,d);return}
  tick(start)
 }
 function setStage(n){
@@ -815,12 +903,12 @@ function guide(d){
  <div class=stagebox><canvas id=bench width=220 height=126 role=img aria-label="${stageName(plan[step])}"></canvas><button class=replay onclick="playStep()" aria-label="동작 다시 보기">↻ 다시 보기</button></div>
  ${step===2&&garnishes[d.i]?'<button class="trimReplay" onclick="playStep(true)">✦　가니시만 다시 보기　↻</button>':''}<div class=timeline>${plan.map((a,n)=>`<button class="${n===step?'current':n<step?'done':''}" onclick="setStage(${n})" aria-current="${step===n?'step':'false'}"><span>${n<step?'✓':'0'+(n+1)}</span>${stageName(a)}</button>`).join('')}</div>
  <div class=guidetext aria-live=polite>${d.g[step+2]}</div>
- <div class="row stepnav"><button class=chip ${step?'':'disabled'} onclick="setStage(step-1)">← 이전</button><button class=primary onclick="if(step<2)setStage(step+1);else{page=4;if(!S.log.includes(idx))S.log.push(idx);save();render();scrollTo(0,0)}">${step<2?'다음 단계 →':S.log.includes(idx)?'기록됨 · 마치기':'만들어 본 술에 저장'}</button></div>
+ <div class="row stepnav"><button class=chip ${step?'':'disabled'} onclick="setStage(step-1)">← 이전</button><button class=primary onclick="if(step<2)setStage(step+1);else finishDrink()">${step<2?'다음 단계 →':S.log.includes(idx)?'기록됨 · 서빙하기':'기록하고 서빙하기'}</button></div>
  <p>${d.g[0]} · ${d.g[1]}</p><small>동작은 설명용이야. 시간과 분량은 제조법을 따라줘.</small>${ingredients(d)}</section>`
 }
 function render(){
 $('nav').innerHTML=['추천','도감','내 홈바','내 기록'].map((n,i)=>`<button class="${page===i||page===6&&i===0?'on':''}" onclick="go(${i})">${n}</button>`).join('')
-$('main').innerHTML=(page===2?bar():page===4?detail(D[idx]):page===5?guide(D[idx]):page===6?menu():library())+'<footer>AFTERGLOW　/　LOCAL PROTOTYPE 04.6　·　IBA 기반 102종<br>이 브라우저에만 저장돼. 재료 보유 여부 기준이며 장식과 도구는 별도로 확인해.</footer>'
+$('main').innerHTML=(page===2?bar():page===4?detail(D[idx]):page===5?guide(D[idx]):page===6?menu():library())+'<footer>AFTERGLOW　/　LOCAL PROTOTYPE 04.7　·　IBA 기반 102종<br>이 브라우저에만 저장돼. 재료 보유 여부 기준이며 장식과 도구는 별도로 확인해.</footer>'
 if(page===2){$('#bagq').value=bagSearch;bagList()}if($('#sky'))city()
 if(page===6)$('.genres').scrollLeft=menuLeft;if($('#series'))$('#series').value=series;if($('#list')){$('#q').value=query;list()}else draw()
 if(page===5)playStep()
