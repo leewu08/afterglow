@@ -73,6 +73,11 @@
 .sorting .board:after{content:"";position:absolute;inset:-6px 0}
 .related .row button{flex-shrink:0}
 @media(max-width:350px){.stock .rackhead{flex-wrap:wrap;gap:5px}}
+.mixLink{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 15px;background:linear-gradient(110deg,#362043,#21213e);border:1px solid #884776;border-radius:8px;margin:5px 0 12px;font-weight:750;color:#ff9cd1}.mixLink small,.mScene:before{color:#82e9e1;font:bold 12px monospace;letter-spacing:2px}
+.mLab{max-width:940px;margin:auto}.mixBoard{display:grid;grid-template-columns:1fr 1fr;gap:15px}.mSide,.mScene{min-width:0;border-radius:12px}.mSide{padding:14px;border:1px solid #463555;background:#191627;overflow-wrap:anywhere}.mScene{background:repeating-linear-gradient(0deg,#10081b22 0 2px,transparent 2px 4px),radial-gradient(ellipse at 50% 60%,#803766,#271732 68%);position:relative;display:grid;place-items:center;overflow:hidden}.mScene:before{content:'MIX LAB';position:absolute;top:12px;left:14px}.mixCup{width:100%;height:205px}.mMethods{display:flex;gap:5px;margin:10px 0}.mMethods button,#mixStock button{border:1px solid #41345a;background:#221e36;border-radius:6px;padding:7px;flex:1;font-size:14px}.mMethods .lit,#mixStock .used{border-color:#66e4ce;background:#1a383e;color:#83efdd}
+#mixLines{min-height:57px;max-height:177px;overflow:auto;margin-bottom:12px}.mLine{display:flex;align-items:center;gap:4px;padding:4px 0;font-size:14px}.mLine span{flex:1;min-width:0;padding-left:6px}.mLine button{width:30px;background:#302944;height:32px;border-radius:5px}.mLab input{background:#100e20;border:1px solid #514165;min-width:0;padding:7px;border-radius:5px;flex:1;width:0}.mLine input{flex:none;width:52px;text-align:center;padding:5px;appearance:textfield}.mLine input::-webkit-inner-spin-button{appearance:none}.mLine small{min-width:30px}.mLab button:disabled{opacity:.48}.mLab #mixGo{flex:1}#mixStock{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-top:12px;max-height:440px;overflow:auto}#mixStock button{display:grid;justify-items:center;align-content:start;gap:5px;font-size:13px;word-break:normal}#mixStock button:hover{border-color:#ff87c7}#mixStock .miniArt,#mixStock .miniArt svg{height:44px;width:40px}.mBook,.mixAgain{margin-top:20px}.mBook summary{cursor:pointer;color:#81f7de}.mLab p{font-size:13px;color:#bcb3d4}.resultMix .mixCup{height:285px}.served{animation:mServe .65s both}.served.m2{animation:mShake .15s 4,mServe .5s .6s}.served.m1{animation:mStir .4s 2,mServe .5s .8s}.pourMix{animation:mPour .52s forwards}
+@keyframes mPour{0%{transform:translateY(-110px)}80%{opacity:1}100%{opacity:0}}@keyframes mServe{from{transform:translateY(-18px) scale(.76)}to{transform:none}}@keyframes mShake{25%{transform:translateX(-18px) rotate(-12deg)}75%{transform:translateX(18px) rotate(12deg)}}@keyframes mStir{25%{transform:translate(10px,-5px)}75%{transform:translate(-10px,5px)}}
+@media(max-width:720px){.mixBoard{grid-template-columns:1fr;gap:9px}.mSide{padding:9px}.mixCup{height:133px}.resultMix .mixCup{height:185px}#mixStock{grid-template-columns:repeat(4,minmax(0,1fr));max-height:285px}#mixLines{max-height:122px;min-height:35px}.mMethods button{font-size:13px;padding:6px 2px}.mLine{font-size:12px}.mLab h1{font-size:22px}.mLab .row{gap:6px}}
 </style><header><button onclick="go(0)"><strong>AFTER<span>GLOW</span></strong></button><nav></nav><small id="local">● OFFLINE</small></header><main></main>
 <script>
 const names='단맛 산미 쓴맛 술맛 탄산감'.split(' '),items='아가베100%데킬라 트리플섹 라임 쿠바산화이트럼 고운설탕 진 레몬 코냑 캄파리 스위트레드베르무트 탄산수 민트 백사탕수수설탕 콜라 프로세코 아페롤 오렌지 심플시럽'.split(' ')
@@ -698,7 +703,7 @@ function pickBottle(k){
 
 function bar(){
 return `<section class=stock><div class=row><h1>내 홈바</h1>${draft?'<button class=chip onclick="doneBag(false)">되돌리기</button>':'<button class=primary onclick="editBag()">＋ 재료 추가 · 편집</button>'}</div>
-<div class=stocktop><div class=row><span id=total aria-live=polite></span>${draft?'<button class=primary onclick="doneBag(true)">완료</button>':'<button class=showall onclick="expand(&quot;all&quot;)">내 메뉴판 →</button>'}</div>
+${draft?'':'<button class=mixLink onclick="enterMix()"><small>✦ MIX LAB</small>한 잔 만들기 →</button>'}<div class=stocktop><div class=row><span id=total aria-live=polite></span>${draft?'<button class=primary onclick="doneBag(true)">완료</button>':'<button class=showall onclick="expand(&quot;all&quot;)">내 메뉴판 →</button>'}</div>
 ${draft?'':`<div class=sections>${['보유 재료','하나만 더 있으면'].map((s,i)=>`<button class="${i===bagTab?'chosen':''}" onclick="setBagTab(${i})">${s}</button>`).join('')}</div>`}
 <input type=search id=bagq placeholder="${draft?'전체 153개 재료에서 검색':bagTab?'부족한 재료 검색':'전체 재료 검색 · 바로 추가'}" oninput="bagSearch=this.value;bagList()"></div>
 ${!bagTab?'<div id=rack></div>':''}<p class=pricehelp>${draft?'재료를 누르면 바로 저장돼. 다시 누르면 해제돼.':bagTab?'구매가 입력 없이 바로 추가할 수 있어.':'검색해서 바로 추가하고 − 버튼으로 뺄 수 있어. 가격은 선택 사항이야.'}</p><div id=bags></div>
@@ -1096,12 +1101,132 @@ function guide(d){
  <div class="row stepnav"><button class=chip ${step?'':'disabled'} onclick="setStage(step-1)">← 이전</button><button class=primary onclick="if(step<2)setStage(step+1);else finishDrink()">${step<2?'다음 단계 →':S.log.includes(idx)?'기록됨 · 서빙하기':'기록하고 서빙하기'}</button></div>
  <p>${d.g[0]} · ${d.g[1]}</p><small>동작은 설명용이야. 시간과 분량은 제조법을 따라줘.</small>${ingredients(d)}</section>`
 }
+let mix=[],mixMode=0,mixIce=true,mixDone=false,mixFilter='',mixSaved=false
+const mixModes=['빌드','스터','셰이크']
+const mixUnits={4:'tsp',11:'줄기',12:'tsp',20:'개',21:'대시',24:'tsp',30:'바스푼',31:'장',33:'꼬집',39:'샷',62:'대시',68:'대시',71:'대시',72:'방울',73:'꼬집',74:'꼬집',77:'바스푼',78:'대시',99:'조각',104:'tsp',115:'조각',121:'개',126:'바스푼',131:'대시',132:'방울',141:'조각',152:'방울'}
+function mixColor(k){
+ const n=items[k]
+ return /민트|라임|바질|그린/.test(n)?'#89ea86':/캄파리|베리|레드|로쏘|그레나딘|토마토|타바스코|고추/.test(n)?'#ee355c':/레몬|파인애플|꿀/.test(n)?'#ffe566':/자몽|오렌지|아페롤|패션/.test(n)?'#ff8c3c':/커피|깔루아|콜라|에스프레소/.test(n)?'#783f42':/버번|위스키|골드|다크|코냑|스카치|브랜디|비터스|진저/.test(n)?'#da803a':/크림|난백|우유/.test(n)?'#fff1d9':/비올레트|뮈르/.test(n)?'#a875ed':alcohol.has(k)?'#accdf6':'#a6f3ec'
+}
+function mixWeight({k,a}){return a*({샷:30,tsp:5,바스푼:5,방울:.2,꼬집:.3,조각:5}[mixUnits[k]]||1)}
+function mixHue(){
+ let sum=0,rgb=[0,0,0]
+ for(const m of mix){const col=mixColor(m.k),w=mixWeight(m)*(col==='#accdf6'||col==='#a6f3ec'?.22:1);sum+=w;rgb.forEach((_,i)=>rgb[i]+=w*parseInt(col.slice(1+i*2,3+i*2),16))}
+ return 'rgb('+rgb.map(x=>Math.round(x/(sum||1))).join(',')+')'
+}
+function mixRank(){
+ return D.map(d=>{
+  let rest=[...mix],pairs=[]
+  for(const k of [...d.k].sort((a,b)=>options(d,a).length-options(d,b).length)){
+   let p=rest.find(m=>m.k===k)||rest.find(m=>options(d,k).includes(m.k))
+   if(p){pairs.push([p,k]);rest.splice(rest.indexOf(p),1)}
+  }
+  const full=!rest.length&&pairs.length===d.k.length
+  const liquids=pairs.filter(([m,k])=>typeof d.r[k]==='number'&&!mixUnits[m.k])
+  const diff=liquids.reduce((s,[m,k])=>s+Math.abs(m.a-d.r[k])/Math.max(m.a,d.r[k]),0)/Math.max(1,liquids.length)
+  return {d,full,score:pairs.length/(d.k.length+rest.length)-diff*.08,exact:full&&liquids.length===pairs.length&&!diff&&pairs.every(([m,k])=>m.k===k),count:pairs.length}
+ }).sort((a,b)=>Number(b.full)-Number(a.full)||Number(b.exact)-Number(a.exact)||b.score-a.score)[0]
+}
+function mixGlass(drop,hit){
+ const sum=mix.reduce((s,m)=>s+mixWeight(m),0),level=sum?Math.min(111,18+sum*.58):0
+ let y=150
+ const layers=mix.map(m=>{let h=level*mixWeight(m)/sum;y-=h;return '<rect x="55" y="'+y+'" width="110" height="'+(h+.4)+'" fill="'+mixColor(m.k)+'"/>'}).join('')
+ const c=hit?.exact?hit.d.c:mixHue()
+ return `<svg class="mixCup ${mixDone?'served m'+mixMode:''}" viewBox="0 0 220 186" role="img" aria-label="제조 중인 잔">
+ <defs><clipPath id="insideMix"><path d="M62 30H158L148 150H72Z"/></clipPath></defs>
+ <ellipse cx="110" cy="163" rx="65" ry="8" fill="#100e22"/><ellipse cx="110" cy="161" rx="56" ry="5" fill="#a06aaa"/>
+ <path d="M57 28H163L152 158H68Z" stroke="#ddd8ff" stroke-width="3" fill="#a9d9ff22"/>
+ <g clip-path="url(#insideMix)">${mixDone?'<rect x="57" y="'+y+'" width="110" height="'+level+'" fill="'+c+'"/>':layers}
+ ${mixIce?[[81,125,14],[119,120,-17],[96,89,29]].map(([x,b,r])=>`<rect x="${x}" y="${b-Math.max(0,level-65)*.75}" width="29" height="29" rx="4" fill="#defaff55" stroke="#e4ffffaa" stroke-width="2" transform="rotate(${r} ${x+14} ${b-Math.max(0,level-65)*.75+14})"/>`).join(''):''}
+ ${mixDone&&mixMode===2?'<rect x="55" y="'+(y-6)+'" width="110" height="9" fill="#ffeeda"/>':''}</g>
+ <path d="M65 36L74 139M151 42L146 99" stroke="#fff9" stroke-width="4"/>
+ ${drop!=null?'<path class="pourMix" d="M111 0V'+y+'" stroke="'+mixColor(drop)+'" stroke-width="6"/>':''}
+ ${mixDone?'<path d="M136 60L179 6" stroke="#ffd394" stroke-width="3"/><circle cx="161" cy="28" r="12" fill="#fa4671"/><circle cx="157" cy="24" r="3" fill="#ffe6db"/>':''}</svg>`
+}
+function mixStock(){
+ const box=$('#mixStock');if(!box)return
+ const keys=S.bag.filter(k=>((S.nick[k]||'')+items[k]).toLowerCase().replaceAll(' ','').includes(mixFilter.toLowerCase().replaceAll(' ','')))
+ box.innerHTML=keys.map(k=>`<button class="${mix.some(m=>m.k===k)?'used':''}" onclick="pourMix(${k})">${graphic(k)}<span>${displayItem(k)}</span></button>`).join('')||'<p>일치하는 재료가 없어.</p>'
+}
+function pourMix(k){
+ if(mixDone||!S.bag.includes(k))return
+ let m=mix.find(x=>x.k===k)
+ if(!m){m={k,a:0};mix.push(m)}
+ m.a=Math.min(999,m.a+(mixUnits[k]?1:[2,6,17,35].includes(k)?15:30))
+ refreshMix(k)
+ $('#mixLines').scrollTop=$('#mixLines').scrollHeight
+}
+function adjustMix(i,delta,val){
+ let m=mix[i]
+ if(delta===null)mix.splice(i,1)
+ else m.a=Math.max(.1,Math.min(999,Math.round((val?+val:m.a+delta*(mixUnits[m.k]?1:5))*10)/10||1))
+ refreshMix()
+}
+function newMix(){mix=[];mixMode=0;mixIce=true;mixDone=false;mixSaved=false;mixFilter='';render();scrollTo(0,0)}
+function mixFinish(){if(mix.length<2)return;mixDone=true;mixSaved=false;render();scrollTo(0,0)}
+function refreshMix(drop){
+ const b=$('#mixLines'),sy=b.scrollTop
+ b.innerHTML=mix.map(({k,a},i)=>`<div class=mLine><span style="border-left:3px solid ${mixColor(k)}">${displayItem(k)}</span><button onclick="adjustMix(${i},-1)" ${a<=(mixUnits[k]?1:5)?'disabled':''}>−</button><input type=number step=".1" min=".1" max="999" aria-label="${displayItem(k)} 분량" value="${a}" oninput="if(this.valueAsNumber>0){mix[${i}].a=Math.max(.1,Math.min(999,Math.round(this.valueAsNumber*10)/10));document.getElementById('mixView').innerHTML=mixGlass()}" onblur="this.value=mix[${i}]?.a||1" ><small>${mixUnits[k]||'ml'}</small><button onclick="adjustMix(${i},1)">＋</button><button aria-label="빼기" onclick="adjustMix(${i},null)">×</button></div>`).join('')||'<p>홈바에서 재료를 눌러 잔에 담아봐.</p>'
+ b.scrollTop=sy
+ $('#mixView').innerHTML=mixGlass(drop)
+ $('#mixCaution').hidden=!(mixMode===2&&mix.some(m=>/탄산|콜라|진저에일|진저 비어|샴페인|스파클링|프로세코|소다/.test(items[m.k])))
+ $('#mixGo').disabled=mix.length<2
+ $('#mixGo').textContent=mix.length<2?'재료 '+(2-mix.length)+'종 더 넣기':'한 잔 완성하기'
+ mixStock()
+}
+function mixSummary(list){return list.map(({k,a})=>displayItem(k)+' '+a+(mixUnits[k]||'ml')).join(' · ')}
+function saveMix(){
+ if(mixSaved)return
+ const title=$('#mixName').value.trim()||$('#mixName').placeholder
+ S.creations??=[];S.creations.unshift({title,recipe:structuredClone(mix),mode:mixMode,ice:mixIce});save();mixSaved=true;render()
+}
+function replayMix(i){
+ const r=S.creations[i]
+ if(!r.recipe.every(m=>S.bag.includes(m.k)))return
+ mix=structuredClone(r.recipe);mixMode=r.mode;mixIce=r.ice;mixDone=false;mixSaved=false;mixFilter='';render();scrollTo(0,0)
+}
+function mixBook(){
+ return S.creations?.length?`<details class=mBook><summary>나의 레시피 · ${S.creations.length}잔</summary>${S.creations.map((r,i)=>{
+ const missing=r.recipe.filter(m=>!S.bag.includes(m.k))
+ return `<div class="box"><div class=row><b>${escPrice(r.title)}</b><button class=chip onclick="replayMix(${i})" ${missing.length?'disabled':''}>불러오기</button></div><p>${mixModes[r.mode]} · ${r.ice?'얼음 있음':'얼음 없음'}<br>${mixSummary(r.recipe)}</p>${missing.length?'부족한 재료 · '+missing.map(m=>items[m.k]).join(', '):''}<button onclick="if(confirm('이 레시피를 삭제할까?')){S.creations.splice(${i},1);save();render()}">삭제</button></div>`}).join('')}</details>`:''
+}
+function mixResult(){
+ const h=mixRank(),d=h.d,base=mix.find(m=>groups[0][1].includes(m.k))||mix[0]
+ const title=h.exact?d.n:h.full?d.n+' 변주':items[base.k]+' '+['믹스','블렌드','클라우드'][mixMode]
+ return `<div class="mixBoard resultMix"><div class=mScene>${mixGlass(null,h)}</div><div class=mSide><b>${h.exact?'도감 발견 · 재료와 계량 일치':h.full?'도감과 재료 구성 일치':'나만의 창작 칵테일'}</b>
+ <h2>${title}</h2><p>${mixModes[mixMode]} · ${mixIce?'얼음 있음':'얼음 없음'}<br>${mixSummary(mix)}</p>
+ ${h.count?`<button class=chip onclick="openD(${d.i})">${h.full?'도감에서 확인':'가장 가까운 레시피'} · ${d.n} ↗</button>`:''}
+ <p>${h.exact?d.q:h.full?'분량이나 대체 재료가 원본과 다를 수 있어.':h.count?d.n+' 재료 '+d.k.length+'종 중 '+h.count+'종이 겹쳐.':'도감에 없는 조합이야.'}</p>
+ ${h.exact?"":mixNotes()}${mixSaved?'<b>✓ 나의 레시피에 저장했어</b>':`<div class=row><input id=mixName placeholder="${title}" maxlength=40 aria-label="한 잔의 이름"><button class=primary onclick="saveMix()">저장</button></div>`}
+ <div class="row mixAgain"><button class=chip onclick="mixDone=false;render()">분량 조정</button><button class=primary onclick="newMix()">새 잔 만들기</button></div></div></div>`
+}
+function mixPage(){
+ const top='<div class=row><h1>한 잔 만들기</h1><button class=chip onclick="go(2)">내 홈바 ↗</button></div>'
+ if(S.bag.length<2)return top+'<div class=box><p>내 홈바에 재료를 두 종류 이상 등록하면 시작할 수 있어.</p><button class=primary onclick="go(2);editBag()">재료 고르기</button></div>'+mixBook()
+ return '<section class=mLab>'+top+(mixDone?mixResult():`<div class=mixBoard><div class=mSide><div class=mScene id=mixView></div>
+ <div class=mMethods>${mixModes.map((n,i)=>`<button class="${mixMode===i?'lit':''}" onclick="mixMode=${i};render()">${n}</button>`).join('')}<button class="${mixIce?'lit':''}" onclick="mixIce=!mixIce;render()">❄ 얼음</button></div>
+ <p id=mixCaution hidden>탄산 재료는 셰이크가 끝난 뒤 잔에 따로 넣어.</p><div id=mixLines></div><div class=row><button class=chip onclick="newMix()">비우기</button><button class=primary id=mixGo onclick="mixFinish()"></button></div></div>
+ <div class=mSide><div class=row><b>내 재료 · ${S.bag.length}종</b><input type=search aria-label="보유 재료 찾기" placeholder="재료 찾기" value="${escPrice(mixFilter)}" oninput="mixFilter=this.value;mixStock()"></div><div id=mixStock></div></div></div>`)+mixBook()+'<p>가상 제조라 보유 재료는 줄지 않아. 색과 장식은 연출이며 도감 비교는 재료와 ml 계량을 기준으로 해. 실제 제조법은 도감에서 확인해.</p></section>'
+}
+function enterMix(){
+ $('.added')?.remove()
+ if(mix.some(m=>!S.bag.includes(m.k)))mixDone=false
+ mix=mix.filter(m=>S.bag.includes(m.k));if(mix.length<2)mixDone=false
+ go(7)
+}
+function mixNotes(){
+ const cues=[[/라임|레몬|자몽/,'산미'],[/민트|바질|샤르트뢰즈/,'허브 향'],[/진저|생강|후추|고추|타바스코/,'알싸한 끝맛'],[/캄파리|비터스|아페롤/,'쌉쌀한 여운'],[/커피|깔루아|에스프레소/,'커피 향'],[/꿀|시럽|설탕|넥타/,'단맛'],[/크림|우유|난백/,'부드러운 질감'],[/파인애플|패션프루트|코코넛/,'열대 과일 향'],[/오렌지|트리플섹|쿠앵트로/,'오렌지 향'],[/탄산|콜라|진저|샴페인|스파클링|프로세코|소다/,'탄산감'],[/버번|위스키|코냑/,'오크 향'],[/^진$|드라이 진/,'주니퍼 향']]
+ const notes=new Set()
+ for(const m of [...mix].sort((a,b)=>mixWeight(b)-mixWeight(a)))for(const [re,n] of cues)if(re.test(items[m.k]))notes.add(n)
+ return notes.size?'<p><b>예상 특징</b>　'+[...notes].slice(0,4).join(' · ')+'</p>':''
+}
+
 function render(){
-$('nav').innerHTML=['추천','도감','내 홈바','내 기록'].map((n,i)=>`<button class="${page===i||page===6&&i===0?'on':''}" onclick="go(${i})">${n}</button>`).join('')
-$('main').innerHTML=(page===2?(layout?layoutPage():bar()):page===4?detail(D[idx]):page===5?guide(D[idx]):page===6?menu():library())+'<footer>AFTERGLOW　/　LOCAL PROTOTYPE 04.9　·　IBA 기반 102종<br>이 브라우저에만 저장돼. 재료 보유 여부 기준이며 장식과 도구는 별도로 확인해.</footer>'
+$('nav').innerHTML=['추천','도감','내 홈바','내 기록'].map((n,i)=>`<button class="${page===i||page===7&&i===2||page===6&&i===0?'on':''}" onclick="go(${i})">${n}</button>`).join('')
+$('main').innerHTML=(page===7?mixPage():page===2?(layout?layoutPage():bar()):page===4?detail(D[idx]):page===5?guide(D[idx]):page===6?menu():library())+'<footer>AFTERGLOW　/　LOCAL PROTOTYPE 05.0　·　IBA 기반 102종<br>이 브라우저에만 저장돼. 재료 보유 여부 기준이며 장식과 도구는 별도로 확인해.</footer>'
 if(page===2&&layout)rack();else if(page===2){$('#bagq').value=bagSearch;bagList()}if($('#sky'))city()
 if(page===6)$('.genres').scrollLeft=menuLeft;if($('#series'))$('#series').value=series;if($('#list')){$('#q').value=query;list()}else draw()
-if(page===5)playStep()
+if(page===5)playStep();if($("#mixLines"))refreshMix()
 }
 render()
 </script></html>
