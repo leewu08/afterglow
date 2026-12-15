@@ -28,7 +28,7 @@ const nextGroups = [
 ];
 const nextCriteria = Object.fromEntries(nextGroups.flatMap(([,rows])=>rows.map(c=>[c.id,c])));
 const nextOpposites = [['sweet-low','sweet-high'],['sour-low','sour-high'],['bitter-low','bitter-high'],['light','strong'],['smooth','strong'],['similar','different']];
-let nextReference=null, nextSelected=[];
+let nextReference=null, nextAnswers=[];
 function nextLabel(c,reference){return reference?c.label:c.absolute||c.label;}
 function nextChoice(selected,id,reference){
   const c=Object.hasOwn(nextCriteria,id)?nextCriteria[id]:null;
@@ -42,6 +42,8 @@ function nextSimilarity(d,reference){
   return .65*(1-d.v.reduce((s,x,i)=>s+Math.abs(x-reference.v[i]),0)/25)+.25*overlap(d.t,reference.t)+.1*overlap(d.k,reference.k);
 }
 function nextMeasure(d,c,reference){
+  if(c.feedbackTag){const present=d.t.includes(c.feedbackTag),ok=c.keep===present;return {ok,value:ok?1:0,reason:c.feedbackTag+' 태그 '+(present?'있음':'없음')};}
+  if(c.feedbackAxis!=null){const previous=reference.v[c.feedbackAxis],current=d.v[c.feedbackAxis],delta=current-previous,ok=c.dir===0?delta===0:delta*c.dir>0;const target=Math.max(0,Math.min(5,previous+c.dir));return {ok,value:1-Math.abs(current-target)/5,reason:names[c.feedbackAxis]+' '+previous+' → '+current+'/5'};}
   if(c.tags){const found=c.tags.filter(t=>d.t.includes(t));return {ok:found.length>0,value:found.length?1:0,reason:found.join(' · ')};}
   if('similar' in c){const similarity=nextSimilarity(d,reference);return {ok:c.similar?similarity>=.65:similarity<=.4,value:c.similar?similarity:1-similarity,reason:'맛·향·재료 유사도 '+Math.round(similarity*100)+'점'};}
   if(c.axes){const avg=c.axes.reduce((s,i)=>s+d.v[i],0)/c.axes.length;return {ok:avg<=2,value:1-avg/5,reason:'산미·쓴맛·술맛 평균 '+avg.toFixed(1)+'/5'};}
@@ -50,8 +52,8 @@ function nextMeasure(d,c,reference){
   const ok=relative?c.dir*(current-previous)>0:c.dir>0?current>=4:current<=2;
   return {ok,value:c.dir>0?current/5:1-current/5,reason:names[c.axis]+' '+(relative?previous+' → ':'')+current+'/5'};
 }
-function recommendNext({recipes=D,bag=S.bag,prefs=S.preferences||{},reference=null,selected=[],take=3}={}){
-  const criteria=[...new Set(selected)].filter(id=>Object.hasOwn(nextCriteria,id)).map(id=>nextCriteria[id]).filter(c=>reference||!('similar' in c));
+function recommendNext({recipes=D,bag=S.bag,prefs=S.preferences||{},reference=null,selected=[],feedback=null,take=3}={}){
+  const criteria=feedback??[...new Set(selected)].filter(id=>Object.hasOwn(nextCriteria,id)).map(id=>nextCriteria[id]).filter(c=>reference||!('similar' in c));
   const candidates=recipes.filter(d=>d&&d.i!==reference?.i&&Array.isArray(d.v)&&d.v.length===5&&missingFor(d,bag,prefs).length===0);
   if(!criteria.length)return {available:candidates.length,full:0,rows:[]};
   const ranked=candidates.map(d=>{
@@ -59,35 +61,59 @@ function recommendNext({recipes=D,bag=S.bag,prefs=S.preferences||{},reference=nu
     return {d,checks,count:checks.filter(c=>c.ok).length,strength:checks.reduce((s,c)=>s+c.value,0)};
   }).sort((a,b)=>b.count-a.count||b.strength-a.strength||a.d.i-b.d.i);
   const full=ranked.filter(r=>r.count===criteria.length).length;
-  return {available:candidates.length,full,rows:ranked.filter(r=>r.count>0).slice(0,take)};
+  const matched=ranked.filter(r=>r.count>0);
+  return {available:candidates.length,full,rows:(feedback&&!matched.length?ranked:matched).slice(0,take)};
 }
+// One question at a time. Pick the most prominent measured traits, plus at most
+// one distinctive tag. Tags describe presence, not intensity.
+const nextAxisQuestions=[
+  ['음료가 달았나요?','달았어요','좋았어요','슴슴했어요'],
+  ['음료가 셨나요?','셨어요','좋았어요','좀 더 새콤했으면'],
+  ['음료가 썼나요?','썼어요','좋았어요','좀 더 쌉쌀했으면'],
+  ['술맛이 강했나요?','강했어요','좋았어요','좀 더 진했으면'],
+  ['탄산감은 어땠나요?','톡 쏘았어요','좋았어요','탄산이 부족했어요'],
+];
+const nextSignatureTags=['크리미한','민트','스모키','커피','초콜릿','코코넛','우디','플로럴','바닐라','생강','스파이시','너티','아몬드','토마토','감칠맛','짭짤한'];
+function nextQuestions(reference){
+  if(!reference)return [
+    {title:'어떤 맛이 끌리나요?',answers:['달콤하게','새콤하게','쌉쌀하게'],criteria:['sweet-high','sour-high','bitter-high'].map(id=>nextCriteria[id])},
+    {title:'술맛은 어느 정도가 좋나요?',answers:['가볍게','상관없어요','묵직하게'],criteria:[nextCriteria.light,null,nextCriteria.strong]},
+  ];
+  const axes=[0,1,2,3,4].sort((a,b)=>reference.v[b]-reference.v[a]||a-b);
+  const tag=nextSignatureTags.find(t=>reference.t.includes(t));
+  const count=tag&&reference.v[axes[1]]<3?1:2;
+  const chosen=axes.slice(0,count);
+  if(!tag&&reference.v[axes[2]]>=4)chosen.push(axes[2]);
+  const questions=chosen.map(axis=>{const [title,...answers]=nextAxisQuestions[axis];return {title,answers,criteria:[-1,0,1].map(dir=>({id:'axis-'+axis,label:names[axis]+(dir<0?' 줄이기':dir>0?' 늘리기':' 유지'),feedbackAxis:axis,dir}))};});
+  if(tag){const trait=tag==='크리미한'?'크리미한 질감':tag==='짭짤한'?'짭짤한 맛':tag+' 풍미';questions.push({title:trait+(trait.endsWith('풍미')?'는':'은')+' 어땠나요?',answers:['부담스러웠어요','좋았어요','잘 모르겠어요'],criteria:[{id:'tag',label:tag+' 특징 피하기',feedbackTag:tag,keep:false},{id:'tag',label:tag+' 특징 유지',feedbackTag:tag,keep:true},null]});}
+  return questions;
+}
+function nextFeedback(reference,answers){return nextQuestions(reference).slice(0,answers.length).map((q,i)=>q.criteria[answers[i]]).filter(Boolean);}
 function nextOpen(id=null){
   nextReference=Number.isInteger(id)&&D[id]?id:null;
-  nextSelected=[];
+  nextAnswers=[];
   menuOpen('next');
 }
-function nextToggle(id){
-  nextSelected=nextChoice(nextSelected,id,D[nextReference]);
-  // Update in place to retain keyboard focus and scroll position.
-  document.querySelectorAll('[data-next-choice]').forEach(b=>b.setAttribute('aria-pressed',String(nextSelected.includes(b.dataset.nextChoice))));
-  $('#nextResults').innerHTML=nextOutput();
-  draw();
+function nextAnswer(answer,step){
+  const questions=nextQuestions(D[nextReference]||null);
+  if(step!==nextAnswers.length||step>=questions.length||![0,1,2].includes(answer))return;
+  nextAnswers.push(answer);render();scrollTo(0,0);
+  $('#nextPrompt')?.focus({preventScroll:true});
 }
-function nextReset(){nextSelected=[];render();}
-function nextOutput(){
-  const reference=D[nextReference]||null;
-  const result=recommendNext({reference,selected:nextSelected});
-  const summary=`<p class="nextSummary">즉시 제작 가능 ${result.available}종 · 선택 ${nextSelected.length}개</p>`;
-  if(!nextSelected.length)return summary+'<p>원하는 기호를 하나 이상 선택하면 바로 추천합니다.</p>';
+function nextPrevious(){if(nextAnswers.length){nextAnswers.pop();render();$('#nextPrompt')?.focus({preventScroll:true});}}
+function nextReset(){nextAnswers=[];render();scrollTo(0,0);$('#nextPrompt')?.focus({preventScroll:true});}
+function nextOutput(reference){
+  const feedback=nextFeedback(reference,nextAnswers);
+  const result=recommendNext({reference,feedback});
+  const summary=`<p class="nextSummary">즉시 제작 가능 ${result.available}종</p>`;
   if(!result.available)return summary+'<p>현재 재료로 제작 가능한 다른 메뉴가 없습니다.</p><button class="chip" onclick="go(2)">보유 재료 관리</button>';
-  if(!result.rows.length)return summary+'<p>선택 조건을 충족하는 메뉴가 없습니다. 기호를 바꿔 보세요.</p>';
-  return summary+`<p>${result.full?'모든 조건 충족 '+result.full+'종':'모든 조건을 충족하는 메뉴가 없어 일부 조건을 충족하는 메뉴를 표시합니다.'}</p>`+
+  if(!result.rows.length)return summary+'<p>추천 조건이 없습니다. 다시 답변해 주세요.</p>';
+  return summary+`<p>${result.full?'모든 조건 충족 '+result.full+'종':result.rows.some(r=>r.count>0)?'모든 조건을 충족하는 메뉴가 없어 일부 조건을 충족하는 메뉴를 표시합니다.':'조건을 충족하는 메뉴가 없어 가장 가까운 후보를 표시합니다.'}</p>`+
     result.rows.map(r=>`<article class="nextResult"><div class="nextArt">${art(r.d)}</div><div class="nextInfo"><button class="nextTitle" onclick="openD(${r.d.i})">${escapeText(r.d.n)}　›</button><small>조건 ${r.count}/${r.checks.length} 충족 · 제작 가능</small>${r.checks.map(c=>`<div class="nextReason ${c.ok?'nextMet':'nextUnmet'}">${c.ok?'✓':'−'} ${escapeText(c.label)}${c.reason?' · '+escapeText(c.reason):''}${c.ok?'':' (미충족)'}</div>`).join('')}</div></article>`).join('');
 }
 function nextDrinkView(){
-  const reference=D[nextReference]||null;
-  return menuGroup('지금 원하는 느낌',`<p>${reference?'기준 메뉴: '+escapeText(reference.n)+' · 맛 비교':'기준 메뉴 없음 · 맛의 강도 기준'}</p><p>원하는 항목만 선택하세요. 결과는 즉시 갱신되며 내 취향 기록에는 영향을 주지 않습니다.</p>`+
-    nextGroups.filter(([n])=>reference||n!=='변화').map(([n,criteria])=>`<div class="nextGroup"><h3>${escapeText(n)}</h3><div class="nextChips">${criteria.map(c=>`<button class="chip" data-next-choice="${c.id}" aria-pressed="${nextSelected.includes(c.id)}" onclick="nextToggle('${c.id}')">${escapeText(nextLabel(c,reference))}</button>`).join('')}</div></div>`).join('')+
-    '<button class="chip nextReset" onclick="nextReset()">선택 초기화</button><p>술맛은 등록된 감각 수치이며 실제 도수가 아닙니다. 향은 등록된 태그를 기준으로 합니다.</p>')+
-    menuGroup('추천 메뉴 · 최대 3종','<div id="nextResults" aria-live="polite">'+nextOutput()+'</div>');
+  const reference=D[nextReference]||null,questions=nextQuestions(reference),step=nextAnswers.length;
+  const intro=`<p class="nextContext">${reference?'직전 메뉴 · '+escapeText(reference.n):'지금 원하는 메뉴'}</p>`;
+  if(step<questions.length){const q=questions[step];return menuGroup('Next Drink',intro+`<div class="nextProgress" aria-label="질문 ${step+1}/${questions.length}">${questions.map((_,i)=>`<span class="${i<=step?'active':''}"></span>`).join('')}</div><p class="nextStep">${step+1} / ${questions.length}</p><h3 id="nextPrompt" tabindex="-1">${escapeText(q.title)}</h3><div class="nextAnswers">${q.answers.map((a,i)=>`<button class="chip" data-next-answer="${i}" onclick="nextAnswer(${i},${step})">${escapeText(a)}</button>`).join('')}</div>${step?'<button class="chip nextReset" onclick="nextPrevious()">이전 질문</button>':''}`);}
+  return menuGroup('다음 메뉴 추천',intro+`<div id="nextResults" aria-live="polite">${nextOutput(reference)}</div><div class="nextActions"><button class="chip" onclick="nextPrevious()">이전 질문</button><button class="chip" onclick="nextReset()">다시 답하기</button></div><p>등록된 맛 수치와 태그를 이용한 추정입니다. 실제 도수나 향의 강도를 측정하지 않으며 취향 기록에는 저장하지 않습니다.</p>`);
 }
