@@ -1,0 +1,258 @@
+.detailNav,
+.marks,
+.photoTools,
+.editPart {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.detailNav button,
+.portions button {
+  background: #211f34;
+  color: #86d5ff;
+  min-width: 42px;
+  min-height: 40px;
+  border-radius: 10px;
+  padding: 2px 10px;
+  font-size: 19px;
+}
+.drinkTitle {
+  font-size: 22px;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.marks {
+  margin: 12px 0 0;
+  gap: 4px;
+  padding: 7px;
+  background: #1b192c;
+  border: 1px solid #383451;
+  border-radius: 12px 12px 0 0;
+}
+.marks button,
+.photoTools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 650;
+  font-size: 13px;
+  min-height: 42px;
+  color: #b1adc3;
+  border-radius: 8px;
+}
+.marks button {
+  flex: 1;
+}
+.marks button:last-child {
+  flex: 0 0 36px;
+  background: #302d45;
+  letter-spacing: 2px;
+}
+.marks svg,
+.photoTools svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.marks [aria-pressed="true"] {
+  color: #ffd37d;
+  background: #4a392c;
+}
+.marks [data-mark="tasted"][aria-pressed="true"] {
+  color: #68ecd4;
+  background: #163b38;
+}
+.marks [data-mark="fav"][aria-pressed="true"] {
+  color: #ff8abf;
+  background: #48243c;
+}
+.marks [aria-pressed="true"]:not([data-mark="tasted"]) svg {
+  fill: currentColor;
+}
+.journal {
+  background: #161525;
+  padding: 15px;
+  border: 1px solid #383451;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+}
+.journal h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.journal p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+}
+.photoTools button {
+  color: #8fd5ff;
+  padding: 0 8px;
+}
+.photoTools button[hidden] {
+  display: none;
+}
+.tastingEntry {
+  border-top: 1px solid #36324a;
+  padding: 12px 0;
+}
+.tastingEntry time {
+  color: #a7a3c2;
+  font: 13px monospace;
+}
+.tastingEntry .chip {
+  padding: 5px 10px;
+}
+.notePhoto {
+  width: 100%;
+  margin-top: 10px;
+}
+.notePhoto img {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.recipeSheet {
+  color: #f3efff;
+  background: #1c1a2e;
+  width: min(94vw, 540px);
+  border: 1px solid #4a4566;
+  border-radius: 16px;
+  padding: 0 18px 20px;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.recipeSheet::backdrop {
+  background: #090819c9;
+}
+body:has(.recipeSheet[open]) {
+  overflow: hidden;
+}
+.sheetHead {
+  position: sticky;
+  top: 0;
+  background: #1c1a2e;
+  z-index: 2;
+  border-bottom: 1px solid #393650;
+  margin-bottom: 12px;
+  padding: 12px 0;
+}
+.sheetHead h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.sheetHead button {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.noteForm,
+.moreActions {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.noteForm :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: white;
+  background: #131220;
+  border-radius: 8px;
+  padding: 10px;
+  border: 1px solid #494264;
+  margin-top: 5px;
+  box-sizing: border-box;
+}
+.noteForm textarea {
+  resize: vertical;
+}
+.noteForm .primary {
+  margin-left: auto;
+}
+.noteForm .primary:disabled {
+  opacity: 0.45;
+}
+.noteForm .notice {
+  color: #8be7d6;
+  margin: 0;
+}
+.recipeSheet img {
+  width: 100%;
+  max-height: 65dvh;
+  object-fit: contain;
+  border-radius: 10px;
+}
+#eraseNote,
+#restoreDrink {
+  color: #ff99ad;
+}
+.moreActions button {
+  text-align: left;
+  padding: 14px 8px;
+  border-bottom: 1px solid #393650;
+}
+.moreActions button:after {
+  content: "›";
+  color: #88dafa;
+  float: right;
+}
+.editPart select {
+  flex: 2;
+}
+.editPart input {
+  flex: 1;
+}
+.editPart button {
+  width: 32px;
+  flex: none;
+}
+.drinkSteps,
+.bigDrink ol {
+  padding-left: 22px;
+  line-height: 1.75;
+}
+.bigDrink {
+  font-size: 19px;
+  width: min(94vw, 720px);
+}
+.bigDrink canvas {
+  height: 34dvh;
+}
+.bigDrink .ingredient span {
+  font-size: 18px;
+  opacity: 1;
+}
+.detail h1,
+.info h3,
+.quote,
+.drinkSteps {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .recipeSheet {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  .marks button[data-mark] {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    padding: 6px 0;
+  }
+  .journal {
+    padding: 12px;
+  }
+}

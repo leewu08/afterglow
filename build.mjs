@@ -16,6 +16,7 @@ const styles = [
   "storage",
   "bar",
   "recipes",
+  "journal",
 ];
 // 기존 인라인 이벤트 핸들러가 참조하는 함수의 이름과 초기화 순서를 유지한다.
 const scripts = [
@@ -37,6 +38,8 @@ const scripts = [
   "guide",
   "mix",
   "bar",
+  "journal",
+  "recipe-tools",
   "app",
 ];
 
@@ -132,6 +135,9 @@ export function build() {
       JSON.stringify(templates).replaceAll("<", "\\u003c") +
       ";",
     boot,
+    "const appConfig = " +
+      JSON.stringify(JSON.parse(read("src/config.json"))) +
+      ";",
     ...scripts.map(
       (name) => "// src/js/" + name + ".js\n" + read("src/js/" + name + ".js"),
     ),

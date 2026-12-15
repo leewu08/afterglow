@@ -171,7 +171,7 @@ function card(d, note = "") {
       page === 0
         ? view("components/match-meter", { percent: ingredientMatch(d) })
         : "",
-    note: note ? "<p>" + note + "</p>" : "",
+    note: note ? "<p>" + escapeText(note) + "</p>" : "",
     heart: S.fav.includes(d.i) ? "♥" : "♡",
   });
 }
@@ -404,7 +404,15 @@ for (let k = 69; k < items.length; k++) {
 }
 function library() {
   if (page === 0) return recipePage();
-  const labels = ["즐겨찾기", "평가한 술", "만들어 본 술"];
+  const labels = [
+    "즐겨찾기",
+    "평가한 술",
+    "만들어 본 술",
+    "북마크",
+    "마셔 봄",
+    "시음 노트",
+    "내 레시피",
+  ];
   const filters = view("components/filters", {
     buttons: labels
       .map((label, index) =>
@@ -422,11 +430,29 @@ function list() {
   if (page === 0) return renderRecipes();
   const records = D.filter(
     (d) =>
-      [S.fav.includes(d.i), !!S.ratings[d.i], S.log.includes(d.i)][tab] &&
-      recipeSearch(d, query),
+      [
+        S.fav.includes(d.i),
+        !!S.ratings[d.i],
+        S.log.includes(d.i),
+        S.bookmarks?.includes(d.i),
+        S.tasted?.includes(d.i),
+        S.notes?.[d.i]?.length,
+        d.custom,
+      ][tab] &&
+      (recipeSearch(d, query) ||
+        S.notes?.[d.i]?.some((note) =>
+          note.text.toLowerCase().includes(query.toLowerCase()),
+        )),
   );
   $("#list").className = "grid";
   $("#list").innerHTML =
-    records.map((d) => card(d)).join("") || "<p>해당하는 칵테일이 없어.</p>";
+    records
+      .map((d) =>
+        card(
+          d,
+          tab === 5 ? S.notes[d.i][0].text.slice(0, 65) || "사진 기록" : "",
+        ),
+      )
+      .join("") || "<p>해당하는 칵테일이 없어.</p>";
   draw();
 }

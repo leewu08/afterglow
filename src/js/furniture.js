@@ -103,7 +103,7 @@ function inspectStored(btn) {
       relatedDrinks(k)
         .map(
           (d) =>
-            `<button class="row line wide" onclick="this.closest('dialog').close();openD(${d.i})">${d.n}${statusText(d)}</button>`,
+            `<button class="row line wide" onclick="this.closest('dialog').close();openD(${d.i})">${escapeText(d.n)}${statusText(d)}</button>`,
         )
         .join("") || "<p>관련 레시피가 없어.</p>",
   });

@@ -31,6 +31,10 @@ const recipeGroups = {
   none: "그룹 없음",
 };
 const recipeHistory = {
+  bookmarks: "북마크",
+  tasted: "마셔 봄",
+  notes: "시음 노트",
+  custom: "내 레시피",
   fav: "즐겨찾기",
   tried: "만들어 본 술",
   new: "아직 안 만든 술",
@@ -79,6 +83,10 @@ function filterRecipes(f, term) {
       f.history &&
       !{
         fav: S.fav.includes(d.i),
+        bookmarks: S.bookmarks?.includes(d.i),
+        tasted: S.tasted?.includes(d.i),
+        notes: S.notes?.[d.i]?.length,
+        custom: d.custom,
         tried: S.log.includes(d.i),
         new: !S.log.includes(d.i),
         rated: !!S.ratings[d.i],

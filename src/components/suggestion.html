@@ -1,0 +1,7 @@
+<form class=noteForm>
+ <b>{{name}}</b>
+ <label>제안 내용<textarea name=body required maxlength=2000 rows=6 placeholder="재료, 분량, 만드는 방법에 대한 의견을 남겨 주세요.">{{draft}}</textarea></label>
+ <small>레시피 식별자와 제안 내용만 전송해요. 사진과 시음 노트는 포함하지 않아요.</small>
+ <p class=notice role=status>{{status}}</p>
+ <div class=row><button class=chip type=button id=keepDraft>임시 저장</button><button class=primary>제안 보내기</button></div>
+</form>

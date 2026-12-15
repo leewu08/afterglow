@@ -1,6 +1,9 @@
 const K = (n) => items.indexOf(n);
 const oldOptions = (d, k) =>
-  k === 19 && ["올드 패션드", "불바디에"].includes(d.n)
+  k === 19 &&
+  ["올드 패션드", "불바디에"].includes(
+    d.source == null ? d.n : originalRecipes[d.source].n,
+  )
     ? [19, 23]
     : [k, ...({ 5: [63, 65, 67], 65: [63], 1: [44], 37: [38] }[k] || [])];
 const memo = new Map();
@@ -11,9 +14,24 @@ function options(d, k) {
 }
 function compute(d, k) {
   let keys = oldOptions(d, k);
-  if (d.slug === "new-york-sour" && k === 23) keys.push(19);
-  if (d.slug === "old-cuban" && k === 14) keys.push(29);
-  if (d.slug === "suffering-bastard" && k === 7) keys.push(K("브랜디"));
+  if (
+    (d.source == null ? d.slug : originalRecipes[d.source].slug) ===
+      "new-york-sour" &&
+    k === 23
+  )
+    keys.push(19);
+  if (
+    (d.source == null ? d.slug : originalRecipes[d.source].slug) ===
+      "old-cuban" &&
+    k === 14
+  )
+    keys.push(29);
+  if (
+    (d.source == null ? d.slug : originalRecipes[d.source].slug) ===
+      "suffering-bastard" &&
+    k === 7
+  )
+    keys.push(K("브랜디"));
   if (items[k] === "럼")
     keys.push(...groups[0][1].filter((x) => items[x].endsWith("럼")));
   const children = {

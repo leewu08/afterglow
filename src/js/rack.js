@@ -206,7 +206,7 @@ function rack() {
           drinks: choices
             .map(
               (d) =>
-                `<button class="row line wide" onclick="openD(${d.i})">${d.n}${statusText(d)}</button>`,
+                `<button class="row line wide" onclick="openD(${d.i})">${escapeText(d.n)}${statusText(d)}</button>`,
             )
             .join(""),
         }));

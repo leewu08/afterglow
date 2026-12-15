@@ -1,3 +1,4 @@
+if (appConfig.apiBase) $("#local").textContent = "● LOCAL + API";
 function currentView() {
   if (inRoom()) return barHome();
   switch (page) {
@@ -21,7 +22,10 @@ function render() {
   $("nav").innerHTML = dock();
   $("main").innerHTML =
     currentView() +
-    view("components/footer", { version: APP_VERSION, count: D.length });
+    view("components/footer", {
+      version: APP_VERSION,
+      count: originalRecipes.length,
+    });
   if (inRoom() || (page === 2 && layout)) rack();
   else if (page === 2) {
     $("#bagq").value = bagSearch;
@@ -33,6 +37,7 @@ function render() {
     $("#q").value = query;
     list();
   } else draw();
+  if (page === 4) hydratePhotos();
   if (page === 5) playStep();
   if ($("#mixLines")) refreshMix();
 }

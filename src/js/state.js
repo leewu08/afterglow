@@ -17,8 +17,10 @@ try {
 function save() {
   try {
     localStorage.afterglow1 = JSON.stringify(S);
+    return true;
   } catch {
     $("#local").textContent = "임시 모드";
+    return false;
   }
 }
 function toggle(a, i) {

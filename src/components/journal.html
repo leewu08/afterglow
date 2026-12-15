@@ -1,0 +1,20 @@
+<div class="marks" aria-label="나의 레시피 표시">
+  <button data-mark="bookmarks" aria-pressed="{{bookmark}}" onclick="markRecipe(this)">
+    <svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg>북마크
+  </button>
+  <button data-mark="tasted" aria-pressed="{{tasted}}" onclick="markRecipe(this)">
+    <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>마셔 봄
+  </button>
+  <button data-mark="fav" aria-pressed="{{favorite}}" onclick="markRecipe(this)">
+    <svg viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg>좋아요
+  </button>
+  <button aria-label="더보기" onclick="recipeMore()">•••</button>
+</div>
+<div class=journal>
+  <div class=row><h3>시음 노트 <b>{{count}}</b></h3><button class=chip onclick="editTasting()">＋ 메모 쓰기</button></div>
+  <div class=photoTools>
+    <button onclick="editTasting(null,'camera')"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg>촬영</button>
+    <button onclick="editTasting(null,'album')"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 18l6-7 5 5 3-3 4 5"/><circle cx="16" cy="9" r="1"/></svg>앨범</button>
+  </div>
+  <div id=tastingList>{{{entries}}}</div>
+</div>

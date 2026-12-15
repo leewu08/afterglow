@@ -15,7 +15,7 @@ function ingredients(d) {
           owned = opt.find((x) => S.bag.includes(x)),
           ok = owned !== undefined;
         const alt = opt.length > 1 && !ok,
-          amt = d.r[k] + (typeof d.r[k] === "number" ? " ml" : "");
+          amt = portion(d.r[k]);
         return view("components/ingredient", {
           state: ok ? "have" : "",
           recipeId: d.i,
@@ -117,7 +117,14 @@ function editSale(id) {
 }
 function detail(d) {
   return view("views/detail", {
-    favorite: S.fav.includes(idx) ? "♥ 저장됨" : "♡ 즐겨찾기",
+    journal: journal(d.i),
+    servings,
+    unit: S.unit === "oz" ? "oz" : "ml",
+    match: ingredientMatch(d),
+    steps: d.g
+      .slice(2)
+      .map((t) => "<li>" + escapeText(t) + "</li>")
+      .join(""),
     art: art(d),
     description: d.q,
     stars: [1, 2, 3, 4, 5]
@@ -130,9 +137,9 @@ function detail(d) {
       .join(""),
     english: d.e.toUpperCase(),
     status: statusText(d),
-    series: d.series,
+    series: (d.custom ? "" : "IBA · ") + d.series,
     name: d.n,
-    tags: d.t.join("　#"),
+    tags: d.t.map((label) => view("components/flavor-tag", { label })).join(""),
     taste: names
       .map((n, j) =>
         view("components/taste-meter", {
@@ -145,7 +152,7 @@ function detail(d) {
     ingredients: ingredients(d),
     glass: d.g[0],
     ice: d.g[1],
-    slug: d.slug,
+    slug: originalRecipes[d.source ?? d.i].slug,
     similar: matches(d)
       .slice(0, 4)
       .map((a) =>

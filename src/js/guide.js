@@ -868,6 +868,7 @@ function guide(d) {
   const plan = plans[d.i];
   return view("views/guide", {
     step: step + 1,
+    servings,
     name: d.n,
     stage: stageName(plan[step]),
     garnish:

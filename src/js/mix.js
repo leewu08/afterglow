@@ -189,14 +189,14 @@ function classic51(h) {
     ingredients: d.k
       .map(
         (k) =>
-          `<div class=row><span>${recipeLabel(d, k)}</span><b>${d.r[k]}${typeof d.r[k] === "number" ? " ml" : ""}</b></div>`,
+          `<div class=row><span>${recipeLabel(d, k)}</span><b>${escapeText(String(d.r[k]))}${typeof d.r[k] === "number" ? " ml" : ""}</b></div>`,
       )
       .join(""),
     glass: d.g[0],
     ice: d.g[1],
     steps: d.g
       .slice(2)
-      .map((s) => "<li>" + s + "</li>")
+      .map((s) => "<li>" + escapeText(s) + "</li>")
       .join(""),
     id: d.i,
   });
@@ -420,7 +420,7 @@ function mixResult() {
     ice: mixIce ? "얼음 있음" : "얼음 없음",
     summary: mixSummary(mix),
     link: h.count
-      ? `<button class=chip onclick="openD(${d.i})">${h.full ? "도감에서 확인" : "가장 가까운 레시피"} · ${d.n} ↗</button>`
+      ? `<button class=chip onclick="openD(${d.i})">${h.full ? "도감에서 확인" : "가장 가까운 레시피"} · ${escapeText(d.n)} ↗</button>`
       : "",
     description: h.exact
       ? d.q

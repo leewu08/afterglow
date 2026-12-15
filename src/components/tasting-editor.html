@@ -1,0 +1,15 @@
+<form class=noteForm>
+  <label>시음 날짜<input name=day type=date required></label>
+  <label>메시지<textarea name=message rows=4 maxlength=2000 placeholder="맛과 향, 함께한 사람, 다음에 바꿔 볼 점을 적어 봐."></textarea></label>
+  <input hidden type=file name=camera accept="image/*" capture=environment>
+  <input hidden type=file name=album accept="image/*">
+  <div class=photoTools>
+    <button type=button onclick="this.form.elements.camera.click()">＋ 촬영</button>
+    <button type=button onclick="this.form.elements.album.click()">＋ 앨범</button>
+    <button type=button hidden id=removePhoto>사진 빼기</button>
+  </div>
+  <img hidden id=photoPreview alt="첨부할 사진">
+  <small>사진과 메모는 이 브라우저에만 저장돼요.</small>
+  <p class=notice role=status></p>
+  <div class=row><button type=button id=eraseNote hidden>기록 삭제</button><button class=primary type=submit>노트 저장</button></div>
+</form>

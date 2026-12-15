@@ -1,9 +1,9 @@
 <div class=row>
   <button onclick="back()">← 이전</button>
-  <button class=chip onclick="toggle(S.fav,idx)">{{favorite}}</button>
+  <div class="detailNav"><button aria-label="이전 레시피" onclick="stepRecipe(-1)">‹</button><button aria-label="확대" onclick="zoomRecipe()">⌕＋</button><button aria-label="다음 레시피" onclick="stepRecipe(1)">›</button></div>
 </div>
 <div class=detail>
-  <section>{{{art}}}
+  <section><h2 class=drinkTitle>{{name}}</h2>{{{art}}}{{{journal}}}
     <div class=quote><span class=label>BARTENDER'S NOTE</span><br>{{description}}</div>
     <div class=box>내 취향 평가
       <div class=row>
@@ -13,11 +13,11 @@
     </div>
   </section>
   <section>
-    <div class=row><span class=label>{{english}}</span>{{{status}}}</div><small>IBA · {{series}}</small>
+    <div class=row><span class=label>{{english}}</span>{{{status}}}</div><small>{{series}}</small>
     <h1>{{name}}</h1>
-    <p>#{{tags}}</p>{{{taste}}}
-    <h2>한 잔 분량</h2><small>재료를 누르면 내 홈바에 등록할 수 있어.</small>{{{ingredients}}}
-    <p>{{glass}} · {{ice}}</p>
+    <div class=flavorTags>{{{tags}}}</div>{{{taste}}}
+    <div class="row portions"><div class=row><button onclick="setPortion(-1)">−</button><b>{{servings}}잔</b><button onclick="setPortion(1)">＋</button></div><button onclick="setPortion(0)">{{unit}} ⇄</button></div><p>재료 일치율 {{match}}%</p><small>재료를 누르면 내 홈바에 등록할 수 있어.</small>{{{ingredients}}}
+    <p>{{glass}} · {{ice}}</p><ol class=drinkSteps>{{{steps}}}</ol>
     <button class="primary wide" onclick="page=5;step=0;render();scrollTo(0,0)">단계별 제조법 보기　→</button>
     <p><a href="https://iba-world.com/iba-cocktail/{{slug}}/" target=_blank rel=noopener>IBA 원문 ↗</a>　풍미·얼음은 앱의 제안이야. 선택 재료는 생략할 수 있어.</p>
   </section>

@@ -27,6 +27,7 @@ function openD(i) {
   save();
   page = 4;
   idx = i;
+  servings = 1;
   render();
   scrollTo(0, 0);
 }

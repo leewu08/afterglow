@@ -1,0 +1,13 @@
+<form class=noteForm>
+  <label>이름<input required name=title maxlength=60 value="{{name}}"></label>
+  <label>설명<textarea name=description maxlength=500 required>{{description}}</textarea></label>
+  <div class=row><b>한 잔 분량</b><button class=chip type=button id=addPart>＋ 재료</button></div>
+  <small>숫자는 ml로 저장해요. 그 외에는 단위까지 적어 주세요.</small>
+  <div id=parts></div>
+  <label>잔<input name=glass required maxlength=50 value="{{glass}}"></label>
+  <label>얼음<input name=ice required maxlength=80 value="{{ice}}"></label>
+  {{{steps}}}
+  <small>맛과 향, 기주 분류와 동작 그림은 원본을 따릅니다.</small>
+  <p class=notice role=status></p>
+  <div class=row><button type=button id=restoreDrink hidden>원본 복원</button><button class=primary>저장</button></div>
+</form>
