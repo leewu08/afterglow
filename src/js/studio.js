@@ -191,8 +191,21 @@ function addStudioItem(data) {
     isParent(layout.wall[parent]) &&
     canPlace(layout.wall[wallKey]) &&
     !layout.wall[parent].locked
-  )
-    attachFreeSlot(wallKey, parent);
+  ) {
+    if (parent === "counter")
+      connectChild(
+        layout,
+        wallKey,
+        parent,
+        0,
+        (center - layout.wall.counter.x) / layout.wall.counter.w,
+      );
+    else attachFreeSlot(wallKey, parent);
+  }
+  if (!settle(layout, wallKey)) {
+    roomCmd("undo");
+    return;
+  }
   rack();
 }
 function attachFreeSlot(key, parent) {
@@ -237,6 +250,10 @@ function moduleTools(o) {
       '<button onclick="lightDialog()" ' + disabled + ">광원 설정</button>",
     );
   if (isParent(o)) {
+    if (wallKey === "counter")
+      context.push(
+        '<button onclick="openStudio(&quot;소품&quot;)">소품 놓기</button>',
+      );
     if (!zones[wallKey])
       context.push(
         "<button onclick=\"openStudio('보유 재료')\" " +
@@ -259,7 +276,7 @@ function moduleTools(o) {
         "</button>",
     );
   return view("components/module-tools", {
-    copy: zones[wallKey] ? "hidden" : "",
+    copy: zones[wallKey] || wallKey === "counter" ? "hidden" : "",
     remove: /^m\d+$/.test(wallKey) ? "" : "hidden",
     lock: o.locked ? "잠금 해제" : "잠금",
     disabled,
@@ -272,7 +289,13 @@ function moduleEdit(op) {
   remember();
   if (op === "lock") o.locked = !o.locked;
   if (op === "flip") o.flip = !o.flip;
-  if (op === "copy" && !zones[wallKey]) wallKey = copyModule(layout, wallKey);
+  if (op === "copy" && !zones[wallKey] && wallKey !== "counter") {
+    wallKey = copyModule(layout, wallKey);
+    if (!settle(layout, wallKey)) {
+      roomCmd("undo");
+      return;
+    }
+  }
   if (op === "delete") {
     if (!/^m\d+$/.test(wallKey)) {
       o.hidden = true;
@@ -337,7 +360,14 @@ function chooseParent() {
         if (!i) {
           delete o.link;
           o.y -= 85;
-        } else attachFreeSlot(wallKey, choices[i - 1]);
+          layout.freePlace = true;
+        } else {
+          attachFreeSlot(wallKey, choices[i - 1]);
+          if (!fitSlot(layout, wallKey)) {
+            roomCmd("undo");
+            return;
+          }
+        }
         rack();
       }),
   );

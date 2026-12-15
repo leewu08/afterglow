@@ -58,6 +58,7 @@ const scripts = [
   "fixtures",
   "modules",
   "designs",
+  "placement",
   "studio",
   "app",
 ];

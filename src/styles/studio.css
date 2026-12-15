@@ -331,3 +331,102 @@
 .swatch3 {
   background: linear-gradient(#c4607b, #36233e);
 }
+.wallPort .backWall {
+  overflow: clip;
+}
+.backWall .studioObject[data-piece="counter"] {
+  filter: drop-shadow(0 -4px 8px #16091255);
+}
+.backWall .studioObject[data-piece="counter"] .functionTag {
+  bottom: auto;
+  top: 26%;
+  padding: 5px 13px;
+  font-size: clamp(12px, 1.35cqw, 17px);
+  border: 1px solid #c09258;
+  background: #261b23ed;
+  border-radius: 5px;
+  box-shadow: 0 2px 6px #12092099;
+}
+.studioObject.suspended:before {
+  content: "";
+  position: absolute;
+  bottom: 99%;
+  height: var(--cord);
+  width: 2%;
+  left: 49%;
+  background: #332723;
+  pointer-events: none;
+}
+.backWall.showGrid:after {
+  content: "";
+  inset: 0;
+  position: absolute;
+  z-index: 100000001;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#beffed38 1px, transparent 1px),
+    linear-gradient(90deg, #beffed38 1px, transparent 1px);
+  background-size: 1.666667% var(--cell, 3.11%);
+}
+.backWall .wallPicked.blocked {
+  outline-color: #ff5362;
+}
+.placementModes,
+.counterControls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #94e8d6;
+}
+.placementModes span {
+  flex: 1;
+}
+.placementModes button {
+  padding: 6px 9px;
+  border: 1px solid #473855;
+  color: #ccc3df;
+  background: #211b31;
+  border-radius: 6px;
+}
+.placementModes button[aria-pressed="true"] {
+  background: #163438;
+  color: #8dffdf;
+  border-color: #4bb799;
+}
+.counterControls input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #7ff4d7;
+  padding: 0;
+  margin: 0;
+  height: 28px;
+}
+.counterControls output {
+  width: 38px;
+  text-align: right;
+}
+.placeGuide {
+  pointer-events: none;
+  position: absolute;
+  z-index: 100000002;
+  border: 2px dashed #66ffe4;
+  background: #55ffd52b;
+}
+.placeGuide[hidden] {
+  display: none;
+}
+.backWall .studioObject[data-piece="counter"]::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 3.6% 1% auto;
+  height: 14%;
+  clip-path: polygon(2.5% 0, 97.5% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(175deg, #fff2d537, transparent 45%),
+    linear-gradient(#240f0e3d, transparent 50%, #f6c98f24);
+  box-shadow:
+    inset 0 1px #ffdeba57,
+    inset 0 -2px #f7bc7c5a;
+}

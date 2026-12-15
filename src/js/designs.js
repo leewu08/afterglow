@@ -112,6 +112,10 @@ function designPicker() {
       (b.onclick = () => {
         remember();
         changeDesign(layout, k, list[i].file);
+        if (!settle(layout, k)) {
+          roomCmd("undo");
+          return;
+        }
         dlg.close();
         rack();
       }),

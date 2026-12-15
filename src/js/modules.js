@@ -24,7 +24,8 @@ const isParent = (o) => !!(assetOf(o)?.storage || assetOf(o)?.surfaceY != null);
 const canPlace = (o) =>
   isModule(o) &&
   !isParent(o) &&
-  !["windows", "lighting"].includes(assetOf(o)?.category);
+  (!["windows", "lighting"].includes(assetOf(o)?.category) ||
+    ["candle", "desk-lamp"].includes(assetOf(o)?.id));
 const lightDefaults = (color = "#ffc778") => ({
   on: true,
   color,
@@ -45,6 +46,7 @@ const moduleWidths = {
   tools: 115,
 };
 function moduleBounds(r, o) {
+  if (o.seated) return fitCounter(r, o);
   const ratio = aspectOf(o),
     H = wallHeight(r);
   o.w = clampRoom(Math.round(o.w), 36, Math.min(2900, Math.floor(H / ratio)));
@@ -135,7 +137,7 @@ function targetAt(r, o) {
       return (
         x >= p.x &&
         x <= p.x + p.w &&
-        y > p.y - (assetOf(p).storage ? 0 : p.w * 0.18) &&
+        y > p.y - (assetOf(p).storage ? 0 : p.seated ? 40 : p.w * 0.18) &&
         y <= p.y + h
       );
     });
@@ -220,6 +222,7 @@ function copyModule(r, key) {
   dup.x += 60;
   dup.y += 35;
   if (zones[key]) return key;
+  delete dup.seated;
   const id = createModule(r, dup);
   if (dup.link)
     connectChild(
@@ -342,7 +345,9 @@ function paintModule(r, key, el) {
     wallDrag?.moved &&
     (o.link?.parent === wallKey || (selected && isParent(o)))
       ? 80000000
-      : base.z * 10000;
+      : base.seated
+        ? 60000000
+        : base.z * 10000;
   el.style.zIndex =
     selected && !isParent(o) ? 99999999 : z + (p ? 1 + (o.z % 9000) : 0);
   el.style.setProperty("--reflect", !!o.flip !== !!p?.flip ? -1 : 1);

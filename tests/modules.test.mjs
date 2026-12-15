@@ -5,7 +5,15 @@ import { runInNewContext } from "node:vm";
 import { buildLibrary } from "../assets.mjs";
 
 const studioData = buildLibrary();
-const code = ["layout", "wall", "fixtures", "modules", "designs", "studio"]
+const code = [
+  "layout",
+  "wall",
+  "fixtures",
+  "modules",
+  "designs",
+  "placement",
+  "studio",
+]
   .map((name) =>
     readFileSync(new URL("../src/js/" + name + ".js", import.meta.url), "utf8"),
   )
@@ -134,3 +142,39 @@ test("이전 버전의 중복 냉장고는 자식과 함께 보관", () =>
  assert.ok(r.previousFurniture[extra]);
  assert.equal(renderKeys(r).filter(k=>assetOf(r.wall[k])?.category==="fridges").length,1);
 `));
+test("전면 카운터 폭과 높이는 독립적이고 하단은 화면 밖에 위치", () =>
+  check(`
+ integrateRoom(r,true);seatView(r);
+ const c=r.wall.counter,y=c.y;
+ assert.equal(c.w,3000);
+ c.w=1500;fitCounter(r,c);assert.equal(c.y,y);
+ c.y-=90;fitCounter(r,c);assert.equal(c.w,1500);
+ assert.ok(c.y+c.w*aspectOf(c)>wallHeight(r));
+ const id=childrenOf(r,"counter")[0],linkedProp=r.wall[id];
+ syncChild(r,linkedProp);const x=linkedProp.x,t=linkedProp.y;c.x+=30;c.y+=20;fitCounter(r,c);syncChild(r,linkedProp);
+ assert.ok(Math.abs(linkedProp.x-x-30)<.01&&Math.abs(linkedProp.y-t-20)<.01);
+ `));
+test("냉장고는 후면 바닥에 위치하고 겹치면 빈 곳으로 이동", () =>
+  check(`
+ integrateRoom(r,true);seatView(r);
+ const f=r.wall.fridge,b=r.wall.cabinet;f.x=b.x;f.y=10;
+ assert.ok(settle(r,"fridge"));
+ assert.ok(Math.abs(f.y+f.w*aspectOf(f)-floorLine(r))<1);
+ assert.ok(f.x+f.w<=b.x||f.x>=b.x+b.w);
+ r.freePlace=true;f.y=40;settle(r,"fridge");assert.equal(f.y,40);
+ `));
+test("상판의 같은 위치에 놓은 도구가 옆으로 이동하며 잠금은 유지", () =>
+  check(`
+ integrateRoom(r,true);seatView(r);
+ const ids=[1,2].map(()=>createModule(r,{asset:"tools/shaker.svg",x:420,y:100,w:110}));
+ ids.forEach(id=>assert.ok(settle(r,id)));
+ const [a,b]=ids.map(id=>r.wall[id]);
+ assert.equal(a.link.parent,"counter");assert.ok(Math.abs(a.x-b.x)>=109);
+ a.locked=true;const x=a.x;settle(r,ids[0]);assert.equal(a.x,x);
+ `));
+test("천장, 벽면 및 지지대 분류", () =>
+  check(`
+ for(const [asset,place] of [["lighting/pendant.svg","천장"],["decor/clock.svg","벽"],["tools/jigger.svg","상판"],["lighting/floor-lamp.svg","바닥"]]){
+ const key=createModule(r,{asset,x:0,y:1050,w:120});assert.equal(support(r,key),place);
+ if(place==="천장"){settle(r,key);assert.ok(r.wall[key].y<600)}
+ }`));
