@@ -206,8 +206,14 @@ function stockQuery(search, tab) {
   }
   return { tab, reverse, prefix, term: words.join("") };
 }
+// Search metadata is descriptive only. It must not participate in recipe matching.
+function ingredientSearchNames(k) {
+  const row = typeof ingredientCatalog !== "undefined" ? ingredientCatalog[k] : null;
+  const type = row && typeof ingredientTypes !== "undefined" ? ingredientTypes[row.typeId] : null;
+  return [items[k], S.nick?.[k] || "", ...(row?.aliases || []), ...(type ? [type.name] : [])];
+}
 function stockMatch(k, q) {
-  const names = [items[k], S.nick[k] || ""].map(stockKey);
+  const names = (q.term ? ingredientSearchNames(k) : [items[k], S.nick?.[k] || ""]).map(stockKey);
   return names.some((n) => {
     const initial = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"[
       Math.floor((n.charCodeAt(0) - 44032) / 588)

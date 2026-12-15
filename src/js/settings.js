@@ -14,7 +14,7 @@ function menuIngredientExists(k){return typeof activeIngredient==='function'?act
 function shopAdd(k){if(!menuIngredientExists(k)||shopping().some(x=>x.id===k))return;if(!menuSave(()=>shopping().push({id:k,checked:false})))return;if(typeof page!=='undefined'&&page===9){if(menuSection==='shopping')render();}else alert('구매 목록에 추가했어요.');}
 function shopCheck(k,checked){const item=shopping().find(x=>x.id===k);if(!item)return;const old=structuredClone(shopping()),p=menuPrefs();item.checked=checked;if(checked&&p.eraseOnCheck)S.shoppingList=shopping().filter(x=>x.id!==k);if(checked&&p.addToBarOnCheck&&!S.bag.includes(k)){if(!applyBag([...S.bag,k])){S.shoppingList=old;render();return;}}else if(!save()){S.shoppingList=old;alert('저장하지 못했어요.');}render();}
 function shopRemove(k){if(menuSave(()=>S.shoppingList=shopping().filter(x=>x.id!==k)))render();}
-function shopSearch(q){const host=$('#shopResults');if(!host)return;host.innerHTML=q.trim()?items.map((n,k)=>({n,k})).filter(x=>menuIngredientExists(x.k)&&stockKey(x.n).includes(stockKey(q))&&!shopping().some(y=>y.id===x.k)).slice(0,30).map(x=>menuButton(x.n,`shopAdd(${x.k})`,'추가')).join(''):'';}
+function shopSearch(q){const host=$('#shopResults');if(!host)return;host.innerHTML=q.trim()?items.map((n,k)=>({n,k})).filter(x=>menuIngredientExists(x.k)&&ingredientSearchNames(x.k).some(n=>stockKey(n).includes(stockKey(q)))&&!shopping().some(y=>y.id===x.k)).slice(0,30).map(x=>menuButton(x.n,`shopAdd(${x.k})`,'추가')).join(''):'';}
 function maxPrefs(p=menuPrefs()){return {...p,ignoreGarnishes:!p.includeGarnishes};}
 function maximizerRows(bag=S.bag,recipes=D,candidates=items.map((_,k)=>k),prefs=menuPrefs()){
  const rules=maxPrefs(prefs),base=new Set(recipes.filter(d=>recipeReady(d,bag,rules)).map(d=>d.i));

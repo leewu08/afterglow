@@ -74,6 +74,36 @@ function byId(rows, label) {
   });
   return sorted;
 }
+export function compileIngredientCatalog(ingredients, types) {
+  if (!Array.isArray(types) || !types.length) throw Error("재료 유형 데이터 없음");
+  const index = Object.create(null);
+  for (const t of types) {
+    if (!/^t(?:[0-9]+|-[a-z0-9-]+)$/.test(t.id) || Object.hasOwn(index,t.id) ||
+        typeof t.name !== "string" || !t.name.trim() || !/^[a-z][a-z0-9-]*$/.test(t.family))
+      throw Error("재료 유형 중복 또는 필드 오류: " + t.id);
+    index[t.id] = t;
+  }
+  for (const t of types) {
+    const visited = new Set([t.id]);
+    let node = t;
+    while (node.parentId != null) {
+      const parent = index[node.parentId];
+      if (!parent || parent.family !== t.family || visited.has(parent.id))
+        throw Error("잘못된 재료 유형 상위 관계: " + t.id);
+      visited.add(parent.id);
+      node = parent;
+    }
+  }
+  const catalog = byId(ingredients,"재료").map(row => {
+    if (!Object.hasOwn(index,row.typeId) || !["type","product-reference"].includes(row.kind) ||
+        (row.kind === "type" && row.name !== index[row.typeId].name) ||
+        (row.aliases != null && (!Array.isArray(row.aliases) || !row.aliases.every(a=>typeof a==="string" && a.trim()))))
+      throw Error("재료 유형 연결 오류: " + row.id);
+    return {id:row.id,typeId:row.typeId,kind:row.kind,aliases:row.aliases??[],
+      ...(row.reviewNote?{reviewNote:row.reviewNote}:{})};
+  });
+  return {ingredientCatalog:catalog,ingredientTypes:index};
+}
 export function compileData(ingredients, recipes) {
   const items = byId(ingredients, "재료").map((x) => x.name);
   const slugs = new Set();
@@ -118,7 +148,8 @@ export function compileData(ingredients, recipes) {
       return { n, e, c, t, v, r, q, g, i, k, slug, series };
     },
   );
-  return { items, D };
+  const catalog = compileIngredientCatalog(ingredients, JSON.parse(read("src/data/ingredient-types.json")));
+  return { items, D, ...catalog };
 }
 export function loadTemplates() {
   const templates = {};
@@ -145,7 +176,7 @@ export function build() {
   const boot =
     "const APP_VERSION = " +
     JSON.stringify(version) +
-    ";\nconst {items,D} = " +
+    ";\nconst {items,D,ingredientCatalog,ingredientTypes} = " +
     JSON.stringify(data).replaceAll("<", "\\u003c") +
     ";";
   const css = styles

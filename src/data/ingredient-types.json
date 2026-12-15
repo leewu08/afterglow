@@ -1,0 +1,774 @@
+[
+  {
+    "id": "t0",
+    "name": "아가베 100% 데킬라",
+    "family": "tequila",
+    "parentId": "t107"
+  },
+  {
+    "id": "t1",
+    "name": "트리플섹",
+    "family": "orange-liqueur"
+  },
+  {
+    "id": "t2",
+    "name": "라임",
+    "family": "fruit"
+  },
+  {
+    "id": "t3",
+    "name": "쿠바산 화이트 럼",
+    "family": "rum",
+    "parentId": "t108"
+  },
+  {
+    "id": "t4",
+    "name": "고운설탕",
+    "family": "sugar",
+    "parentId": "t104"
+  },
+  {
+    "id": "t5",
+    "name": "진",
+    "family": "gin"
+  },
+  {
+    "id": "t6",
+    "name": "레몬",
+    "family": "fruit"
+  },
+  {
+    "id": "t7",
+    "name": "코냑",
+    "family": "brandy",
+    "parentId": "t76"
+  },
+  {
+    "id": "t-red-bitter-aperitif",
+    "name": "레드 비터 아페리티프",
+    "family": "bitter-aperitif"
+  },
+  {
+    "id": "t9",
+    "name": "스위트 레드 베르무트",
+    "family": "vermouth"
+  },
+  {
+    "id": "t10",
+    "name": "탄산수",
+    "family": "soft-drink"
+  },
+  {
+    "id": "t11",
+    "name": "민트",
+    "family": "herb"
+  },
+  {
+    "id": "t12",
+    "name": "백색 사탕수수 설탕",
+    "family": "sugar",
+    "parentId": "t104"
+  },
+  {
+    "id": "t13",
+    "name": "콜라",
+    "family": "soft-drink"
+  },
+  {
+    "id": "t14",
+    "name": "프로세코",
+    "family": "sparkling-wine",
+    "parentId": "t134"
+  },
+  {
+    "id": "t-orange-bitter-aperitif",
+    "name": "오렌지 비터 아페리티프",
+    "family": "bitter-aperitif"
+  },
+  {
+    "id": "t16",
+    "name": "오렌지",
+    "family": "fruit"
+  },
+  {
+    "id": "t17",
+    "name": "심플시럽",
+    "family": "syrup"
+  },
+  {
+    "id": "t18",
+    "name": "드라이 베르무트",
+    "family": "vermouth"
+  },
+  {
+    "id": "t19",
+    "name": "버번 위스키",
+    "family": "whisky"
+  },
+  {
+    "id": "t20",
+    "name": "각설탕",
+    "family": "sugar",
+    "parentId": "t104"
+  },
+  {
+    "id": "t22",
+    "name": "물",
+    "family": "water"
+  },
+  {
+    "id": "t23",
+    "name": "라이 위스키",
+    "family": "whisky"
+  },
+  {
+    "id": "t24",
+    "name": "분당",
+    "family": "sugar",
+    "parentId": "t104"
+  },
+  {
+    "id": "t25",
+    "name": "진저에일",
+    "family": "soft-drink"
+  },
+  {
+    "id": "t-green-herbal-liqueur",
+    "name": "그린 허브 리큐르",
+    "family": "herbal-liqueur"
+  },
+  {
+    "id": "t-maraschino",
+    "name": "마라스키노 리큐르",
+    "family": "cherry-liqueur"
+  },
+  {
+    "id": "t28",
+    "name": "애프리콧 브랜디",
+    "family": "stone-fruit-liqueur"
+  },
+  {
+    "id": "t29",
+    "name": "샴페인",
+    "family": "sparkling-wine",
+    "parentId": "t134"
+  },
+  {
+    "id": "t30",
+    "name": "크렘 드 비올레트",
+    "family": "floral-liqueur"
+  },
+  {
+    "id": "t31",
+    "name": "이탈리안 바질",
+    "family": "herb"
+  },
+  {
+    "id": "t32",
+    "name": "아가베 넥타",
+    "family": "syrup"
+  },
+  {
+    "id": "t33",
+    "name": "소금",
+    "family": "seasoning"
+  },
+  {
+    "id": "t34",
+    "name": "핑크 자몽 소다",
+    "family": "soft-drink"
+  },
+  {
+    "id": "t35",
+    "name": "그레나딘 시럽",
+    "family": "syrup"
+  },
+  {
+    "id": "t36",
+    "name": "보드카",
+    "family": "vodka"
+  },
+  {
+    "id": "t37",
+    "name": "커피 리큐르",
+    "family": "coffee-liqueur"
+  },
+  {
+    "id": "t39",
+    "name": "에스프레소",
+    "family": "coffee"
+  },
+  {
+    "id": "t40",
+    "name": "진저 비어",
+    "family": "soft-drink"
+  },
+  {
+    "id": "t41",
+    "name": "크랜베리 주스",
+    "family": "juice"
+  },
+  {
+    "id": "t42",
+    "name": "자몽 주스",
+    "family": "juice"
+  },
+  {
+    "id": "t43",
+    "name": "시트론 보드카",
+    "family": "vodka",
+    "parentId": "t36"
+  },
+  {
+    "id": "t45",
+    "name": "코코넛 크림",
+    "family": "coconut"
+  },
+  {
+    "id": "t46",
+    "name": "생파인애플 주스",
+    "family": "juice"
+  },
+  {
+    "id": "t47",
+    "name": "카샤사",
+    "family": "sugarcane-spirit"
+  },
+  {
+    "id": "t48",
+    "name": "백도 퓌레",
+    "family": "puree"
+  },
+  {
+    "id": "t49",
+    "name": "스카치 위스키",
+    "family": "whisky"
+  },
+  {
+    "id": "t-whisky-honey-liqueur",
+    "name": "위스키 허니 리큐르",
+    "family": "whisky-liqueur"
+  },
+  {
+    "id": "t51",
+    "name": "브라운 카카오 리큐르",
+    "family": "cacao-liqueur"
+  },
+  {
+    "id": "t52",
+    "name": "생크림",
+    "family": "dairy"
+  },
+  {
+    "id": "t53",
+    "name": "화이트 카카오 리큐르",
+    "family": "cacao-liqueur"
+  },
+  {
+    "id": "t54",
+    "name": "그린 민트 리큐르",
+    "family": "mint-liqueur"
+  },
+  {
+    "id": "t55",
+    "name": "화이트 민트 리큐르",
+    "family": "mint-liqueur"
+  },
+  {
+    "id": "t56",
+    "name": "드라이 화이트 와인",
+    "family": "still-wine"
+  },
+  {
+    "id": "t57",
+    "name": "크렘 드 카시스",
+    "family": "berry-liqueur"
+  },
+  {
+    "id": "t-amaro",
+    "name": "아마로",
+    "family": "amaro"
+  },
+  {
+    "id": "t59",
+    "name": "메스칼",
+    "family": "mezcal"
+  },
+  {
+    "id": "t-yellow-herbal-liqueur",
+    "name": "옐로 허브 리큐르",
+    "family": "herbal-liqueur"
+  },
+  {
+    "id": "t-herbal-liqueur",
+    "name": "허브 리큐르",
+    "family": "herbal-liqueur"
+  },
+  {
+    "id": "t-creole-bitters",
+    "name": "크리올 스타일 비터스",
+    "family": "cocktail-bitters"
+  },
+  {
+    "id": "t63",
+    "name": "런던 드라이 진",
+    "family": "gin",
+    "parentId": "t65"
+  },
+  {
+    "id": "t64",
+    "name": "페르넷",
+    "family": "amaro"
+  },
+  {
+    "id": "t65",
+    "name": "드라이 진",
+    "family": "gin",
+    "parentId": "t5"
+  },
+  {
+    "id": "t66",
+    "name": "꿀 시럽",
+    "family": "syrup"
+  },
+  {
+    "id": "t67",
+    "name": "올드 톰 진",
+    "family": "gin",
+    "parentId": "t5"
+  },
+  {
+    "id": "t68",
+    "name": "오렌지 비터스",
+    "family": "cocktail-bitters"
+  },
+  {
+    "id": "t69",
+    "name": "칼바도스",
+    "family": "brandy",
+    "parentId": "t76"
+  },
+  {
+    "id": "t70",
+    "name": "토마토주스",
+    "family": "juice"
+  },
+  {
+    "id": "t71",
+    "name": "우스터소스",
+    "family": "sauce"
+  },
+  {
+    "id": "t-hot-sauce",
+    "name": "고추 핫소스",
+    "family": "sauce"
+  },
+  {
+    "id": "t73",
+    "name": "셀러리소금",
+    "family": "seasoning"
+  },
+  {
+    "id": "t74",
+    "name": "후추",
+    "family": "seasoning"
+  },
+  {
+    "id": "t75",
+    "name": "크렘 드 뮈르",
+    "family": "berry-liqueur"
+  },
+  {
+    "id": "t76",
+    "name": "브랜디",
+    "family": "brandy"
+  },
+  {
+    "id": "t77",
+    "name": "퀴라소",
+    "family": "orange-liqueur"
+  },
+  {
+    "id": "t78",
+    "name": "아로마틱 비터스",
+    "family": "cocktail-bitters"
+  },
+  {
+    "id": "t79",
+    "name": "쿠바 아구아르디엔테",
+    "family": "sugarcane-spirit"
+  },
+  {
+    "id": "t80",
+    "name": "생꿀",
+    "family": "honey"
+  },
+  {
+    "id": "t81",
+    "name": "팔레르넘",
+    "family": "falernum"
+  },
+  {
+    "id": "t82",
+    "name": "라즈베리 시럽",
+    "family": "syrup"
+  },
+  {
+    "id": "t83",
+    "name": "살균 난백",
+    "family": "egg"
+  },
+  {
+    "id": "t-white-aromatized-wine",
+    "name": "화이트 아로마타이즈드 와인",
+    "family": "aromatized-wine"
+  },
+  {
+    "id": "t85",
+    "name": "압생트",
+    "family": "anise-spirit"
+  },
+  {
+    "id": "t-dark-rum",
+    "name": "다크 럼",
+    "family": "rum",
+    "parentId": "t94"
+  },
+  {
+    "id": "t87",
+    "name": "자메이카 골드 럼",
+    "family": "rum",
+    "parentId": "t122"
+  },
+  {
+    "id": "t88",
+    "name": "쿠바 럼",
+    "family": "rum",
+    "parentId": "t94"
+  },
+  {
+    "id": "t89",
+    "name": "패션프루트 시럽",
+    "family": "syrup"
+  },
+  {
+    "id": "t91",
+    "name": "아마레토",
+    "family": "nut-liqueur"
+  },
+  {
+    "id": "t92",
+    "name": "라즈베리 리큐르",
+    "family": "berry-liqueur"
+  },
+  {
+    "id": "t-brandy-orange-liqueur",
+    "name": "브랜디 기반 오렌지 리큐르",
+    "family": "orange-liqueur"
+  },
+  {
+    "id": "t94",
+    "name": "럼",
+    "family": "rum"
+  },
+  {
+    "id": "t-cuban-rum-profundo-style",
+    "name": "쿠바산 숙성 화이트 럼",
+    "family": "rum",
+    "parentId": "t3"
+  },
+  {
+    "id": "t-smoky-cuban-rum",
+    "name": "스모키 쿠바 럼",
+    "family": "rum",
+    "parentId": "t88"
+  },
+  {
+    "id": "t-hazelnut-liqueur",
+    "name": "헤이즐넛 리큐르",
+    "family": "nut-liqueur"
+  },
+  {
+    "id": "t98",
+    "name": "패션프루트 퓌레",
+    "family": "puree"
+  },
+  {
+    "id": "t99",
+    "name": "생강",
+    "family": "seasoning"
+  },
+  {
+    "id": "t100",
+    "name": "에스파딘 메스칼",
+    "family": "mezcal",
+    "parentId": "t59"
+  },
+  {
+    "id": "t101",
+    "name": "자메이카 오버프루프 화이트 럼",
+    "family": "rum",
+    "parentId": "t108"
+  },
+  {
+    "id": "t102",
+    "name": "아이리시 위스키",
+    "family": "whisky"
+  },
+  {
+    "id": "t103",
+    "name": "뜨거운 커피",
+    "family": "coffee"
+  },
+  {
+    "id": "t104",
+    "name": "설탕",
+    "family": "sugar"
+  },
+  {
+    "id": "t105",
+    "name": "블랙스트랩 럼",
+    "family": "rum",
+    "parentId": "t94"
+  },
+  {
+    "id": "t106",
+    "name": "데메라라 시럽",
+    "family": "syrup"
+  },
+  {
+    "id": "t107",
+    "name": "데킬라",
+    "family": "tequila"
+  },
+  {
+    "id": "t108",
+    "name": "화이트 럼",
+    "family": "rum",
+    "parentId": "t94"
+  },
+  {
+    "id": "t109",
+    "name": "자메이카 앰버 럼",
+    "family": "rum",
+    "parentId": "t122"
+  },
+  {
+    "id": "t110",
+    "name": "마르티니크 당밀 럼",
+    "family": "rum",
+    "parentId": "t94"
+  },
+  {
+    "id": "t111",
+    "name": "오렌지 퀴라소",
+    "family": "orange-liqueur",
+    "parentId": "t77"
+  },
+  {
+    "id": "t112",
+    "name": "오르자 시럽",
+    "family": "syrup"
+  },
+  {
+    "id": "t113",
+    "name": "피치 브랜디",
+    "family": "stone-fruit-liqueur"
+  },
+  {
+    "id": "t114",
+    "name": "허니 믹스",
+    "family": "prepared-mix"
+  },
+  {
+    "id": "t115",
+    "name": "파인애플",
+    "family": "fruit"
+  },
+  {
+    "id": "t116",
+    "name": "레드와인",
+    "family": "still-wine"
+  },
+  {
+    "id": "t117",
+    "name": "숙성 럼",
+    "family": "rum",
+    "parentId": "t94"
+  },
+  {
+    "id": "t118",
+    "name": "블렌디드 스카치",
+    "family": "whisky",
+    "parentId": "t49"
+  },
+  {
+    "id": "t-islay-single-malt",
+    "name": "아일라 싱글 몰트 스카치 위스키",
+    "family": "whisky",
+    "parentId": "t49"
+  },
+  {
+    "id": "t120",
+    "name": "피스코",
+    "family": "pisco"
+  },
+  {
+    "id": "t121",
+    "name": "정향",
+    "family": "seasoning"
+  },
+  {
+    "id": "t122",
+    "name": "자메이카 럼",
+    "family": "rum",
+    "parentId": "t94"
+  },
+  {
+    "id": "t123",
+    "name": "사탕수수 주스",
+    "family": "juice"
+  },
+  {
+    "id": "t124",
+    "name": "바닐라 보드카",
+    "family": "vodka",
+    "parentId": "t36"
+  },
+  {
+    "id": "t125",
+    "name": "패션프루트 리큐르",
+    "family": "tropical-liqueur"
+  },
+  {
+    "id": "t126",
+    "name": "바닐라 설탕",
+    "family": "sugar",
+    "parentId": "t104"
+  },
+  {
+    "id": "t127",
+    "name": "토니 포트와인",
+    "family": "port"
+  },
+  {
+    "id": "t128",
+    "name": "살균 난황",
+    "family": "egg"
+  },
+  {
+    "id": "t-artichoke-amaro",
+    "name": "아티초크 아마로",
+    "family": "amaro"
+  },
+  {
+    "id": "t131",
+    "name": "오렌지꽃수",
+    "family": "flavoring"
+  },
+  {
+    "id": "t132",
+    "name": "바닐라 추출물",
+    "family": "flavoring"
+  },
+  {
+    "id": "t-cherry-brandy-liqueur",
+    "name": "체리 브랜디 리큐르",
+    "family": "cherry-liqueur"
+  },
+  {
+    "id": "t134",
+    "name": "스파클링 와인",
+    "family": "sparkling-wine"
+  },
+  {
+    "id": "t135",
+    "name": "피치 슈냅스",
+    "family": "stone-fruit-liqueur"
+  },
+  {
+    "id": "t136",
+    "name": "아몬티야도 셰리",
+    "family": "sherry"
+  },
+  {
+    "id": "t137",
+    "name": "팔로 코르타도 셰리",
+    "family": "sherry"
+  },
+  {
+    "id": "t-cherry-liqueur",
+    "name": "체리 리큐르",
+    "family": "cherry-liqueur"
+  },
+  {
+    "id": "t139",
+    "name": "엘더플라워 코디얼",
+    "family": "cordial"
+  },
+  {
+    "id": "t141",
+    "name": "홍고추",
+    "family": "seasoning"
+  },
+  {
+    "id": "t142",
+    "name": "마르티니크 아그리콜 럼",
+    "family": "rum",
+    "parentId": "t94"
+  },
+  {
+    "id": "t143",
+    "name": "블렌디드 숙성 럼",
+    "family": "rum",
+    "parentId": "t117"
+  },
+  {
+    "id": "t-allspice-dram",
+    "name": "올스파이스 리큐르",
+    "family": "spice-liqueur"
+  },
+  {
+    "id": "t145",
+    "name": "화이트 그라파",
+    "family": "grappa"
+  },
+  {
+    "id": "t146",
+    "name": "캐모마일 허니 믹스",
+    "family": "prepared-mix"
+  },
+  {
+    "id": "t147",
+    "name": "캐모마일 코디얼",
+    "family": "cordial"
+  },
+  {
+    "id": "t148",
+    "name": "자메이카 다크 럼",
+    "family": "rum",
+    "parentId": "t122"
+  },
+  {
+    "id": "t149",
+    "name": "푸에르토리코 골드 럼",
+    "family": "rum",
+    "parentId": "t94"
+  },
+  {
+    "id": "t150",
+    "name": "데메라라 럼",
+    "family": "rum",
+    "parentId": "t94"
+  },
+  {
+    "id": "t151",
+    "name": "돈스 믹스",
+    "family": "prepared-mix"
+  },
+  {
+    "id": "t-anise-flavored-spirit",
+    "name": "아니스 향 주류",
+    "family": "anise-spirit"
+  }
+]

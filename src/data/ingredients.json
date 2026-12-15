@@ -1,614 +1,1029 @@
 [
   {
     "id": 0,
-    "name": "아가베 100% 데킬라"
+    "name": "아가베 100% 데킬라",
+    "typeId": "t0",
+    "kind": "type"
   },
   {
     "id": 1,
-    "name": "트리플섹"
+    "name": "트리플섹",
+    "typeId": "t1",
+    "kind": "type",
+    "aliases": [
+      "Triple sec"
+    ]
   },
   {
     "id": 2,
-    "name": "라임"
+    "name": "라임",
+    "typeId": "t2",
+    "kind": "type"
   },
   {
     "id": 3,
-    "name": "쿠바산 화이트 럼"
+    "name": "쿠바산 화이트 럼",
+    "typeId": "t3",
+    "kind": "type",
+    "reviewNote": "원산지와 스타일이 함께 들어간 원본 요구 사항. 다른 화이트 럼과 동일시 금지."
   },
   {
     "id": 4,
-    "name": "고운설탕"
+    "name": "고운설탕",
+    "typeId": "t4",
+    "kind": "type"
   },
   {
     "id": 5,
-    "name": "진"
+    "name": "진",
+    "typeId": "t5",
+    "kind": "type",
+    "aliases": [
+      "Gin"
+    ]
   },
   {
     "id": 6,
-    "name": "레몬"
+    "name": "레몬",
+    "typeId": "t6",
+    "kind": "type"
   },
   {
     "id": 7,
-    "name": "코냑"
+    "name": "코냑",
+    "typeId": "t7",
+    "kind": "type"
   },
   {
     "id": 8,
-    "name": "캄파리"
+    "name": "캄파리",
+    "typeId": "t-red-bitter-aperitif",
+    "kind": "product-reference"
   },
   {
     "id": 9,
-    "name": "스위트 레드 베르무트"
+    "name": "스위트 레드 베르무트",
+    "typeId": "t9",
+    "kind": "type"
   },
   {
     "id": 10,
-    "name": "탄산수"
+    "name": "탄산수",
+    "typeId": "t10",
+    "kind": "type"
   },
   {
     "id": 11,
-    "name": "민트"
+    "name": "민트",
+    "typeId": "t11",
+    "kind": "type"
   },
   {
     "id": 12,
-    "name": "백색 사탕수수 설탕"
+    "name": "백색 사탕수수 설탕",
+    "typeId": "t12",
+    "kind": "type"
   },
   {
     "id": 13,
-    "name": "콜라"
+    "name": "콜라",
+    "typeId": "t13",
+    "kind": "type"
   },
   {
     "id": 14,
-    "name": "프로세코"
+    "name": "프로세코",
+    "typeId": "t14",
+    "kind": "type"
   },
   {
     "id": 15,
-    "name": "아페롤"
+    "name": "아페롤",
+    "typeId": "t-orange-bitter-aperitif",
+    "kind": "product-reference"
   },
   {
     "id": 16,
-    "name": "오렌지"
+    "name": "오렌지",
+    "typeId": "t16",
+    "kind": "type"
   },
   {
     "id": 17,
-    "name": "심플시럽"
+    "name": "심플시럽",
+    "typeId": "t17",
+    "kind": "type",
+    "aliases": [
+      "설탕 시럽",
+      "Simple syrup"
+    ]
   },
   {
     "id": 18,
-    "name": "드라이 베르무트"
+    "name": "드라이 베르무트",
+    "typeId": "t18",
+    "kind": "type"
   },
   {
     "id": 19,
-    "name": "버번 위스키"
+    "name": "버번 위스키",
+    "typeId": "t19",
+    "kind": "type",
+    "aliases": [
+      "Bourbon"
+    ]
   },
   {
     "id": 20,
-    "name": "각설탕"
+    "name": "각설탕",
+    "typeId": "t20",
+    "kind": "type"
   },
   {
     "id": 21,
-    "name": "앙고스투라 비터스"
+    "name": "앙고스투라 비터스",
+    "typeId": "t78",
+    "kind": "product-reference",
+    "aliases": [
+      "Angostura bitters"
+    ]
   },
   {
     "id": 22,
-    "name": "물"
+    "name": "물",
+    "typeId": "t22",
+    "kind": "type"
   },
   {
     "id": 23,
-    "name": "라이 위스키"
+    "name": "라이 위스키",
+    "typeId": "t23",
+    "kind": "type",
+    "aliases": [
+      "Rye whiskey"
+    ]
   },
   {
     "id": 24,
-    "name": "분당"
+    "name": "분당",
+    "typeId": "t24",
+    "kind": "type"
   },
   {
     "id": 25,
-    "name": "진저에일"
+    "name": "진저에일",
+    "typeId": "t25",
+    "kind": "type"
   },
   {
     "id": 26,
-    "name": "그린 샤르트뢰즈"
+    "name": "그린 샤르트뢰즈",
+    "typeId": "t-green-herbal-liqueur",
+    "kind": "product-reference"
   },
   {
     "id": 27,
-    "name": "룩사르도 마라스키노"
+    "name": "룩사르도 마라스키노",
+    "typeId": "t-maraschino",
+    "kind": "product-reference",
+    "aliases": [
+      "Luxardo Maraschino"
+    ]
   },
   {
     "id": 28,
-    "name": "애프리콧 브랜디"
+    "name": "애프리콧 브랜디",
+    "typeId": "t28",
+    "kind": "type",
+    "reviewNote": "브랜디 증류주인지 리큐르인지 원문 확인 필요."
   },
   {
     "id": 29,
-    "name": "샴페인"
+    "name": "샴페인",
+    "typeId": "t29",
+    "kind": "type"
   },
   {
     "id": 30,
-    "name": "크렘 드 비올레트"
+    "name": "크렘 드 비올레트",
+    "typeId": "t30",
+    "kind": "type"
   },
   {
     "id": 31,
-    "name": "이탈리안 바질"
+    "name": "이탈리안 바질",
+    "typeId": "t31",
+    "kind": "type"
   },
   {
     "id": 32,
-    "name": "아가베 넥타"
+    "name": "아가베 넥타",
+    "typeId": "t32",
+    "kind": "type"
   },
   {
     "id": 33,
-    "name": "소금"
+    "name": "소금",
+    "typeId": "t33",
+    "kind": "type"
   },
   {
     "id": 34,
-    "name": "핑크 자몽 소다"
+    "name": "핑크 자몽 소다",
+    "typeId": "t34",
+    "kind": "type"
   },
   {
     "id": 35,
-    "name": "그레나딘 시럽"
+    "name": "그레나딘 시럽",
+    "typeId": "t35",
+    "kind": "type"
   },
   {
     "id": 36,
-    "name": "보드카"
+    "name": "보드카",
+    "typeId": "t36",
+    "kind": "type",
+    "aliases": [
+      "Vodka"
+    ]
   },
   {
     "id": 37,
-    "name": "커피 리큐르"
+    "name": "커피 리큐르",
+    "typeId": "t37",
+    "kind": "type",
+    "aliases": [
+      "Coffee liqueur"
+    ]
   },
   {
     "id": 38,
-    "name": "깔루아"
+    "name": "깔루아",
+    "typeId": "t37",
+    "kind": "product-reference",
+    "aliases": [
+      "Kahlúa",
+      "Kahlua"
+    ]
   },
   {
     "id": 39,
-    "name": "에스프레소"
+    "name": "에스프레소",
+    "typeId": "t39",
+    "kind": "type"
   },
   {
     "id": 40,
-    "name": "진저 비어"
+    "name": "진저 비어",
+    "typeId": "t40",
+    "kind": "type"
   },
   {
     "id": 41,
-    "name": "크랜베리 주스"
+    "name": "크랜베리 주스",
+    "typeId": "t41",
+    "kind": "type"
   },
   {
     "id": 42,
-    "name": "자몽 주스"
+    "name": "자몽 주스",
+    "typeId": "t42",
+    "kind": "type"
   },
   {
     "id": 43,
-    "name": "시트론 보드카"
+    "name": "시트론 보드카",
+    "typeId": "t43",
+    "kind": "type"
   },
   {
     "id": 44,
-    "name": "쿠앵트로"
+    "name": "쿠앵트로",
+    "typeId": "t1",
+    "kind": "product-reference",
+    "aliases": [
+      "Cointreau"
+    ]
   },
   {
     "id": 45,
-    "name": "코코넛 크림"
+    "name": "코코넛 크림",
+    "typeId": "t45",
+    "kind": "type",
+    "reviewNote": "무가당 코코넛 크림과 가당 cream of coconut 구분 필요."
   },
   {
     "id": 46,
-    "name": "생파인애플 주스"
+    "name": "생파인애플 주스",
+    "typeId": "t46",
+    "kind": "type"
   },
   {
     "id": 47,
-    "name": "카샤사"
+    "name": "카샤사",
+    "typeId": "t47",
+    "kind": "type"
   },
   {
     "id": 48,
-    "name": "백도 퓌레"
+    "name": "백도 퓌레",
+    "typeId": "t48",
+    "kind": "type"
   },
   {
     "id": 49,
-    "name": "스카치 위스키"
+    "name": "스카치 위스키",
+    "typeId": "t49",
+    "kind": "type",
+    "aliases": [
+      "Scotch whisky"
+    ]
   },
   {
     "id": 50,
-    "name": "드람뷔"
+    "name": "드람뷔",
+    "typeId": "t-whisky-honey-liqueur",
+    "kind": "product-reference"
   },
   {
     "id": 51,
-    "name": "브라운 카카오 리큐르"
+    "name": "브라운 카카오 리큐르",
+    "typeId": "t51",
+    "kind": "type"
   },
   {
     "id": 52,
-    "name": "생크림"
+    "name": "생크림",
+    "typeId": "t52",
+    "kind": "type"
   },
   {
     "id": 53,
-    "name": "화이트 카카오 리큐르"
+    "name": "화이트 카카오 리큐르",
+    "typeId": "t53",
+    "kind": "type"
   },
   {
     "id": 54,
-    "name": "그린 민트 리큐르"
+    "name": "그린 민트 리큐르",
+    "typeId": "t54",
+    "kind": "type"
   },
   {
     "id": 55,
-    "name": "화이트 민트 리큐르"
+    "name": "화이트 민트 리큐르",
+    "typeId": "t55",
+    "kind": "type"
   },
   {
     "id": 56,
-    "name": "드라이 화이트 와인"
+    "name": "드라이 화이트 와인",
+    "typeId": "t56",
+    "kind": "type"
   },
   {
     "id": 57,
-    "name": "크렘 드 카시스"
+    "name": "크렘 드 카시스",
+    "typeId": "t57",
+    "kind": "type"
   },
   {
     "id": 58,
-    "name": "아마로 노니노"
+    "name": "아마로 노니노",
+    "typeId": "t-amaro",
+    "kind": "product-reference"
   },
   {
     "id": 59,
-    "name": "메스칼"
+    "name": "메스칼",
+    "typeId": "t59",
+    "kind": "type",
+    "aliases": [
+      "Mezcal"
+    ]
   },
   {
     "id": 60,
-    "name": "옐로 샤르트뢰즈"
+    "name": "옐로 샤르트뢰즈",
+    "typeId": "t-yellow-herbal-liqueur",
+    "kind": "product-reference"
   },
   {
     "id": 61,
-    "name": "베네딕틴"
+    "name": "베네딕틴",
+    "typeId": "t-herbal-liqueur",
+    "kind": "product-reference"
   },
   {
     "id": 62,
-    "name": "페이쇼 비터스"
+    "name": "페이쇼 비터스",
+    "typeId": "t-creole-bitters",
+    "kind": "product-reference",
+    "aliases": [
+      "Peychaud's bitters"
+    ]
   },
   {
     "id": 63,
-    "name": "런던 드라이 진"
+    "name": "런던 드라이 진",
+    "typeId": "t63",
+    "kind": "type",
+    "aliases": [
+      "London dry gin"
+    ]
   },
   {
     "id": 64,
-    "name": "페르넷"
+    "name": "페르넷",
+    "typeId": "t64",
+    "kind": "type",
+    "reviewNote": "일반 페르넷과 특정 브랜드 구분."
   },
   {
     "id": 65,
-    "name": "드라이 진"
+    "name": "드라이 진",
+    "typeId": "t65",
+    "kind": "type",
+    "aliases": [
+      "Dry gin"
+    ]
   },
   {
     "id": 66,
-    "name": "꿀 시럽"
+    "name": "꿀 시럽",
+    "typeId": "t66",
+    "kind": "type"
   },
   {
     "id": 67,
-    "name": "올드 톰 진"
+    "name": "올드 톰 진",
+    "typeId": "t67",
+    "kind": "type",
+    "aliases": [
+      "Old Tom gin"
+    ]
   },
   {
     "id": 68,
-    "name": "오렌지 비터스"
+    "name": "오렌지 비터스",
+    "typeId": "t68",
+    "kind": "type"
   },
   {
     "id": 69,
-    "name": "칼바도스"
+    "name": "칼바도스",
+    "typeId": "t69",
+    "kind": "type"
   },
   {
     "id": 70,
-    "name": "토마토주스"
+    "name": "토마토주스",
+    "typeId": "t70",
+    "kind": "type",
+    "aliases": [
+      "토마토 주스"
+    ]
   },
   {
     "id": 71,
-    "name": "우스터소스"
+    "name": "우스터소스",
+    "typeId": "t71",
+    "kind": "type"
   },
   {
     "id": 72,
-    "name": "타바스코"
+    "name": "타바스코",
+    "typeId": "t-hot-sauce",
+    "kind": "product-reference"
   },
   {
     "id": 73,
-    "name": "셀러리소금"
+    "name": "셀러리소금",
+    "typeId": "t73",
+    "kind": "type",
+    "aliases": [
+      "셀러리 소금"
+    ]
   },
   {
     "id": 74,
-    "name": "후추"
+    "name": "후추",
+    "typeId": "t74",
+    "kind": "type"
   },
   {
     "id": 75,
-    "name": "크렘 드 뮈르"
+    "name": "크렘 드 뮈르",
+    "typeId": "t75",
+    "kind": "type"
   },
   {
     "id": 76,
-    "name": "브랜디"
+    "name": "브랜디",
+    "typeId": "t76",
+    "kind": "type"
   },
   {
     "id": 77,
-    "name": "퀴라소"
+    "name": "퀴라소",
+    "typeId": "t77",
+    "kind": "type"
   },
   {
     "id": 78,
-    "name": "아로마틱 비터스"
+    "name": "아로마틱 비터스",
+    "typeId": "t78",
+    "kind": "type"
   },
   {
     "id": 79,
-    "name": "쿠바 아구아르디엔테"
+    "name": "쿠바 아구아르디엔테",
+    "typeId": "t79",
+    "kind": "type",
+    "reviewNote": "쿠바 아구아르디엔테의 정확한 제품 및 규격 확인 필요."
   },
   {
     "id": 80,
-    "name": "생꿀"
+    "name": "생꿀",
+    "typeId": "t80",
+    "kind": "type"
   },
   {
     "id": 81,
-    "name": "팔레르넘"
+    "name": "팔레르넘",
+    "typeId": "t81",
+    "kind": "type",
+    "reviewNote": "알코올 유무 및 제조 형태 확인 필요."
   },
   {
     "id": 82,
-    "name": "라즈베리 시럽"
+    "name": "라즈베리 시럽",
+    "typeId": "t82",
+    "kind": "type"
   },
   {
     "id": 83,
-    "name": "살균 난백"
+    "name": "살균 난백",
+    "typeId": "t83",
+    "kind": "type"
   },
   {
     "id": 84,
-    "name": "릴레 블랑"
+    "name": "릴레 블랑",
+    "typeId": "t-white-aromatized-wine",
+    "kind": "product-reference"
   },
   {
     "id": 85,
-    "name": "압생트"
+    "name": "압생트",
+    "typeId": "t85",
+    "kind": "type"
   },
   {
     "id": 86,
-    "name": "고슬링스 럼"
+    "name": "고슬링스 럼",
+    "typeId": "t-dark-rum",
+    "kind": "product-reference",
+    "reviewNote": "고슬링스의 정확한 제품 SKU 확인 필요. 다크 앤 스토미 원본 명칭 유지.",
+    "classificationSource": "https://goslings.com/newProduct/goslings-black-seal-rum/"
   },
   {
     "id": 87,
-    "name": "자메이카 골드 럼"
+    "name": "자메이카 골드 럼",
+    "typeId": "t87",
+    "kind": "type"
   },
   {
     "id": 88,
-    "name": "쿠바 럼"
+    "name": "쿠바 럼",
+    "typeId": "t88",
+    "kind": "type"
   },
   {
     "id": 89,
-    "name": "패션프루트 시럽"
+    "name": "패션프루트 시럽",
+    "typeId": "t89",
+    "kind": "type"
   },
   {
     "id": 90,
-    "name": "페르넷 브랑카"
+    "name": "페르넷 브랑카",
+    "typeId": "t64",
+    "kind": "product-reference",
+    "aliases": [
+      "Fernet Branca"
+    ]
   },
   {
     "id": 91,
-    "name": "아마레토"
+    "name": "아마레토",
+    "typeId": "t91",
+    "kind": "type"
   },
   {
     "id": 92,
-    "name": "라즈베리 리큐르"
+    "name": "라즈베리 리큐르",
+    "typeId": "t92",
+    "kind": "type"
   },
   {
     "id": 93,
-    "name": "그랑 마르니에"
+    "name": "그랑 마르니에",
+    "typeId": "t-brandy-orange-liqueur",
+    "kind": "product-reference"
   },
   {
     "id": 94,
-    "name": "럼"
+    "name": "럼",
+    "typeId": "t94",
+    "kind": "type",
+    "aliases": [
+      "Rum"
+    ]
   },
   {
     "id": 95,
-    "name": "하바나 클럽 프로푼도"
+    "name": "하바나 클럽 프로푼도",
+    "typeId": "t-cuban-rum-profundo-style",
+    "kind": "product-reference",
+    "reviewNote": "정확한 제품 규격과 원문 확인 필요."
   },
   {
     "id": 96,
-    "name": "하바나 클럽 스모키"
+    "name": "하바나 클럽 스모키",
+    "typeId": "t-smoky-cuban-rum",
+    "kind": "product-reference",
+    "reviewNote": "정확한 제품 규격과 원문 확인 필요."
   },
   {
     "id": 97,
-    "name": "프란젤리코"
+    "name": "프란젤리코",
+    "typeId": "t-hazelnut-liqueur",
+    "kind": "product-reference"
   },
   {
     "id": 98,
-    "name": "패션프루트 퓌레"
+    "name": "패션프루트 퓌레",
+    "typeId": "t98",
+    "kind": "type"
   },
   {
     "id": 99,
-    "name": "생강"
+    "name": "생강",
+    "typeId": "t99",
+    "kind": "type"
   },
   {
     "id": 100,
-    "name": "에스파딘 메스칼"
+    "name": "에스파딘 메스칼",
+    "typeId": "t100",
+    "kind": "type"
   },
   {
     "id": 101,
-    "name": "자메이카 오버프루프 화이트 럼"
+    "name": "자메이카 오버프루프 화이트 럼",
+    "typeId": "t101",
+    "kind": "type"
   },
   {
     "id": 102,
-    "name": "아이리시 위스키"
+    "name": "아이리시 위스키",
+    "typeId": "t102",
+    "kind": "type"
   },
   {
     "id": 103,
-    "name": "뜨거운 커피"
+    "name": "뜨거운 커피",
+    "typeId": "t103",
+    "kind": "type"
   },
   {
     "id": 104,
-    "name": "설탕"
+    "name": "설탕",
+    "typeId": "t104",
+    "kind": "type"
   },
   {
     "id": 105,
-    "name": "블랙스트랩 럼"
+    "name": "블랙스트랩 럼",
+    "typeId": "t105",
+    "kind": "type"
   },
   {
     "id": 106,
-    "name": "데메라라 시럽"
+    "name": "데메라라 시럽",
+    "typeId": "t106",
+    "kind": "type"
   },
   {
     "id": 107,
-    "name": "데킬라"
+    "name": "데킬라",
+    "typeId": "t107",
+    "kind": "type",
+    "aliases": [
+      "Tequila"
+    ]
   },
   {
     "id": 108,
-    "name": "화이트 럼"
+    "name": "화이트 럼",
+    "typeId": "t108",
+    "kind": "type"
   },
   {
     "id": 109,
-    "name": "자메이카 앰버 럼"
+    "name": "자메이카 앰버 럼",
+    "typeId": "t109",
+    "kind": "type"
   },
   {
     "id": 110,
-    "name": "마르티니크 당밀 럼"
+    "name": "마르티니크 당밀 럼",
+    "typeId": "t110",
+    "kind": "type",
+    "reviewNote": "마르티니크 당밀 럼과 아그리콜 럼 혼동 금지."
   },
   {
     "id": 111,
-    "name": "오렌지 퀴라소"
+    "name": "오렌지 퀴라소",
+    "typeId": "t111",
+    "kind": "type",
+    "aliases": [
+      "Orange curaçao"
+    ]
   },
   {
     "id": 112,
-    "name": "오르자 시럽"
+    "name": "오르자 시럽",
+    "typeId": "t112",
+    "kind": "type"
   },
   {
     "id": 113,
-    "name": "피치 브랜디"
+    "name": "피치 브랜디",
+    "typeId": "t113",
+    "kind": "type",
+    "reviewNote": "브랜디 증류주인지 리큐르인지 원문 확인 필요."
   },
   {
     "id": 114,
-    "name": "허니 믹스"
+    "name": "허니 믹스",
+    "typeId": "t114",
+    "kind": "type"
   },
   {
     "id": 115,
-    "name": "파인애플"
+    "name": "파인애플",
+    "typeId": "t115",
+    "kind": "type"
   },
   {
     "id": 116,
-    "name": "레드와인"
+    "name": "레드와인",
+    "typeId": "t116",
+    "kind": "type"
   },
   {
     "id": 117,
-    "name": "숙성 럼"
+    "name": "숙성 럼",
+    "typeId": "t117",
+    "kind": "type"
   },
   {
     "id": 118,
-    "name": "블렌디드 스카치"
+    "name": "블렌디드 스카치",
+    "typeId": "t118",
+    "kind": "type"
   },
   {
     "id": 119,
-    "name": "라가불린 16년"
+    "name": "라가불린 16년",
+    "typeId": "t-islay-single-malt",
+    "kind": "product-reference",
+    "aliases": [
+      "Lagavulin 16"
+    ],
+    "classificationSource": "https://www.diageo.com/en/our-brands/scotch-whisky/lagavulin"
   },
   {
     "id": 120,
-    "name": "피스코"
+    "name": "피스코",
+    "typeId": "t120",
+    "kind": "type"
   },
   {
     "id": 121,
-    "name": "정향"
+    "name": "정향",
+    "typeId": "t121",
+    "kind": "type"
   },
   {
     "id": 122,
-    "name": "자메이카 럼"
+    "name": "자메이카 럼",
+    "typeId": "t122",
+    "kind": "type"
   },
   {
     "id": 123,
-    "name": "사탕수수 주스"
+    "name": "사탕수수 주스",
+    "typeId": "t123",
+    "kind": "type"
   },
   {
     "id": 124,
-    "name": "바닐라 보드카"
+    "name": "바닐라 보드카",
+    "typeId": "t124",
+    "kind": "type"
   },
   {
     "id": 125,
-    "name": "패션프루트 리큐르"
+    "name": "패션프루트 리큐르",
+    "typeId": "t125",
+    "kind": "type"
   },
   {
     "id": 126,
-    "name": "바닐라 설탕"
+    "name": "바닐라 설탕",
+    "typeId": "t126",
+    "kind": "type"
   },
   {
     "id": 127,
-    "name": "토니 포트와인"
+    "name": "토니 포트와인",
+    "typeId": "t127",
+    "kind": "type"
   },
   {
     "id": 128,
-    "name": "살균 난황"
+    "name": "살균 난황",
+    "typeId": "t128",
+    "kind": "type"
   },
   {
     "id": 129,
-    "name": "친자노 로쏘"
+    "name": "친자노 로쏘",
+    "typeId": "t9",
+    "kind": "product-reference",
+    "aliases": [
+      "Cinzano Rosso"
+    ]
   },
   {
     "id": 130,
-    "name": "치나르"
+    "name": "치나르",
+    "typeId": "t-artichoke-amaro",
+    "kind": "product-reference"
   },
   {
     "id": 131,
-    "name": "오렌지꽃수"
+    "name": "오렌지꽃수",
+    "typeId": "t131",
+    "kind": "type"
   },
   {
     "id": 132,
-    "name": "바닐라 추출물"
+    "name": "바닐라 추출물",
+    "typeId": "t132",
+    "kind": "type"
   },
   {
     "id": 133,
-    "name": "룩사르도 체리 브랜디"
+    "name": "룩사르도 체리 브랜디",
+    "typeId": "t-cherry-brandy-liqueur",
+    "kind": "product-reference",
+    "reviewNote": "룩사르도 제품명과 138의 동일 여부 확인 필요. 자동 통합 금지."
   },
   {
     "id": 134,
-    "name": "스파클링 와인"
+    "name": "스파클링 와인",
+    "typeId": "t134",
+    "kind": "type"
   },
   {
     "id": 135,
-    "name": "피치 슈냅스"
+    "name": "피치 슈냅스",
+    "typeId": "t135",
+    "kind": "type"
   },
   {
     "id": 136,
-    "name": "아몬티야도 셰리"
+    "name": "아몬티야도 셰리",
+    "typeId": "t136",
+    "kind": "type"
   },
   {
     "id": 137,
-    "name": "팔로 코르타도 셰리"
+    "name": "팔로 코르타도 셰리",
+    "typeId": "t137",
+    "kind": "type"
   },
   {
     "id": 138,
-    "name": "체리 상게 모를라코"
+    "name": "체리 상게 모를라코",
+    "typeId": "t-cherry-liqueur",
+    "kind": "product-reference",
+    "aliases": [
+      "Sangue Morlacco"
+    ],
+    "reviewNote": "제조사 제품 정보상 체리 리큐르. 133과 별도 유지.",
+    "classificationSource": "https://www.luxardo.it/liqueurs-and-distillates/sangue-morlacco/"
   },
   {
     "id": 139,
-    "name": "엘더플라워 코디얼"
+    "name": "엘더플라워 코디얼",
+    "typeId": "t139",
+    "kind": "type",
+    "reviewNote": "코디얼의 농도와 당 함량 확인 필요."
   },
   {
     "id": 140,
-    "name": "모닌 꿀 시럽"
+    "name": "모닌 꿀 시럽",
+    "typeId": "t66",
+    "kind": "product-reference",
+    "aliases": [
+      "Monin honey syrup"
+    ]
   },
   {
     "id": 141,
-    "name": "홍고추"
+    "name": "홍고추",
+    "typeId": "t141",
+    "kind": "type"
   },
   {
     "id": 142,
-    "name": "마르티니크 아그리콜 럼"
+    "name": "마르티니크 아그리콜 럼",
+    "typeId": "t142",
+    "kind": "type"
   },
   {
     "id": 143,
-    "name": "블렌디드 숙성 럼"
+    "name": "블렌디드 숙성 럼",
+    "typeId": "t143",
+    "kind": "type"
   },
   {
     "id": 144,
-    "name": "세인트 엘리자베스 올스파이스"
+    "name": "세인트 엘리자베스 올스파이스",
+    "typeId": "t-allspice-dram",
+    "kind": "product-reference",
+    "aliases": [
+      "St. Elizabeth Allspice Dram"
+    ],
+    "classificationSource": "https://www.diffordsguide.com/beer-wine-spirits/2913/st-elizabeth-allspice-dram"
   },
   {
     "id": 145,
-    "name": "화이트 그라파"
+    "name": "화이트 그라파",
+    "typeId": "t145",
+    "kind": "type"
   },
   {
     "id": 146,
-    "name": "캐모마일 허니 믹스"
+    "name": "캐모마일 허니 믹스",
+    "typeId": "t146",
+    "kind": "type"
   },
   {
     "id": 147,
-    "name": "캐모마일 코디얼"
+    "name": "캐모마일 코디얼",
+    "typeId": "t147",
+    "kind": "type"
   },
   {
     "id": 148,
-    "name": "자메이카 다크 럼"
+    "name": "자메이카 다크 럼",
+    "typeId": "t148",
+    "kind": "type"
   },
   {
     "id": 149,
-    "name": "푸에르토리코 골드 럼"
+    "name": "푸에르토리코 골드 럼",
+    "typeId": "t149",
+    "kind": "type"
   },
   {
     "id": 150,
-    "name": "데메라라 럼"
+    "name": "데메라라 럼",
+    "typeId": "t150",
+    "kind": "type"
   },
   {
     "id": 151,
-    "name": "돈스 믹스"
+    "name": "돈스 믹스",
+    "typeId": "t151",
+    "kind": "type"
   },
   {
     "id": 152,
-    "name": "페르노"
+    "name": "페르노",
+    "typeId": "t-anise-flavored-spirit",
+    "kind": "product-reference",
+    "aliases": [
+      "Pernod"
+    ],
+    "reviewNote": "페르노 제품군 내 정확한 병 확인 필요.",
+    "classificationSource": "https://www.pernod-ricard.com/en/brands/pernod"
   }
 ]
