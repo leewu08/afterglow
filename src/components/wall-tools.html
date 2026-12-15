@@ -5,7 +5,7 @@
   <button onclick="wallChange('preset',2)">오른쪽형</button>
 </div>
 <div class="pTools wallOptions">
-  <select aria-label="이동할 가구" onchange="selectWall(this.value)">{{{objects}}}</select>
+  <select aria-label="이동할 가구" onchange="selectWall(this.value);focusPiece()">{{{objects}}}</select>
   <button onclick="wallChange('size',-50)" aria-label="크기 줄이기">−</button>
   <button onclick="wallChange('size',50)" aria-label="크기 늘리기">＋</button>
   <button onclick="wallChange('toggle')" {{disabled}}>{{toggle}}</button>

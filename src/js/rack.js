@@ -1,19 +1,14 @@
-function cabinetContent(host) {
-  if (layout && editingWall) {
-    toolsRoom();
-    return wallScene(layout);
-  }
-  if (inRoom()) {
-    const r = S.room ? roomData() : defaultCase();
-    r.theme = interiorOf();
-    if (r.wall) return wallScene(r);
-    return view("components/bar-scene", {
-      theme: r.theme,
-      variant: !S.room || r.parts.some((o) => o.zone === -2) ? "standard" : "",
-      height: r.height,
-      pieces: r.parts.map((o, i) => roomPiece(o, r.height, i)).join(""),
-      counter: lowerBar(),
-    });
+function sceneRoom() {
+  if (layout) return layout;
+  const room = S.room ? roomData() : defaultCase();
+  room.theme = interiorOf();
+  room.wall ??= wallPreset(0);
+  return room;
+}
+function cabinetContent(scene) {
+  if (scene) {
+    if (layout) toolsRoom();
+    return wallScene(scene);
   }
   const r = layout || roomData();
   if (layout) toolsRoom();
@@ -200,8 +195,9 @@ function rack() {
   watchNew.disconnect();
   if (!bottles.includes(bottleKey)) bottleKey = -1;
   const choices = bottleKey < 0 ? [] : relatedDrinks(bottleKey);
+  const scene = inRoom() || (layout && editingWall) ? sceneRoom() : null;
   host.innerHTML =
-    cabinetContent(host) +
+    cabinetContent(scene) +
     (layout || draft || bottleKey < 0
       ? ""
       : view("components/related", {
@@ -217,7 +213,10 @@ function rack() {
             )
             .join(""),
         }));
-  if ($(".backWall")) placeWall(layout || structuredClone(S.room));
+  if (scene) {
+    placeWall(scene);
+    sizePanorama(scene);
+  }
   drawInterior();
   if (bottleKey >= 0 && $(".related")) $(".barScene").after($(".related"));
   for (const item of host.querySelectorAll("[data-slot]"))
@@ -225,7 +224,10 @@ function rack() {
 }
 
 window.addEventListener("resize", () => {
-  if (page === 2 && !dragItem) rack();
+  if (page === 2 && !dragItem) {
+    wallDrag = null;
+    rack();
+  }
 });
 function pickBottle(k) {
   bottleKey = bottleKey === k ? -1 : k;

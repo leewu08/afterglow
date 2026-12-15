@@ -1,0 +1,227 @@
+.atBar .barScene.panorama {
+  width: 100%;
+  position: relative;
+}
+.wallPort {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.wallPort::-webkit-scrollbar {
+  display: none;
+}
+.wallPort .backWall {
+  margin: auto;
+  flex: none;
+}
+.wing {
+  position: absolute;
+  bottom: 0;
+  width: 33.33333%;
+  pointer-events: none;
+  --bulb: var(--light, #ffd698);
+  --shade: var(--frame, #543442);
+  --trim: var(--edge, #b87851);
+}
+.wing svg {
+  display: block;
+  width: 100%;
+}
+.west {
+  left: 0;
+}
+.east {
+  right: 0;
+  transform: scaleX(-1);
+}
+.wallNav {
+  position: relative;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  margin: 6px auto 0;
+  z-index: 4;
+}
+.wallNav button {
+  padding: 0 12px;
+  height: 34px;
+  font-size: 13px;
+  color: var(--light, #cee7ee);
+  background: #11101edb;
+  border-radius: 9px;
+  border: 1px solid #ffffff24;
+}
+.wallNav button:not(.zoomWall) {
+  font: 22px monospace;
+}
+.wallNav button:disabled {
+  opacity: 0.35;
+}
+.fullWall .wallNav button:not(.zoomWall) {
+  display: none;
+}
+.panorama .lowerBar {
+  container-type: inline-size;
+  width: min(100%, max(304px, 68dvh - 145px), 850px);
+  margin: auto;
+}
+.wallPreview .panorama .lowerBar {
+  width: min(100%, 440px);
+}
+.panorama .barTop:after {
+  display: block;
+}
+.panorama .wallPicked {
+  outline-offset: -2px;
+}
+@media (orientation: landscape) {
+  .atBar .barActions {
+    padding: 5px 0;
+    min-height: 44px;
+  }
+  .panorama .wallNav {
+    position: absolute;
+    right: 10px;
+    top: 0;
+    margin: 0;
+  }
+  .panorama .wallNav button {
+    background: #151420df;
+  }
+  .panorama .lowerBar {
+    width: clamp(315px, 53vw, 610px);
+  }
+  .atBar .panorama .barTop {
+    height: clamp(40px, 8dvh, 72px);
+  }
+  .atBar .panorama .barTop svg {
+    max-width: 540px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .atBar .panorama .under button {
+    height: clamp(53px, 11dvh, 97px);
+    font-size: clamp(12px, 1.8dvh, 16px);
+  }
+  .atBar .panorama .barTop button {
+    font-size: 13px;
+    padding: 4px 12px;
+  }
+  .atBar .panorama .under {
+    padding: 3px 1cqw;
+    gap: 3px;
+  }
+  .panorama .slate {
+    gap: 1px;
+  }
+  body:has(.wallPreview) main {
+    width: 100%;
+    padding: 0;
+  }
+  .stock.sorting:has(.wallPreview) {
+    display: grid;
+    grid-template-columns: clamp(230px, 27vw, 310px) minmax(0, 1fr);
+    max-width: 1500px;
+    padding: 0;
+    align-items: start;
+    min-height: 100dvh;
+  }
+  .sorting:has(.wallPreview) .sorthead {
+    padding: 10px;
+    height: 100dvh;
+    overflow: auto;
+  }
+  .wallPreview .lowerBar,
+  .sorting:has(.wallPreview) .wallHint,
+  body:has(.wallPreview) footer {
+    display: none;
+  }
+  .wallPreview {
+    padding: 0;
+    display: grid;
+    align-content: center;
+    min-height: 100dvh;
+    border-radius: 0;
+  }
+  .wallPreview .wallNav {
+    position: relative;
+    margin: 4px auto;
+    right: auto;
+  }
+  .wallPreview .panorama {
+    min-width: 0;
+  }
+  .sorting:has(.wallPreview) .wallOptions button,
+  .sorting:has(.wallPreview) .roomModes button {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .sorting:has(.wallPreview) .wallOptions select {
+    font-size: 12px;
+    padding: 3px;
+    min-width: 76px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  body.atBar header nav {
+    inset: 0 0 0 auto;
+    width: 60px;
+    flex-direction: column;
+    justify-content: space-around;
+  }
+  body.atBar header nav button {
+    width: 100%;
+  }
+  body.atBar main {
+    width: calc(100% - 60px);
+    margin: 0;
+    padding: 0;
+  }
+  body.atBar .barActions {
+    padding: 3px 0;
+    min-height: 38px;
+  }
+  body.atBar .barActions button {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+  .atBar .panorama .barTop {
+    height: 34px;
+  }
+  .atBar .panorama .barTop svg {
+    max-width: 336px;
+  }
+  .atBar .panorama .under button {
+    height: 47px;
+  }
+  .panorama .wallNav button {
+    height: 30px;
+    font-size: 11px;
+    padding: 0 8px;
+  }
+  .panorama .wallNav {
+    right: 3px;
+  }
+  .wallPreview .wallNav {
+    right: auto;
+  }
+  .sorting:has(.wallPreview) .wallOptions:first-child select {
+    flex-basis: 100%;
+  }
+}
+.wing.occupied {
+  opacity: 0.15;
+}
+@media (orientation: portrait) {
+  .atBar .panorama:not(.fullWall) .wallPort {
+    max-width: max(310px, 68dvh - 145px);
+    margin: auto;
+  }
+  .wallPreview .panorama:not(.fullWall) .wallPort {
+    max-width: 100%;
+  }
+  .wallPreview .panorama .lowerBar {
+    margin-top: 4px;
+  }
+}

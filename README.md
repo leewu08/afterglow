@@ -2,7 +2,7 @@
 
 집에 있는 재료로 어떤 칵테일을 만들 수 있을까? Afterglow는 보유 재료로 만들 수 있는 메뉴를 보여주고, 직접 만든 배합을 저장해 다시 꺼내 볼 수 있는 개인용 홈바 앱이다.
 
-**v0.12.0** · 레시피 102종 · 재료 153개 · 단일 HTML
+**v0.13.0** · 레시피 102종 · 재료 153개 · 단일 HTML
 
 홈바와 레시피 상세, 자유 제조 화면에서 같은 재료는 같은 픽셀 그림으로 표시된다.
 
@@ -105,7 +105,7 @@
 
 | 화면 | src/views/ 파일 | 관련 src/components/ 파일 |
 | --- | --- | --- |
-| 홈바, 배치 편집 | bar.html, layout.html | bar-scene.html, counter.html, room-piece.html, layout-tools.html |
+| 홈바, 배치 편집 | bar.html, layout.html | wall.html, lounge.html, counter.html, room-piece.html, layout-tools.html |
 | 재료와 보관함 | inventory.html, fridge.html, pantry.html | inventory-group.html, ingredient-icon.html, storage-dialog.html |
 | 레시피, 필터, 기록 | recipes.html, recipe-filters.html, records.html | filters.html, recipe-card.html, recipe-shelf.html |
 | 메뉴판, 상세 | menu.html, detail.html | menu-entry.html, ingredient.html, rating-star.html |
@@ -142,3 +142,9 @@
 바 화면에서 **바 꾸미기 → 방 전체**를 연다. 테마와 중앙형·왼쪽형·오른쪽형을 선택하고 진열장, 간판, 풍경, 조명, 화분을 드래그하거나 방향 버튼으로 이동한다. −와 ＋는 크기를 바꾼다. 숨긴 가구는 목록에서 선택하고 표시를 누른다. 클래식 브릭에는 풍경이 없다. 카운터는 아래쪽에 고정된다.
 
 **진열장 안쪽**에서 병과 선반, 장식을 각각 편집한다. 두 화면의 변경은 저장을 누르면 현재 바에만 적용된다. 취소하면 저장 전 상태로 돌아간다. 방 배치는 src/js/wall.js, 풍경은 src/js/interior.js에서 관리한다.
+
+## 가로 화면과 넓은 방
+
+화면이 가로로 넓어지면 바의 양쪽까지 한 번에 보인다. 작은 가로 화면에서 탭은 오른쪽에, 방 편집 도구는 왼쪽에 나온다. 세로에서는 진열장을 중심으로 보여 준다. 빈 벽을 좌우로 밀거나 화살표를 누르면 다른 구역으로 이동한다. 전체 보기와 가까이 보기로 배율을 바꿀 수 있다.
+
+바 꾸미기의 방 전체에서 진열장을 포함한 가구를 양옆으로 옮긴다. 가까이 보기에서 가구를 화면 끝으로 끌면 자동으로 스크롤된다. 편집 중 기기를 돌려도 작업 내용은 유지된다. 좌우 테이블과 펜던트는 배경 장식이다. 화면 방향은 기기 설정을 따르며 회전 잠금 시 전체 보기를 이용할 수 있다. src/js/panorama.js가 화면 배율과 이동을 담당한다.

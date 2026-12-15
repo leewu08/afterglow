@@ -31,8 +31,21 @@ test("진열장은 긴 선반과 작은 방에서도 벽 경계를 넘지 않음
       const o=r.wall.cabinet;
       Object.assign(o,{w:1300,x:-40,y:2000});
       fitWall(r,"cabinet");
-      return o.x===0 && o.w<=1000 && o.y>=0 && o.y+o.w*height/720<=wallHeight(r)
+      return o.x===-40 && o.w<=1000 && o.y>=0 && o.y+o.w*height/720<=wallHeight(r)
     })
+  `),
+  );
+});
+test("기존 가운데 좌표를 보존하고 양 끝까지 진열장 이동 허용", () => {
+  assert.ok(
+    run(`
+    const r={height:701,wall:wallPreset(0)},o=r.wall.cabinet;
+    fitWall(r,"cabinet");
+    if(o.x!==70) throw Error();
+    o.x=-1500;fitWall(r,"cabinet");
+    if(o.x!==-1000) throw Error();
+    o.x=2400;fitWall(r,"cabinet");
+    o.x+o.w===2000 && wallSpan===3000
   `),
   );
 });

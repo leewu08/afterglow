@@ -1,4 +1,7 @@
-// 방 좌표는 벽 너비 1000 기준. 진열장 내부는 별도의 720 좌표계를 유지한다.
+// 기존 0~1000 구간의 양옆으로 한 구간씩 확장한다.
+const wallSpan = 3000,
+  wallOrigin = 1000;
+// 진열장 내부는 별도의 720 좌표계를 유지한다.
 let editingWall = false,
   wallKey = "cabinet",
   wallDrag = null;
@@ -43,26 +46,33 @@ function fitWall(r, key) {
     lamp: 1.2,
     plant: 1.2,
   }[key];
-  o.x = clampRoom(Math.round(o.x), 0, 1000 - o.w);
+  o.x = clampRoom(Math.round(o.x), -wallOrigin, wallSpan - wallOrigin - o.w);
   o.y = clampRoom(Math.round(o.y), 0, Math.floor(height - o.w * ratio));
 }
 function placeWall(r) {
   const wall = $(".backWall");
   if (!wall) return;
+  const cabinet = r.wall.cabinet;
+  wall.querySelector(".west").classList.toggle("occupied", cabinet.x < -120);
+  wall
+    .querySelector(".east")
+    .classList.toggle("occupied", cabinet.x + cabinet.w > 1120);
   for (const el of wall.querySelectorAll("[data-piece]")) {
     const key = el.dataset.piece,
       o = r.wall[key];
     fitWall(r, key);
     el.hidden = o.hidden || (key === "window" && !r.theme);
-    el.style.left = o.x / 10 + "%";
+    el.style.left = ((o.x + wallOrigin) * 100) / wallSpan + "%";
     el.style.top = (o.y / wallHeight(r)) * 100 + "%";
-    el.style.width = o.w / 10 + "%";
+    el.style.width = (o.w * 100) / wallSpan + "%";
     el.classList.toggle("wallPicked", !!layout && wallKey === key);
   }
 }
 function wallScene(r) {
   const html = view("components/wall", {
     height: wallHeight(r),
+    span: wallSpan,
+    wings: view("components/lounge"),
     caseHeight: r.height,
     theme: r.theme,
     variant: r.parts.some((p) => p.zone === -2) ? "standard" : "",
@@ -72,7 +82,7 @@ function wallScene(r) {
     counter: lowerBar(),
   });
   return layout
-    ? '<p class="wallHint">가구를 끌어 옮겨봐. 진열장 안의 병과 선반도 함께 움직여.</p><div class="atBar wallPreview">' +
+    ? '<p class="wallHint">가구를 끌어 옮기거나 빈 벽을 좌우로 밀어봐.</p><div class="atBar wallPreview">' +
         html +
         "</div>"
     : html;
@@ -158,7 +168,8 @@ document.addEventListener("pointerdown", (e) => {
     y: e.clientY,
     startX: o.x,
     startY: o.y,
-    scale: 1000 / el.parentElement.getBoundingClientRect().width,
+    scale: wallSpan / el.parentElement.getBoundingClientRect().width,
+    scroll: $(".wallPort").scrollLeft,
   };
 });
 document.addEventListener("pointermove", (e) => {
@@ -170,10 +181,12 @@ document.addEventListener("pointermove", (e) => {
     if (Math.hypot(dx, dy) < 3) return;
     remember();
     d.moved = true;
+    requestAnimationFrame(edgePan);
     toolsRoom();
   }
   const o = layout.wall[wallKey];
-  o.x = d.startX + dx * d.scale;
+  d.clientX = e.clientX;
+  o.x = d.startX + (dx + $(".wallPort").scrollLeft - d.scroll) * d.scale;
   o.y = d.startY + dy * d.scale;
   placeWall(layout);
 });
