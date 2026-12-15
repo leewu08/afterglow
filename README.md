@@ -2,7 +2,7 @@
 
 집에 있는 재료로 어떤 칵테일을 만들 수 있을까? Afterglow는 보유 재료로 만들 수 있는 메뉴를 보여주고, 직접 만든 배합을 저장해 다시 꺼내 볼 수 있는 개인용 홈바 앱이다.
 
-**v0.7.0** · 레시피 102종 · 재료 153개 · 단일 HTML
+**v0.7.1** · 레시피 102종 · 재료 153개 · 단일 HTML
 
 홈바와 레시피 상세, 자유 제조 화면에서 같은 재료는 같은 픽셀 그림으로 표시된다.
 
@@ -37,6 +37,34 @@
 - 제작 가능 여부는 대체 재료를 포함한 보유 상태로 판단한다. 병에 남은 양은 직접 확인해야 한다.
 - 자유 제조의 일치 판정은 재료와 비교 가능한 분량을 기준으로 한다. 제조법과 얼음 여부는 제외한다.
 - 기록은 현재 브라우저에 저장된다. 다른 기기나 브라우저로 자동 동기화되지 않으며, HTML 파일명이나 경로가 바뀌면 기존 기록이 보이지 않을 수 있다.
+
+## 개발 및 배포
+
+개발용 ZIP을 풀고 Node.js 22 이상에서 프로젝트 루트로 이동한다. 외부 패키지를 설치할 필요가 없다. 앱 사용자는 index.html만 열면 된다.
+
+1. src 안의 원본을 수정한다. index.html은 빌드할 때 덮어쓴다.
+2. 배포 버전은 package.json의 version에서 관리한다.
+3. `node build.mjs`로 index.html을 생성한 뒤 `npm test`로 확인한다.
+4. 브라우저에서 index.html을 열고 변경한 화면을 확인한다. 테스트는 브라우저 화면을 검사하지 않는다.
+
+| 변경 대상 | 원본 |
+| --- | --- |
+| 재료 이름, 레시피와 분량 | src/data/ingredients.json, recipes.json |
+| 분류와 대체 재료 판정 | src/js/groups.js, matching.js |
+| 저장 및 복원 | src/js/state.js |
+| 첫 화면, 진열장, 가구 | src/js/bar.js, rack.js, furniture.js |
+| 배치 편집과 보관 장소 이동 | src/js/layout.js, storage.js |
+| 재료 목록과 그림 | src/js/inventory.js, inventory-page.js, ingredient-art.js |
+| 추천, 도감, 메뉴판, 상세 | src/js/browse.js, details.js |
+| 제조 안내와 자유 제조 | src/js/guide.js, mix.js |
+| 화면 전환과 렌더링 | src/js/navigation.js, app.js |
+| HTML 골격 및 스타일 | src/template.html, src/styles/ |
+| 조립 순서와 데이터 검사 | build.mjs |
+| 회귀 테스트 | tests/core.test.mjs |
+
+재료와 레시피의 id는 0부터 연속으로 유지한다. 새 항목은 마지막 번호 다음에 추가하고 기존 번호나 slug를 재사용하지 않는다. amounts의 키는 재료 번호다. taste는 단맛·산미·쓴맛·술맛·탄산감 순으로 0~5를 입력한다. guide는 잔, 얼음, 제조 세 단계 순이다. 재료 추가 시 분류, 그림, 보관 위치를 점검한다. 레시피 추가 시 기주별 메뉴와 제조 동작도 확인한다. 예시 재료의 제작 가능 수가 의도적으로 바뀌면 테스트 기대값도 검토한다.
+
+스크립트는 기존 HTML 이벤트와 호환되도록 전역 범위를 공유한다. 파일을 추가할 때 build.mjs의 scripts 또는 styles에 등록하고 전역 이름 충돌을 확인한다.
 
 ## 프로젝트 문서
 

@@ -1,0 +1,414 @@
+.mixLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 11px 15px;
+  background: linear-gradient(110deg, #362043, #21213e);
+  border: 1px solid #884776;
+  border-radius: 8px;
+  margin: 5px 0 12px;
+  font-weight: 750;
+  color: #ff9cd1;
+}
+.mixLink small,
+.mScene:before {
+  color: #82e9e1;
+  font: bold 12px monospace;
+  letter-spacing: 2px;
+}
+.mLab {
+  max-width: 940px;
+  margin: auto;
+}
+.mixBoard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.mSide,
+.mScene {
+  min-width: 0;
+  border-radius: 12px;
+}
+.mSide {
+  padding: 14px;
+  border: 1px solid #463555;
+  background: #191627;
+  overflow-wrap: anywhere;
+}
+.mScene {
+  background:
+    repeating-linear-gradient(0deg, #10081b22 0 2px, transparent 2px 4px),
+    radial-gradient(ellipse at 50% 60%, #803766, #271732 68%);
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.mScene:before {
+  content: "MIX LAB";
+  position: absolute;
+  top: 12px;
+  left: 14px;
+}
+.mixCup {
+  width: 100%;
+  height: 205px;
+}
+.mMethods {
+  display: flex;
+  gap: 5px;
+  margin: 10px 0;
+}
+.mMethods button,
+#mixStock button {
+  border: 1px solid #41345a;
+  background: #221e36;
+  border-radius: 6px;
+  padding: 7px;
+  flex: 1;
+  font-size: 14px;
+}
+.mMethods .lit,
+#mixStock .used {
+  border-color: #66e4ce;
+  background: #1a383e;
+  color: #83efdd;
+}
+#mixLines {
+  min-height: 57px;
+  max-height: 177px;
+  overflow: auto;
+  margin-bottom: 12px;
+}
+.mLine {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  font-size: 14px;
+}
+.mLine span {
+  flex: 1;
+  min-width: 0;
+  padding-left: 6px;
+}
+.mLine button {
+  width: 30px;
+  background: #302944;
+  height: 32px;
+  border-radius: 5px;
+}
+.mLab input {
+  background: #100e20;
+  border: 1px solid #514165;
+  min-width: 0;
+  padding: 7px;
+  border-radius: 5px;
+  flex: 1;
+  width: 0;
+}
+.mLine input {
+  flex: none;
+  width: 52px;
+  text-align: center;
+  padding: 5px;
+  appearance: textfield;
+}
+.mLine input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.mLine small {
+  min-width: 30px;
+}
+.mLab button:disabled {
+  opacity: 0.48;
+}
+.mLab #mixGo {
+  flex: 1;
+}
+#mixStock {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+  max-height: 440px;
+  overflow: auto;
+}
+#mixStock button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  font-size: 13px;
+  word-break: normal;
+}
+#mixStock button:hover {
+  border-color: #ff87c7;
+}
+#mixStock .miniArt,
+#mixStock .miniArt svg {
+  height: 44px;
+  width: 40px;
+}
+.mBook,
+.mixAgain {
+  margin-top: 20px;
+}
+.mBook summary {
+  cursor: pointer;
+  color: #81f7de;
+}
+.mLab p {
+  font-size: 13px;
+  color: #bcb3d4;
+}
+.resultMix .mixCup {
+  height: 285px;
+}
+.served {
+  animation: mServe 0.65s both;
+}
+.served.m2 {
+  animation:
+    mShake 0.15s 4,
+    mServe 0.5s 0.6s;
+}
+.served.m1 {
+  animation:
+    mStir 0.4s 2,
+    mServe 0.5s 0.8s;
+}
+.pourMix {
+  animation: mPour 0.52s forwards;
+}
+@keyframes mPour {
+  0% {
+    transform: translateY(-110px);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes mServe {
+  from {
+    transform: translateY(-18px) scale(0.76);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes mShake {
+  25% {
+    transform: translateX(-18px) rotate(-12deg);
+  }
+  75% {
+    transform: translateX(18px) rotate(12deg);
+  }
+}
+@keyframes mStir {
+  25% {
+    transform: translate(10px, -5px);
+  }
+  75% {
+    transform: translate(-10px, 5px);
+  }
+}
+@media (max-width: 720px) {
+  .mixBoard {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .mSide {
+    padding: 9px;
+  }
+  .mixCup {
+    height: 133px;
+  }
+  .resultMix .mixCup {
+    height: 185px;
+  }
+  #mixStock {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-height: 285px;
+  }
+  #mixLines {
+    max-height: 122px;
+    min-height: 35px;
+  }
+  .mMethods button {
+    font-size: 13px;
+    padding: 6px 2px;
+  }
+  .mLine {
+    font-size: 12px;
+  }
+  .mLab h1 {
+    font-size: 22px;
+  }
+  .mLab .row {
+    gap: 6px;
+  }
+}
+.classic51 {
+  margin-top: 16px;
+}
+.classic51 h2 {
+  margin: 6px 0 16px;
+}
+.classicCols {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 24px;
+}
+.classicCols strong {
+  font-size: 16px;
+}
+.classicAmounts {
+  margin-top: 10px;
+}
+.classicAmounts .row {
+  padding: 6px 0;
+  font-size: 14px;
+  border-bottom: 1px solid #3d3450;
+}
+.classicAmounts b {
+  flex-shrink: 0;
+}
+.classicCols ol {
+  padding-left: 1.5em;
+  font-size: 14px;
+}
+.classicCols li {
+  margin: 9px 0;
+  padding-left: 4px;
+}
+.classicCols li::marker {
+  color: #ff94cb;
+  font-weight: bold;
+}
+.labTool {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tin51 {
+  transform-origin: 110px 92px;
+  animation: tinMove 1.55s both;
+}
+.coverGlass {
+  animation: glassFade 1.55s both;
+}
+@keyframes glassFade {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  12%,
+  86% {
+    opacity: 0;
+  }
+}
+@keyframes tinMove {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(-85px) scale(0.75);
+  }
+  12%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  20%,
+  36%,
+  52%,
+  68% {
+    transform: translate(29px, -9px) rotate(34deg);
+  }
+  28%,
+  44%,
+  60%,
+  76% {
+    transform: translate(-29px, 9px) rotate(-26deg);
+  }
+}
+.iceFall .cube51 {
+  animation: fall51 0.68s cubic-bezier(0.4, 0, 0.7, 1) both;
+  animation-delay: calc(var(--i) * 0.18s);
+}
+@keyframes fall51 {
+  0% {
+    transform: translateY(-185px) rotate(-65deg);
+  }
+  58% {
+    transform: translateY(4px) rotate(9deg);
+  }
+  76% {
+    transform: translateY(-10px) rotate(-6deg);
+  }
+  92% {
+    transform: translateY(1px);
+  }
+  100% {
+    transform: none;
+  }
+}
+.cube51 {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.spoon51 {
+  transform-origin: 110px 105px;
+  animation:
+    stir51 0.42s linear 3,
+    hide51 1.26s both;
+}
+@keyframes stir51 {
+  0%,
+  100% {
+    transform: translate(-21px, 0) rotate(-7deg);
+  }
+  25% {
+    transform: translate(0, -7px);
+  }
+  50% {
+    transform: translate(21px, 0) rotate(7deg);
+  }
+  75% {
+    transform: translate(0, 8px);
+  }
+}
+@keyframes hide51 {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+}
+.swirl51 .cube51 {
+  animation: mStir 0.42s 3;
+}
+.build51 {
+  animation: mServe 0.55s;
+}
+@media (max-width: 720px) {
+  .classicCols {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mLab * {
+    animation: none !important;
+  }
+}

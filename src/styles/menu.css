@@ -1,0 +1,241 @@
+.homeSearch .menuopen {
+  flex: none;
+  border: 1px solid #876276;
+  border-radius: 6px;
+  padding: 10px 15px;
+  color: #ffe0ad;
+  font-weight: 650;
+  background: #2e1e30;
+  white-space: nowrap;
+}
+.homeSearch input {
+  min-width: 0;
+}
+.homeSearch .menuopen:hover {
+  background: #563048;
+}
+.menubar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0e0d1cf7;
+  min-height: 48px;
+  font-size: 14px;
+  max-width: 1040px;
+  margin: auto;
+}
+.menubar button {
+  color: #ff90c4;
+  min-height: 44px;
+}
+.book {
+  --gold: #edbe8f;
+  max-width: 1040px;
+  margin: auto;
+  border: 1px solid #a56f62;
+  outline: 1px solid #714554;
+  outline-offset: -6px;
+  background:
+    radial-gradient(ellipse 80% 240px at top, #45213e, transparent), #181427;
+  padding: 24px 32px;
+  color: #ffeed8;
+}
+.mast {
+  text-align: center;
+  margin: 6px auto 12px;
+}
+.script {
+  font:
+    italic clamp(38px, 6vw, 62px)/1.25 Georgia,
+    serif;
+  letter-spacing: -2px;
+  color: #ffe7c5;
+  text-shadow:
+    2px 3px #7e304b,
+    0 0 24px #f576a54a;
+}
+.orn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  color: var(--gold);
+  font: 11px monospace;
+  max-width: 460px;
+  margin: 4px auto;
+}
+.orn:before,
+.orn:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b98468);
+}
+.orn:after {
+  transform: rotate(180deg);
+}
+.genres {
+  display: flex;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #78556b transparent;
+  gap: 5px;
+  justify-content: safe center;
+  padding: 5px 0 13px;
+}
+.genres button {
+  color: #cdbcd3;
+  padding: 7px 13px;
+  border-radius: 30px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.genres button[aria-pressed="true"] {
+  background: #edbe8f;
+  color: #261928;
+  font-weight: bold;
+}
+.genres button:hover {
+  box-shadow: inset 0 0 0 1px #edbe8f;
+}
+.entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 4%;
+  margin-bottom: 26px;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid #84627a60;
+  padding: 15px 0;
+  min-width: 0;
+}
+.entry:hover {
+  background: #fc78c00a;
+}
+.entry:hover .kn {
+  color: #ff99cd;
+}
+.entry canvas {
+  width: 86px;
+  flex: none;
+  transition: transform 0.15s;
+}
+.entry:hover canvas {
+  transform: translateY(-3px);
+}
+.entrytext {
+  min-width: 0;
+  flex: 1;
+}
+.entrytitle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.entrytitle .kn {
+  color: #fff1dc;
+  font: 700 18px/1.4 system-ui;
+  letter-spacing: -0.6px;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+.entrytitle i {
+  border-bottom: 2px dotted #8c6b80;
+  flex: 1;
+  min-width: 9px;
+  align-self: center;
+}
+.entrytitle .ok,
+.entrytitle .no {
+  max-width: 42%;
+  text-align: right;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.en,
+.taste {
+  display: block;
+}
+.en {
+  font:
+    italic 15px/1.4 Georgia,
+    serif;
+  color: #dfaf99;
+}
+.taste {
+  margin-top: 5px;
+  font-size: 13px;
+  color: #bfb5cf;
+}
+.toplink {
+  display: block;
+  margin: 14px auto 0;
+  font-size: 13px;
+  color: var(--gold);
+  padding: 8px;
+}
+@media (max-width: 900px) {
+  .entries {
+    grid-template-columns: 1fr;
+  }
+  .homeSearch small {
+    display: none;
+  }
+  .book {
+    max-width: 670px;
+  }
+  .menubar {
+    max-width: 670px;
+  }
+}
+@media (max-width: 540px) {
+  .book {
+    padding: 15px 14px;
+  }
+  .entry canvas {
+    width: 58px;
+    margin-left: -5px;
+  }
+  .entry {
+    gap: 4px;
+    padding: 12px 0;
+  }
+  .entrytitle {
+    gap: 5px;
+  }
+  .entrytitle .kn {
+    font-size: 16px;
+  }
+  .entrytitle .ok,
+  .entrytitle .no {
+    font-size: 11px;
+  }
+  .taste {
+    font-size: 12px;
+  }
+  .en {
+    font-size: 14px;
+  }
+  .homeSearch .menuopen {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .menubar {
+    font-size: 13px;
+  }
+  .genres button {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .homeSearch {
+    gap: 6px;
+  }
+}

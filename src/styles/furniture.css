@@ -1,0 +1,199 @@
+/* 하부 가구 */
+.barScene {
+  container-type: inline-size;
+  margin: 8px 0 14px;
+  isolation: isolate;
+}
+.barScene .room {
+  margin: 0;
+  border-radius: 9px 9px 0 0;
+}
+.barScene .room + .lowerBar .barTop {
+  box-shadow:
+    inset 2px 0 #795172,
+    inset -2px 0 #795172;
+}
+.barScene .mood1 + .lowerBar {
+  background: #512738;
+}
+.barScene .mood2 + .lowerBar {
+  background: #101d31;
+}
+.barScene .room + .lowerBar .under {
+  background: #180f23;
+}
+.lowerBar {
+  position: relative;
+  margin-top: -1px;
+  background: linear-gradient(90deg, #241a3c, #351933 60%, #1c172e);
+  pointer-events: none;
+}
+.barTop svg {
+  display: block;
+  width: 100%;
+}
+.under {
+  display: grid;
+  grid-template-columns: 32fr 36fr 32fr;
+  gap: 1.3cqw;
+  background: #180f23;
+  padding: 0 1.5cqw 1.7cqw;
+  box-shadow: inset 0 -5px #41233c;
+  border-radius: 0 0 7px 7px;
+}
+.under button {
+  position: relative;
+  pointer-events: auto;
+  height: clamp(92px, 26cqw, 178px);
+  padding: 0;
+  line-height: 1.25;
+  font-size: clamp(12px, 3.35cqw, 22px);
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+}
+.under button:is(:hover, :focus-visible) {
+  filter: brightness(1.19);
+  outline: 2px solid #ffc3dc;
+  outline-offset: 1px;
+  z-index: 1;
+}
+.iceDoor {
+  background: linear-gradient(115deg, #618196, #425269 64%, #344059);
+  border-radius: 1.6cqw 1.6cqw 3px 3px;
+  box-shadow:
+    inset 0 3px #b5ebe6,
+    inset 3px 0 #8baab9,
+    inset -4px -4px #293048,
+    inset -6px -6px #56657a;
+  color: #ecfeff;
+}
+.iceDoor:before {
+  content: "";
+  position: absolute;
+  left: 2%;
+  right: 3%;
+  top: 33%;
+  height: 3%;
+  background: #1b243b;
+  box-shadow: 0 2px #8394a4;
+}
+.iceUnit {
+  position: absolute;
+  right: 12%;
+  top: 5%;
+  color: #c6faff;
+  font-size: 1.28em;
+  font-style: normal;
+  text-shadow: 0 0 6px cyan;
+}
+.iceRead {
+  position: absolute;
+  left: 10%;
+  top: 9%;
+  background: #101d31;
+  color: #67ffd6;
+  font: bold 1em monospace;
+  letter-spacing: 0.09em;
+  padding: 0 0.4em;
+  box-shadow:
+    0 2px #8ba5ae,
+    0 -2px #293549;
+}
+.grip {
+  position: absolute;
+  left: 10%;
+  top: 44%;
+  width: 6%;
+  height: 30%;
+  background: #c0e3f1;
+  box-shadow:
+    2px 2px #1c293c,
+    inset -2px 0 #8592b2;
+}
+.unitLabel {
+  position: absolute;
+  top: 59%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  text-shadow: 1px 2px #2b1a39;
+}
+.vents {
+  position: absolute;
+  bottom: 10%;
+  width: 58%;
+  left: 23%;
+  height: 8%;
+  background: repeating-linear-gradient(
+    90deg,
+    #192637 0 4%,
+    #78909e 4% 6%,
+    transparent 6% 10%
+  );
+}
+.woodDoor {
+  display: grid;
+  gap: 4%;
+  grid-template-rows: 36% 60%;
+  background: #251524;
+}
+.woodDoor i {
+  display: block;
+  position: relative;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 5px, #ffffcc08 5px 7px),
+    linear-gradient(110deg, #93495a, #643346 80%);
+  box-shadow:
+    inset 0 3px #cf7c72,
+    inset 3px 0 #b06664,
+    inset -3px -4px #46233a,
+    inset 0 0 0 6px #713242;
+}
+.woodDoor i:before {
+  content: "";
+  position: absolute;
+  width: 30%;
+  height: clamp(4px, 1.2cqw, 9px);
+  left: 35%;
+  top: 42%;
+  background: #f8af69;
+  box-shadow:
+    0 2px #442033,
+    inset 0 2px #ffdfa6;
+}
+.woodDoor i + i:before {
+  top: 19%;
+}
+.woodDoor .unitLabel {
+  top: 77%;
+  left: 50%;
+  color: #ffe2c3;
+}
+.woodDoor b {
+  color: #ffd281;
+}
+.slate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  flex-direction: column;
+  background: radial-gradient(ellipse at top, #284259, #171629);
+  box-shadow:
+    inset 0 0 0 0.8cqw #a86651,
+    inset 0 0 0 1.2cqw #643a43,
+    inset 0 0 0 1.6cqw #231629;
+  color: #ffcfdb;
+}
+.slate svg {
+  height: 30%;
+  filter: drop-shadow(0 0 4px #ff629477);
+}
+.slate small {
+  font-size: max(10px, 0.78em);
+  color: #ede4d4;
+}
+.slate b {
+  color: #84ffdb;
+}

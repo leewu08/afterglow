@@ -1,0 +1,324 @@
+body.atBar {
+  background: #232325
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='48'%3E%3Cpath stroke='%231b1b1c' stroke-width='2' fill='none' d='M0 1h124M0 25h124M1 0v24M63 24v24'/%3E%3Cpath fill='%23ffffff' opacity='.015' d='M2 2h121v22H2z'/%3E%3C/svg%3E");
+}
+.atBar:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 61%,
+    #34353a33,
+    #21212388 60%,
+    #19191c 98%
+  );
+  pointer-events: none;
+}
+.atBar header {
+  height: 0;
+}
+.atBar header > button,
+.atBar #local,
+.atBar footer {
+  display: none;
+}
+body header nav {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  background: #19191cfb;
+  border-top: 1px solid #39383b;
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  padding: 0 0 env(safe-area-inset-bottom);
+  z-index: 510;
+}
+body header nav button {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 9px 0 8px;
+  color: #a19fa4;
+  width: min(20%, 130px);
+  border: 0;
+}
+body header nav button.on {
+  color: #74c9ee;
+  border: 0;
+}
+nav svg {
+  width: 22px;
+  height: 22px;
+}
+.atBar main {
+  position: relative;
+  width: 100%;
+  padding: 0 0 calc(62px + env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.barActions {
+  width: min(94%, 760px);
+  margin: 0 auto;
+  display: flex;
+  gap: 10px;
+  padding: 14px 0;
+  align-items: center;
+}
+.barActions button {
+  font-size: 13px;
+  color: #bfc6cc;
+  padding: 9px 12px;
+  background: #252528;
+  box-shadow:
+    0 3px 8px #1119,
+    inset 0 1px #39393b;
+  border-radius: 20px;
+}
+.barActions button:first-child {
+  margin-right: auto;
+}
+.barActions button:last-child {
+  color: #78cef1;
+}
+.atBar #rack {
+  margin: auto 0 0;
+  width: 100%;
+}
+.atBar .barScene {
+  width: min(100%, max(318px, calc(80dvh - 145px)), 850px);
+  margin: auto;
+}
+.atBar .room {
+  width: 86%;
+  margin: auto;
+  border-radius: 0;
+  box-shadow: 0 7px 15px #0004;
+}
+.atBar .room.standard {
+  border: 3px double #08080a;
+  background:
+    linear-gradient(90deg, #535355 0 5%, transparent 5% 95%, #535355 95%),
+    linear-gradient(45deg, transparent 49.8%, #977c4266 50%, transparent 50.2%),
+    linear-gradient(
+      -45deg,
+      transparent 49.8%,
+      #977c4266 50%,
+      transparent 50.2%
+    ),
+    linear-gradient(#ffffff14, #0001);
+  overflow: hidden;
+}
+.standard .board {
+  background: #0d0d10;
+  box-shadow: 0 12px 24px #eee2;
+}
+.standard .plank {
+  height: 130%;
+  margin-bottom: 3px;
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+  background: linear-gradient(#949497, #c3c2bf);
+  box-shadow: none;
+}
+.standard .thing.stock {
+  transform: translateY(-5%);
+}
+.standard .thing .miniArt svg {
+  filter: drop-shadow(1px 2px #17171988);
+}
+.barLogo {
+  text-align: center;
+  margin: 6px auto clamp(16px, 3dvh, 45px);
+  font: 700 clamp(17px, 4.7cqw, 28px) monospace;
+  letter-spacing: 0.18em;
+  color: #ffd1a1;
+  text-shadow:
+    0 0 5px #f98657,
+    0 0 20px #f6552088;
+}
+.barLogo span {
+  color: #95e3ff;
+  text-shadow: 0 0 10px #44aaff;
+}
+.atBar .lowerBar {
+  background: none;
+  margin-top: 0;
+}
+.atBar .barTop {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  box-shadow: none !important;
+  background: linear-gradient(
+    transparent 67%,
+    #858586 67%,
+    #5d5d5f 94%,
+    #111 94%
+  );
+  height: max(50px, 14cqw);
+  position: relative;
+}
+.atBar .barTop:after {
+  content: "";
+  position: absolute;
+  inset: 67% calc(50% - 50vw) 0;
+  background: inherit;
+  background-size: 100% 300%;
+  background-position: bottom;
+  z-index: -1;
+}
+.atBar .barTop svg {
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+}
+.atBar .barTop button {
+  pointer-events: auto;
+  position: absolute;
+  bottom: 34%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(12px, 3cqw, 17px);
+  padding: 7px 14px;
+  border: 1px solid #68676a;
+  background: #1e1e20;
+  color: #ffda9a;
+  box-shadow: 0 2px 0 #0e0e0f;
+}
+.atBar .under {
+  background: #101012 !important;
+  padding: 1cqw 4cqw;
+  gap: 1cqw;
+  box-shadow: none;
+}
+.atBar .under button {
+  height: clamp(72px, 20cqw, 117px);
+  border-radius: 0;
+  font-size: clamp(12px, 3.2cqw, 17px);
+}
+.atBar .iceDoor {
+  background: linear-gradient(110deg, #848585, #55575b);
+  box-shadow:
+    inset 2px 3px #a09fa2,
+    inset -3px -2px #343539;
+}
+.atBar .woodDoor {
+  background: #19191b;
+}
+.atBar .woodDoor i {
+  background: #49494c;
+  box-shadow:
+    inset 1px 2px #666669,
+    inset -2px -2px #27272a;
+}
+.atBar .slate {
+  background: #28272a;
+  box-shadow: inset 0 0 0 3px #525155;
+  color: #f5ead5;
+}
+.atBar .related {
+  max-width: 690px;
+  margin: 12px auto;
+  padding: 15px;
+}
+.storeView[open] {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(100%, 600px);
+  border-radius: 0;
+  border: 0;
+  max-height: 88dvh;
+  animation: slideUp 0.22s ease-out;
+}
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+.storeView::backdrop {
+  background: #09090a66;
+  backdrop-filter: none;
+}
+.storeView.fridge {
+  background: #242527;
+  --lit: #bad2d6;
+  --accent: #84d8f7;
+  --back: #292c30;
+  --side: #62787e;
+}
+.fridge .storeBody {
+  background: #adb8ba;
+  margin: 0 5%;
+  border: 8px solid #969fa1;
+  container-type: inline-size;
+  box-shadow: none;
+}
+.coldRack {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background:
+    linear-gradient(
+      65deg,
+      transparent 28%,
+      #fff1 28% 32%,
+      transparent 32% 37%,
+      #fff1 37% 39%,
+      transparent 39%
+    ),
+    linear-gradient(#bdc7c8, #a9b5b7);
+}
+.coldRack [data-item],
+.coldRack > i {
+  height: min(23cqw, 14dvh);
+  border-bottom: 5px solid #d0d5d5;
+  box-shadow: 0 3px #919d9e;
+  padding: 0 0 2px;
+}
+.coldRack [data-item]:after {
+  display: none;
+}
+.coldRack [data-item] .miniArt,
+.coldRack [data-item] .miniArt svg[viewBox] {
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  filter: none;
+}
+.coldRack .storeInfo {
+  background: #22272e;
+}
+.bins {
+  display: flex;
+  height: min(16cqw, 10dvh);
+  background: #a8b4b7;
+}
+.bins i {
+  flex: 1;
+  border: 2px solid #919d9e;
+}
+.bins i:before {
+  content: "";
+  display: block;
+  margin: 6% auto;
+  width: 14%;
+  height: 8%;
+  background: #758589;
+  border-radius: 10px 10px 0 0;
+}
+@media (max-width: 360px) {
+  .barActions button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .barActions {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storeView[open] {
+    animation: none;
+  }
+}

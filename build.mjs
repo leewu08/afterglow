@@ -1,0 +1,131 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { Script } from "node:vm";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+
+const file = (path) => new URL(path, import.meta.url);
+const read = (path) => readFileSync(file(path), "utf8");
+const styles = [
+  "base",
+  "inventory",
+  "menu",
+  "details",
+  "layout",
+  "mix",
+  "furniture",
+  "storage",
+  "bar",
+];
+// 기존 인라인 이벤트 핸들러가 참조하는 함수의 이름과 초기화 순서를 유지한다.
+const scripts = [
+  "state",
+  "groups",
+  "matching",
+  "navigation",
+  "browse",
+  "inventory",
+  "ingredient-art",
+  "layout",
+  "storage",
+  "furniture",
+  "rack",
+  "inventory-page",
+  "details",
+  "guide",
+  "mix",
+  "bar",
+  "app",
+];
+
+function byId(rows, label) {
+  if (!Array.isArray(rows) || !rows.length) throw Error(label + " 데이터 없음");
+  const sorted = [...rows].sort((a, b) => a.id - b.id);
+  sorted.forEach((row, id) => {
+    if (row.id !== id || !row.name?.trim())
+      throw Error(label + " 번호 중복·누락 또는 빈 이름 (예상 ID " + id + ")");
+  });
+  return sorted;
+}
+export function compileData(ingredients, recipes) {
+  const items = byId(ingredients, "재료").map((x) => x.name);
+  const slugs = new Set();
+  const D = byId(recipes, "레시피").map(
+    ({
+      id: i,
+      name: n,
+      english: e,
+      slug,
+      series,
+      color: c,
+      tags: t,
+      taste: v,
+      amounts: r,
+      description: q,
+      guide: g,
+    }) => {
+      if (!slug || slugs.has(slug)) throw Error(n + " slug 중복 또는 누락");
+      slugs.add(slug);
+      if (
+        ![e, series, c, q].every((x) => typeof x === "string" && x.trim()) ||
+        !Array.isArray(t) ||
+        !Array.isArray(g) ||
+        g.length !== 5 ||
+        !Array.isArray(v) ||
+        v.length !== 5 ||
+        !v.every((x) => Number.isInteger(x) && x >= 0 && x <= 5)
+      )
+        throw Error(n + " 레시피 필드 확인 필요");
+      if (
+        !r ||
+        typeof r !== "object" ||
+        Array.isArray(r) ||
+        !Object.keys(r).length
+      )
+        throw Error(n + " 분량 누락");
+      const k = Object.keys(r).map((key) => {
+        if (!/^([0-9]|[1-9][0-9]+)$/.test(key) || !items[key])
+          throw Error(n + " 잘못된 재료 번호 " + key);
+        return Number(key);
+      });
+      return { n, e, c, t, v, r, q, g, i, k, slug, series };
+    },
+  );
+  return { items, D };
+}
+export function build() {
+  const version = JSON.parse(read("package.json")).version;
+  const data = compileData(
+    ...["ingredients", "recipes"].map((name) =>
+      JSON.parse(read("src/data/" + name + ".json")),
+    ),
+  );
+  const boot =
+    "const APP_VERSION = " +
+    JSON.stringify(version) +
+    ";\nconst {items,D} = " +
+    JSON.stringify(data).replaceAll("<", "\\u003c") +
+    ";";
+  const css = styles
+    .map((name) => read("src/styles/" + name + ".css"))
+    .join("\n");
+  const js = [
+    boot,
+    ...scripts.map(
+      (name) => "// src/js/" + name + ".js\n" + read("src/js/" + name + ".js"),
+    ),
+  ].join("\n;\n");
+  new Script(js);
+  if (/<\/script/i.test(js) || /<\/style/i.test(css))
+    throw Error("닫는 태그 확인 필요");
+  return read("src/template.html")
+    .replace("{{styles}}", () => css)
+    .replace("{{scripts}}", () => js);
+}
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  const html = build();
+  writeFileSync(file("index.html"), html);
+  console.log("index.html 생성 완료");
+}
