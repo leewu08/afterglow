@@ -388,3 +388,14 @@ body:has(.recipeDialog[open]) {
 [data-flavor="복숭아"], [data-flavor="자몽"], [data-flavor="달콤한"] { --tag-bg: #ffb7ae; --tag-ink: #602231; }
 [data-flavor="과일"], [data-flavor="살구"], [data-flavor="트로피컬"] { --tag-bg: #6b3b24; --tag-ink: #ffd098; }
 [data-flavor="크리미한"], [data-flavor="바닐라"], [data-flavor="코코넛"] { --tag-bg: #ffebcc; --tag-ink: #52392b; }
+
+/* Recipe-only match stripe, without changing card dimensions. */
+.card[style*="--recipe-match"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--recipe-match);
+  pointer-events: none;
+  z-index: 2;
+}

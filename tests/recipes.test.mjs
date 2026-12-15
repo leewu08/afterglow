@@ -57,3 +57,10 @@ test("내 평점이 같으면 보조 이름순 사용", () => {
     ),
   );
 });
+
+test("일치율 색상은 연속 보간하며 기존 제조 판정 유지", () => {
+  assert.equal(run("matchColor(0)"), "rgb(25,25,25)");
+  assert.equal(run("matchColor(100)"), "rgb(233,91,148)");
+  assert.equal(run("matchColor(65)"), "rgb(213,190,66)");
+  assert.equal(run("S.bag=[0,44];matchColor(ingredientMatch(D[0]))"), run("matchColor(67)"));
+});

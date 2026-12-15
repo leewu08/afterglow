@@ -70,6 +70,15 @@ function recipeSearch(d, term) {
 function ingredientMatch(d) {
   return Math.round((100 * (d.k.length - miss(d).length)) / d.k.length);
 }
+// MIXEL-inspired visual scale; independent of the ready/missing rules.
+function matchColor(percent) {
+  const stops = [[0, [25,25,25]], [35,[41,41,29]], [60,[182,163,57]], [70,[243,217,75]], [85,[239,166,124]], [100,[233,91,148]]];
+  const value = Math.max(0, Math.min(100, percent));
+  const i = stops.findIndex(([p]) => p >= value);
+  if (i <= 0) return "rgb(" + stops[0][1].join(",") + ")";
+  const [a, left] = stops[i-1], [b, right] = stops[i];
+  return "rgb(" + left.map((c,j) => Math.round(c + (right[j]-c)*(value-a)/(b-a))).join(",") + ")";
+}
 function filterRecipes(f, term) {
   return D.filter((d) => {
     if (!recipeSearch(d, term)) return false;

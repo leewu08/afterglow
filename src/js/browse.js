@@ -162,6 +162,7 @@ function city() {
 function card(d, note = "") {
   return view("components/recipe-card", {
     id: d.i,
+    matchStyle: page === 0 ? 'style="--recipe-match:' + matchColor(ingredientMatch(d)) + '"' : "",
     art: art(d),
     english: d.e,
     name: d.n,
