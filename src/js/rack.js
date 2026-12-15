@@ -201,21 +201,10 @@ function rack() {
     liquor = bottles.filter((k) => alcohol.has(k)).length;
   watchNew.disconnect();
   if (!bottles.includes(bottleKey)) bottleKey = -1;
-  const choices = bottleKey < 0 ? [] : relatedDrinks(bottleKey);
   const scene = inRoom() || (layout && editingWall) ? sceneRoom() : null;
-  closeBottlePopup(false);
+  if (bottleHover) closeBottlePopup(); else closeBottlePopup(false);
   host.innerHTML = cabinetContent(scene);
-  if (!layout && !draft && bottleKey >= 0) {
-    const panel = document.createElement("div");
-    panel.innerHTML = view("components/related", {
-      name: displayItem(bottleKey), count: choices.length, id: bottleKey,
-      moves: moveChoices(bottleKey), cost: costLine(bottleKey),
-      drinks: choices.map(d => `<button class="row line wide" onclick="openD(${d.i})">${escapeText(d.n)}${statusText(d)}</button>`).join("")
-    });
-    bottlePopup = panel.firstElementChild;
-    bottlePopup.classList.add("bottlePopup");
-    document.body.append(bottlePopup);
-  }
+  if (!layout && !draft && bottleKey >= 0) showBottlePopup(bottleKey);
   if (scene) {
     placeWall(scene);
     sizePanorama(scene);
@@ -232,11 +221,26 @@ window.addEventListener("resize", () => {
     rack();
   }
 });
-let bottlePopup = null, bottlePoint = null;
+let bottlePopup = null, bottlePoint = null, bottleHover = false;
+function showBottlePopup(k) {
+  closeBottlePopup(false);
+  bottleKey = k;
+  const choices = relatedDrinks(k);
+    const panel = document.createElement("div");
+    panel.innerHTML = view("components/related", {
+      name: displayItem(bottleKey), count: choices.length, id: bottleKey,
+      moves: moveChoices(bottleKey), cost: costLine(bottleKey),
+      drinks: choices.map(d => `<button class="row line wide" onclick="openD(${d.i})">${escapeText(d.n)}${statusText(d)}</button>`).join("")
+    });
+    bottlePopup = panel.firstElementChild;
+    bottlePopup.classList.add("bottlePopup");
+    document.body.append(bottlePopup);
+  positionBottlePopup();
+}
 function closeBottlePopup(clear = true) {
   bottlePopup?.remove();
   bottlePopup = null;
-  if (clear) { bottleKey = -1; bottlePoint = null; }
+  if (clear) { bottleKey = -1; bottlePoint = null; bottleHover = false; }
 }
 function popupPosition(x, y, w, h, vw, vh) {
   const gap = 14, edge = 8;
@@ -252,19 +256,37 @@ function positionBottlePopup() {
   Object.assign(bottlePopup.style, {left: x + "px", top: y + "px"});
 }
 function pickBottle(k, e) {
-  if (bottleKey === k) { closeBottlePopup(); rack(); return; }
-  bottleKey = k;
+  if (bottleKey === k && !bottleHover) { closeBottlePopup(); return; }
+  bottleHover = false;
   bottlePoint = e && e.detail !== 0 ? {x:e.clientX,y:e.clientY} : null;
-  rack();
+  showBottlePopup(k);
 }
-document.addEventListener("pointermove", e => {
-  if (!bottlePopup || e.pointerType !== "mouse") return;
-  const slot = e.target.closest("#rack [data-slot]");
-  if (slot && +slot.dataset.slot === bottleKey) {
-    bottlePoint = {x:e.clientX,y:e.clientY};
-    positionBottlePopup();
+// Hover is a preview; clicking pins the existing interactive panel.
+function hoverBottle(e) {
+  if (e.pointerType !== "mouse") return;
+  if (layout || draft || !inRoom() || e.buttons || carry?.layer || document.querySelector("dialog[open]")) {
+    if (bottleHover) closeBottlePopup();
+    return;
   }
+  const slot = e.target.closest("#rack [data-slot]");
+  if (!slot || !S.bag.includes(+slot.dataset.slot)) {
+    if (bottleHover) closeBottlePopup();
+    return;
+  }
+  if (bottlePopup && !bottleHover) return;
+  const k = +slot.dataset.slot;
+  bottleHover = true;
+  bottlePoint = {x:e.clientX,y:e.clientY};
+  if (!bottlePopup || bottleKey !== k) showBottlePopup(k);
+  bottlePopup.classList.add("hoverPreview");
+  positionBottlePopup();
+}
+document.addEventListener("pointerover", hoverBottle);
+document.addEventListener("pointermove", hoverBottle);
+document.addEventListener("pointerout", e => {
+  if (bottleHover && !e.relatedTarget?.closest?.("#rack [data-slot]")) closeBottlePopup();
 });
+window.addEventListener("blur", () => { if (bottleHover) closeBottlePopup(); });
 document.addEventListener("click", e => {
   if (!bottlePopup || e.target.closest(".bottlePopup, #rack [data-slot], dialog")) return;
   closeBottlePopup();
