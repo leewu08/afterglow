@@ -322,3 +322,12 @@ nav svg {
     animation: none;
   }
 }
+
+/* Desktop home view: lock document, not dialogs or inventory pages. */
+@media (hover: hover) and (pointer: fine) {
+  html:has(body.atBar), body.atBar { height: 100%; overflow: hidden; overscroll-behavior-y: none; }
+  body.atBar main { height: 100dvh; min-height: 0; overflow: hidden; }
+  body.atBar .barActions { flex-shrink: 0; }
+  body.atBar #rack { min-height: 0; }
+  body.atBar .wallPort { overflow-y: hidden; }
+}

@@ -22,7 +22,16 @@ function sizePanorama(r) {
           : Math.max(310, innerHeight * 0.68 - 145),
       );
   const homeUnit = r.space?.home && !full && !layout ? Math.min(unit, port.clientWidth / 1.34) : unit;
-  wall.style.width = homeUnit * 3 + "px";
+  // Fit the scene to the actual remaining viewport on desktop only.
+  const desktop = !layout && inRoom() && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const mainBox = desktop ? $("main") : null;
+  const nav = $(".wallNav");
+  const navHeight = desktop && getComputedStyle(nav).position !== "absolute"
+    ? nav.offsetHeight + parseFloat(getComputedStyle(nav).marginTop || 0) : 0;
+  const available = desktop ? Math.max(1, mainBox.clientHeight
+    - parseFloat(getComputedStyle(mainBox).paddingBottom || 0)
+    - $(".barActions").offsetHeight - navHeight - 4) : Infinity;
+  wall.style.width = Math.min(homeUnit * 3, available * wallSpan / wallHeight(r)) + "px";
   $(".zoomWall").textContent = full ? "가까이 보기" : "전체 보기";
   port.onscroll = panState;
   const main = moduleKeys(r).find(
