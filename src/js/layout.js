@@ -182,7 +182,13 @@ function arrange() {
   layout.theme = interiorOf();
   prepareWall(layout);
   editingWall = true;
-  wallKey = "cabinet";
+  wallKey = layout.space?.plain
+    ? moduleKeys(layout).find(
+        (k) => assetOf(layout.wall[k])?.category === "cabinets",
+      ) ||
+      moduleKeys(layout)[0] ||
+      "cabinet"
+    : "cabinet";
   held = -1;
   undoRoom = [];
   redoRoom = [];
@@ -237,7 +243,12 @@ function roomCmd(action) {
   if (action === "redo") return travel(redoRoom, undoRoom);
   remember();
   if (action === "reset") {
-    layout = { ...autoRoom(), theme: layout.theme, wall: layout.wall };
+    layout = {
+      ...layout,
+      ...autoRoom(),
+      theme: layout.theme,
+      wall: layout.wall,
+    };
     held = -1;
   } else if (action === "extend") layout.height += 138;
   else if (action === "shorten")

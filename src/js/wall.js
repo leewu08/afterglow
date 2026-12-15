@@ -50,12 +50,18 @@ function prepareWall(r) {
   return r;
 }
 function wallHeight(r) {
-  return upperHeight(r) + 420;
+  return r.space?.plain ? 1610 : upperHeight(r) + 420;
 }
 function upperHeight(r) {
   return Math.max(1000, Math.ceil((r.height * 0.86) / 0.72) + 350);
 }
 function fitWall(r, key) {
+  if (/^m\d+$/.test(key)) {
+    const m = r.wall[key];
+    if (m.link) syncChild(r, m);
+    else moduleBounds(r, m);
+    return;
+  }
   const o = r.wall[key],
     [, min, max] =
       wallItems[key] ||
@@ -92,6 +98,8 @@ function placeWall(r) {
   wall
     .querySelector(".east")
     .classList.toggle("occupied", cabinet.x + cabinet.w > 1120);
+  for (const key of moduleKeys(r))
+    if (!r.wall[key].link) moduleBounds(r, r.wall[key]);
   for (const el of wall.querySelectorAll("[data-piece]")) {
     const key = el.dataset.piece,
       o = r.wall[key];
@@ -104,9 +112,10 @@ function placeWall(r) {
     el.style.width = (o.w * 100) / wallSpan + "%";
     const picked = !!layout && wallKey === key;
     el.classList.toggle("wallPicked", picked);
+    if (isModule(o)) paintModule(r, key, el);
     let grip = el.querySelector(".sizeGrip");
-    if (!picked) grip?.remove();
-    if (picked) {
+    if (!picked || o.locked) grip?.remove();
+    if (picked && !o.locked) {
       if (!grip) {
         grip = document.createElement("span");
         grip.className = "sizeGrip";
@@ -126,6 +135,9 @@ function wallScene(r) {
   const html = view("components/wall", {
     height: wallHeight(r),
     span: wallSpan,
+    studio: r.space?.plain ? "plainStudio" : "",
+    surfaces: spaceLayers(r),
+    modules: moduleImages(r),
     decor: renderDecor(r),
     wings: view("components/back-bar"),
     units: displayCase("fridge", r) + displayCase("pantry", r) + workUnits(),
@@ -174,13 +186,30 @@ function wallTools() {
           "</option>",
       )
       .join("");
+  const picked = layout.wall[wallKey],
+    modular = isModule(picked);
   $("#palette").innerHTML = view("components/wall-tools", {
+    studioBar: view("components/studio-panel"),
+    moduleTools: modular ? moduleTools(picked) : "",
+    legacy: modular ? "hidden" : "",
+    widthLabel: modular ? "" : "<output id=pieceSize></output>",
     themes: options(
       interiors.map((s, i) => [i, s]),
       layout.theme,
     ),
     objects: options(
       Object.entries(wallItems)
+        .concat(
+          moduleKeys(layout).map((k) => [
+            k,
+            [
+              moduleName(layout.wall[k]) +
+                " · " +
+                k.slice(1) +
+                (layout.wall[k].locked ? " 🔒" : ""),
+            ],
+          ]),
+        )
         .concat(
           pendants
             .filter((k) => lightVisible(layout, k))
@@ -215,9 +244,12 @@ function wallTools() {
       : '<button onclick="removeDecor()" ' +
         (decorKeys(layout).includes(wallKey) ? "" : "disabled") +
         ">장식 삭제</button>",
-    disabled: fixedFunction(wallKey) ? "disabled" : "",
+    disabled: fixedFunction(wallKey) || picked.locked ? "disabled" : "",
     toggle: layout.wall[wallKey].hidden ? "표시" : "숨김",
   });
+  if (picked.locked)
+    for (const el of document.querySelectorAll("#palette .wallOptions button"))
+      el.disabled = true;
   updateWidth();
 }
 function selectWall(key) {
@@ -226,7 +258,7 @@ function selectWall(key) {
   toolsRoom();
 }
 function wallChange(action, value) {
-  if (!layout || !editingWall) return;
+  if (!layout || !editingWall || layout.wall[wallKey].locked) return;
   remember();
   const o = layout.wall[wallKey];
   if (action === "shape" && ["fridge", "pantry"].includes(wallKey)) {
@@ -238,6 +270,21 @@ function wallChange(action, value) {
   if (action === "preset") {
     Object.assign(layout.wall, wallPreset(value));
     wallKey = "cabinet";
+  }
+  if (o.link && (action === "move" || action === "size")) {
+    const p = layout.wall[o.link.parent],
+      l = o.link;
+    const rows = assetOf(p).storage?.shelfY.length || 1;
+    connectChild(
+      layout,
+      wallKey,
+      l.parent,
+      clampRoom(l.row + Math.sign(value[1] || 0), 0, rows - 1),
+      l.u + (value[0] || 0) / p.w,
+      Math.max(0.025, l.scale + (action === "size" ? value / 5 / p.w : 0)),
+    );
+    rack();
+    return;
   }
   if (action === "move") {
     o.x += value[0];
@@ -258,6 +305,7 @@ document.addEventListener("pointerdown", (e) => {
   const el = e.target.closest(".wallPreview [data-piece]");
   if (!layout || !editingWall || !el || !e.isPrimary || e.button !== 0) return;
   selectWall(el.dataset.piece);
+  if (layout.wall[wallKey].locked) return;
   el.setPointerCapture(e.pointerId);
   const o = layout.wall[wallKey];
   wallDrag = {
@@ -280,6 +328,7 @@ document.addEventListener("pointermove", (e) => {
   if (!d.moved) {
     if (Math.hypot(dx, dy) < 3) return;
     remember();
+    if (!d.resizing) delete layout.wall[wallKey].link;
     d.moved = true;
     if (!d.resizing) requestAnimationFrame(edgePan);
     toolsRoom();
@@ -288,6 +337,22 @@ document.addEventListener("pointermove", (e) => {
   d.clientX = e.clientX;
   if (d.resizing) {
     const amount = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+    if (o.link) {
+      const l = o.link;
+      connectChild(
+        layout,
+        wallKey,
+        l.parent,
+        l.row,
+        l.u,
+        Math.max(
+          0.025,
+          (d.startW + amount * d.scale) / layout.wall[l.parent].w,
+        ),
+      );
+      placeWall(layout);
+      return;
+    }
     o.w = Math.round(d.startW + amount * d.scale);
     o.x = d.startX;
     o.y = d.startY;
@@ -300,7 +365,14 @@ document.addEventListener("pointermove", (e) => {
 });
 for (const event of ["pointerup", "lostpointercapture", "pointercancel"])
   document.addEventListener(event, (e) => {
-    if (e.pointerId === wallDrag?.id) wallDrag = null;
+    if (e.pointerId !== wallDrag?.id) return;
+    const d = wallDrag;
+    wallDrag = null;
+    if (layout && d.moved && isModule(layout.wall[wallKey])) {
+      if (!d.resizing && event === "pointerup") dropModule(layout, wallKey);
+      placeWall(layout);
+      toolsRoom();
+    }
   });
 // 편집 중 가구를 끄는 동작만 브라우저의 관성 스크롤과 분리한다.
 document.addEventListener(

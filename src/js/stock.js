@@ -55,7 +55,9 @@ function openBars() {
         .map((b, i) =>
           view("components/bar-choice", {
             name: b.name,
-            theme: interiors[interiorOf(b)],
+            theme:
+              presets[(b.data || S).room?.space?.preset]?.name ??
+              interiors[interiorOf(b)],
             count: (b.data || S).bag.length,
             index: i,
             active: i === S.activeBar,

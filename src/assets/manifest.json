@@ -1,0 +1,1881 @@
+[
+  {
+    "id": "walnut",
+    "category": "walls",
+    "file": "walls/walnut.svg",
+    "width": 320,
+    "height": 320,
+    "anchor": [
+      160.0,
+      320
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "월넛 패널"
+  },
+  {
+    "id": "brick",
+    "category": "walls",
+    "file": "walls/brick.svg",
+    "width": 320,
+    "height": 160,
+    "anchor": [
+      160.0,
+      160
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "빈티지 벽돌"
+  },
+  {
+    "id": "concrete",
+    "category": "walls",
+    "file": "walls/concrete.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "노출 콘크리트"
+  },
+  {
+    "id": "subway-tile",
+    "category": "walls",
+    "file": "walls/subway-tile.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "서브웨이 타일"
+  },
+  {
+    "id": "plaster",
+    "category": "walls",
+    "file": "walls/plaster.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "회벽"
+  },
+  {
+    "id": "wallpaper",
+    "category": "walls",
+    "file": "walls/wallpaper.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "패턴 벽지"
+  },
+  {
+    "id": "slat",
+    "category": "walls",
+    "file": "walls/slat.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "세로 루버"
+  },
+  {
+    "id": "stone",
+    "category": "walls",
+    "file": "walls/stone.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "돌벽"
+  },
+  {
+    "id": "steel",
+    "category": "walls",
+    "file": "walls/steel.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "강철 벽"
+  },
+  {
+    "id": "painted",
+    "category": "walls",
+    "file": "walls/painted.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "페인트 벽"
+  },
+  {
+    "id": "wood",
+    "category": "floors",
+    "file": "floors/wood.svg",
+    "width": 320,
+    "height": 160,
+    "anchor": [
+      160.0,
+      160
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "원목 마루"
+  },
+  {
+    "id": "parquet",
+    "category": "floors",
+    "file": "floors/parquet.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "쪽매 마루"
+  },
+  {
+    "id": "marble",
+    "category": "floors",
+    "file": "floors/marble.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "대리석 바닥"
+  },
+  {
+    "id": "checker",
+    "category": "floors",
+    "file": "floors/checker.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "체커 보드"
+  },
+  {
+    "id": "slate",
+    "category": "floors",
+    "file": "floors/slate.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "점판암"
+  },
+  {
+    "id": "concrete",
+    "category": "floors",
+    "file": "floors/concrete.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "시멘트 바닥"
+  },
+  {
+    "id": "terrazzo",
+    "category": "floors",
+    "file": "floors/terrazzo.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "테라조"
+  },
+  {
+    "id": "carpet",
+    "category": "floors",
+    "file": "floors/carpet.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "카펫"
+  },
+  {
+    "id": "timber",
+    "category": "ceilings",
+    "file": "ceilings/timber.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "목재 천장"
+  },
+  {
+    "id": "concrete",
+    "category": "ceilings",
+    "file": "ceilings/concrete.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "콘크리트 천장"
+  },
+  {
+    "id": "beams",
+    "category": "ceilings",
+    "file": "ceilings/beams.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "들보 천장"
+  },
+  {
+    "id": "pipes",
+    "category": "ceilings",
+    "file": "ceilings/pipes.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "배관 천장"
+  },
+  {
+    "id": "coffered",
+    "category": "ceilings",
+    "file": "ceilings/coffered.svg",
+    "width": 480,
+    "height": 280,
+    "anchor": [
+      240.0,
+      280
+    ],
+    "tileable": false,
+    "placement": "background",
+    "name": "격자 천장"
+  },
+  {
+    "id": "single",
+    "category": "windows",
+    "file": "windows/single.svg",
+    "width": 220,
+    "height": 280,
+    "anchor": [
+      110.0,
+      280
+    ],
+    "name": "외창"
+  },
+  {
+    "id": "double",
+    "category": "windows",
+    "file": "windows/double.svg",
+    "width": 220,
+    "height": 280,
+    "anchor": [
+      110.0,
+      280
+    ],
+    "name": "이중창"
+  },
+  {
+    "id": "arch",
+    "category": "windows",
+    "file": "windows/arch.svg",
+    "width": 220,
+    "height": 280,
+    "anchor": [
+      110.0,
+      280
+    ],
+    "name": "아치 창"
+  },
+  {
+    "id": "panoramic",
+    "category": "windows",
+    "file": "windows/panoramic.svg",
+    "width": 360,
+    "height": 220,
+    "anchor": [
+      180.0,
+      220
+    ],
+    "name": "파노라마 창"
+  },
+  {
+    "id": "blinds",
+    "category": "windows",
+    "file": "windows/blinds.svg",
+    "width": 220,
+    "height": 280,
+    "anchor": [
+      110.0,
+      280
+    ],
+    "name": "블라인드"
+  },
+  {
+    "id": "curtain",
+    "category": "windows",
+    "file": "windows/curtain.svg",
+    "width": 220,
+    "height": 280,
+    "anchor": [
+      110.0,
+      280
+    ],
+    "name": "커튼"
+  },
+  {
+    "id": "fridge",
+    "category": "fridges",
+    "file": "fridges/fridge.svg",
+    "width": 240,
+    "height": 430,
+    "anchor": [
+      120.0,
+      430
+    ],
+    "storage": {
+      "x": [
+        30,
+        210
+      ],
+      "shelfY": [
+        113,
+        195,
+        277,
+        359
+      ]
+    },
+    "layers": [
+      "fridges/fridge-base.svg",
+      "items",
+      "fridges/fridge-door.svg"
+    ],
+    "name": "유리 냉장고"
+  },
+  {
+    "id": "compact",
+    "category": "fridges",
+    "file": "fridges/compact.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "storage": {
+      "x": [
+        22,
+        218
+      ],
+      "shelfY": [
+        83,
+        144,
+        205
+      ]
+    },
+    "name": "미니 냉장고",
+    "shelfOffset": -5
+  },
+  {
+    "id": "double-door",
+    "category": "fridges",
+    "file": "fridges/double-door.svg",
+    "width": 360,
+    "height": 430,
+    "anchor": [
+      180.0,
+      430
+    ],
+    "storage": {
+      "x": [
+        22,
+        338
+      ],
+      "shelfY": [
+        117,
+        213,
+        309,
+        405
+      ]
+    },
+    "name": "양문 냉장고",
+    "shelfOffset": -5
+  },
+  {
+    "id": "wine",
+    "category": "fridges",
+    "file": "fridges/wine.svg",
+    "width": 240,
+    "height": 430,
+    "anchor": [
+      120.0,
+      430
+    ],
+    "storage": {
+      "x": [
+        22,
+        218
+      ],
+      "shelfY": [
+        117,
+        213,
+        309,
+        405
+      ]
+    },
+    "name": "와인 셀러",
+    "shelfOffset": -5
+  },
+  {
+    "id": "undercounter",
+    "category": "fridges",
+    "file": "fridges/undercounter.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "storage": {
+      "x": [
+        22,
+        218
+      ],
+      "shelfY": [
+        83,
+        144,
+        205
+      ]
+    },
+    "name": "하부 냉장고",
+    "shelfOffset": -5
+  },
+  {
+    "id": "liquor-cabinet",
+    "category": "cabinets",
+    "file": "cabinets/liquor-cabinet.svg",
+    "width": 360,
+    "height": 430,
+    "anchor": [
+      180.0,
+      430
+    ],
+    "storage": {
+      "x": [
+        30,
+        330
+      ],
+      "shelfY": [
+        124,
+        215,
+        306
+      ]
+    },
+    "name": "양주 진열장"
+  },
+  {
+    "id": "tall",
+    "category": "cabinets",
+    "file": "cabinets/tall.svg",
+    "width": 360,
+    "height": 430,
+    "anchor": [
+      180.0,
+      430
+    ],
+    "storage": {
+      "x": [
+        22,
+        338
+      ],
+      "shelfY": [
+        107,
+        193,
+        279,
+        365
+      ]
+    },
+    "name": "키 큰 장",
+    "shelfOffset": -5
+  },
+  {
+    "id": "open-metal",
+    "category": "cabinets",
+    "file": "cabinets/open-metal.svg",
+    "width": 360,
+    "height": 430,
+    "anchor": [
+      180.0,
+      430
+    ],
+    "storage": {
+      "x": [
+        22,
+        338
+      ],
+      "shelfY": [
+        107,
+        193,
+        279,
+        365
+      ]
+    },
+    "name": "오픈 철제장",
+    "shelfOffset": -5
+  },
+  {
+    "id": "floating",
+    "category": "cabinets",
+    "file": "cabinets/floating.svg",
+    "width": 360,
+    "height": 230,
+    "anchor": [
+      180.0,
+      230
+    ],
+    "storage": {
+      "x": [
+        22,
+        338
+      ],
+      "shelfY": [
+        69,
+        117,
+        165
+      ]
+    },
+    "name": "벽 선반",
+    "shelfOffset": -5
+  },
+  {
+    "id": "corner",
+    "category": "cabinets",
+    "file": "cabinets/corner.svg",
+    "width": 360,
+    "height": 430,
+    "anchor": [
+      180.0,
+      430
+    ],
+    "storage": {
+      "x": [
+        22,
+        338
+      ],
+      "shelfY": [
+        107,
+        193,
+        279,
+        365
+      ]
+    },
+    "name": "코너 진열장",
+    "shelfOffset": -5
+  },
+  {
+    "id": "glass-door",
+    "category": "cabinets",
+    "file": "cabinets/glass-door.svg",
+    "width": 360,
+    "height": 430,
+    "anchor": [
+      180.0,
+      430
+    ],
+    "storage": {
+      "x": [
+        22,
+        338
+      ],
+      "shelfY": [
+        107,
+        193,
+        279,
+        365
+      ]
+    },
+    "name": "유리 진열장",
+    "shelfOffset": -5
+  },
+  {
+    "id": "low",
+    "category": "cabinets",
+    "file": "cabinets/low.svg",
+    "width": 360,
+    "height": 230,
+    "anchor": [
+      180.0,
+      230
+    ],
+    "storage": {
+      "x": [
+        22,
+        338
+      ],
+      "shelfY": [
+        69,
+        117,
+        165
+      ]
+    },
+    "name": "낮은 장",
+    "shelfOffset": -5
+  },
+  {
+    "id": "modular",
+    "category": "cabinets",
+    "file": "cabinets/modular.svg",
+    "width": 360,
+    "height": 430,
+    "anchor": [
+      180.0,
+      430
+    ],
+    "storage": {
+      "x": [
+        22,
+        338
+      ],
+      "shelfY": [
+        107,
+        193,
+        279,
+        365
+      ]
+    },
+    "name": "모듈 선반",
+    "shelfOffset": -5
+  },
+  {
+    "id": "ladder",
+    "category": "cabinets",
+    "file": "cabinets/ladder.svg",
+    "width": 360,
+    "height": 430,
+    "anchor": [
+      180.0,
+      430
+    ],
+    "storage": {
+      "x": [
+        22,
+        338
+      ],
+      "shelfY": [
+        107,
+        193,
+        279,
+        365
+      ]
+    },
+    "name": "사다리 선반",
+    "shelfOffset": -5
+  },
+  {
+    "id": "display",
+    "category": "cabinets",
+    "file": "cabinets/display.svg",
+    "width": 360,
+    "height": 430,
+    "anchor": [
+      180.0,
+      430
+    ],
+    "storage": {
+      "x": [
+        22,
+        338
+      ],
+      "shelfY": [
+        107,
+        193,
+        279,
+        365
+      ]
+    },
+    "name": "전시 장식장",
+    "shelfOffset": -5
+  },
+  {
+    "id": "bar-counter",
+    "category": "counters",
+    "file": "counters/bar-counter.svg",
+    "width": 600,
+    "height": 230,
+    "anchor": [
+      300.0,
+      230
+    ],
+    "surfaceY": 30,
+    "name": "월넛 카운터"
+  },
+  {
+    "id": "marble",
+    "category": "counters",
+    "file": "counters/marble.svg",
+    "width": 600,
+    "height": 230,
+    "anchor": [
+      300.0,
+      230
+    ],
+    "surfaceY": 30,
+    "name": "대리석 카운터"
+  },
+  {
+    "id": "industrial",
+    "category": "counters",
+    "file": "counters/industrial.svg",
+    "width": 600,
+    "height": 230,
+    "anchor": [
+      300.0,
+      230
+    ],
+    "surfaceY": 30,
+    "name": "철제 카운터"
+  },
+  {
+    "id": "curved",
+    "category": "counters",
+    "file": "counters/curved.svg",
+    "width": 600,
+    "height": 230,
+    "anchor": [
+      300.0,
+      230
+    ],
+    "surfaceY": 30,
+    "name": "곡선 카운터"
+  },
+  {
+    "id": "compact",
+    "category": "counters",
+    "file": "counters/compact.svg",
+    "width": 600,
+    "height": 230,
+    "anchor": [
+      300.0,
+      230
+    ],
+    "surfaceY": 30,
+    "name": "미니 카운터"
+  },
+  {
+    "id": "tiled",
+    "category": "counters",
+    "file": "counters/tiled.svg",
+    "width": 600,
+    "height": 230,
+    "anchor": [
+      300.0,
+      230
+    ],
+    "surfaceY": 30,
+    "name": "타일 카운터"
+  },
+  {
+    "id": "rustic",
+    "category": "counters",
+    "file": "counters/rustic.svg",
+    "width": 600,
+    "height": 230,
+    "anchor": [
+      300.0,
+      230
+    ],
+    "surfaceY": 30,
+    "name": "원목 카운터"
+  },
+  {
+    "id": "modern",
+    "category": "counters",
+    "file": "counters/modern.svg",
+    "width": 600,
+    "height": 230,
+    "anchor": [
+      300.0,
+      230
+    ],
+    "surfaceY": 30,
+    "name": "모던 카운터"
+  },
+  {
+    "id": "pendant",
+    "category": "lighting",
+    "file": "lighting/pendant.svg",
+    "width": 160,
+    "height": 220,
+    "anchor": [
+      80.0,
+      220
+    ],
+    "lightAnchor": [
+      80,
+      156
+    ],
+    "name": "펜던트"
+  },
+  {
+    "id": "wall-sconce",
+    "category": "lighting",
+    "file": "lighting/wall-sconce.svg",
+    "width": 100,
+    "height": 140,
+    "anchor": [
+      50.0,
+      140
+    ],
+    "lightAnchor": [
+      50.0,
+      70.0
+    ],
+    "name": "벽등"
+  },
+  {
+    "id": "dome",
+    "category": "lighting",
+    "file": "lighting/dome.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      100
+    ],
+    "name": "돔 조명"
+  },
+  {
+    "id": "cone",
+    "category": "lighting",
+    "file": "lighting/cone.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      100
+    ],
+    "name": "원뿔 조명"
+  },
+  {
+    "id": "globe",
+    "category": "lighting",
+    "file": "lighting/globe.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      100
+    ],
+    "name": "구형 조명"
+  },
+  {
+    "id": "cage",
+    "category": "lighting",
+    "file": "lighting/cage.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      100
+    ],
+    "name": "케이지 조명"
+  },
+  {
+    "id": "chandelier",
+    "category": "lighting",
+    "file": "lighting/chandelier.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      100
+    ],
+    "name": "샹들리에"
+  },
+  {
+    "id": "neon-strip",
+    "category": "lighting",
+    "file": "lighting/neon-strip.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      37
+    ],
+    "name": "네온 바"
+  },
+  {
+    "id": "floor-lamp",
+    "category": "lighting",
+    "file": "lighting/floor-lamp.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      100
+    ],
+    "name": "플로어 램프"
+  },
+  {
+    "id": "desk-lamp",
+    "category": "lighting",
+    "file": "lighting/desk-lamp.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      100
+    ],
+    "name": "책상 램프"
+  },
+  {
+    "id": "lantern",
+    "category": "lighting",
+    "file": "lighting/lantern.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      100
+    ],
+    "name": "랜턴"
+  },
+  {
+    "id": "track",
+    "category": "lighting",
+    "file": "lighting/track.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      37
+    ],
+    "name": "레일 조명"
+  },
+  {
+    "id": "spotlight",
+    "category": "lighting",
+    "file": "lighting/spotlight.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      100
+    ],
+    "name": "스포트라이트"
+  },
+  {
+    "id": "candle",
+    "category": "lighting",
+    "file": "lighting/candle.svg",
+    "width": 160,
+    "height": 200,
+    "anchor": [
+      80.0,
+      200
+    ],
+    "lightAnchor": [
+      80,
+      100
+    ],
+    "name": "캔들"
+  },
+  {
+    "id": "light-glow",
+    "category": "lighting",
+    "file": "lighting/light-glow.svg",
+    "width": 240,
+    "height": 240,
+    "anchor": [
+      120.0,
+      240
+    ],
+    "lightAnchor": [
+      120.0,
+      120.0
+    ],
+    "name": "간접 조명"
+  },
+  {
+    "id": "shaker",
+    "category": "tools",
+    "file": "tools/shaker.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "셰이커"
+  },
+  {
+    "id": "jigger",
+    "category": "tools",
+    "file": "tools/jigger.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "지거"
+  },
+  {
+    "id": "strainer",
+    "category": "tools",
+    "file": "tools/strainer.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "스트레이너"
+  },
+  {
+    "id": "bar-spoon",
+    "category": "tools",
+    "file": "tools/bar-spoon.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "바 스푼"
+  },
+  {
+    "id": "muddler",
+    "category": "tools",
+    "file": "tools/muddler.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "머들러"
+  },
+  {
+    "id": "ice-bucket",
+    "category": "tools",
+    "file": "tools/ice-bucket.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "아이스 버킷"
+  },
+  {
+    "id": "tongs",
+    "category": "tools",
+    "file": "tools/tongs.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "얼음 집게"
+  },
+  {
+    "id": "mixing-glass",
+    "category": "tools",
+    "file": "tools/mixing-glass.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "믹싱 글라스"
+  },
+  {
+    "id": "pourer",
+    "category": "tools",
+    "file": "tools/pourer.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "푸어러"
+  },
+  {
+    "id": "corkscrew",
+    "category": "tools",
+    "file": "tools/corkscrew.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "코르크 스크루"
+  },
+  {
+    "id": "opener",
+    "category": "tools",
+    "file": "tools/opener.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "오프너"
+  },
+  {
+    "id": "cutting-board",
+    "category": "tools",
+    "file": "tools/cutting-board.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "도마"
+  },
+  {
+    "id": "knife",
+    "category": "tools",
+    "file": "tools/knife.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "과일 칼"
+  },
+  {
+    "id": "citrus-press",
+    "category": "tools",
+    "file": "tools/citrus-press.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "시트러스 프레스"
+  },
+  {
+    "id": "scoop",
+    "category": "tools",
+    "file": "tools/scoop.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "얼음 스쿱"
+  },
+  {
+    "id": "speaker",
+    "category": "electronics",
+    "file": "electronics/speaker.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "스피커"
+  },
+  {
+    "id": "turntable",
+    "category": "electronics",
+    "file": "electronics/turntable.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "턴테이블"
+  },
+  {
+    "id": "coffee-machine",
+    "category": "electronics",
+    "file": "electronics/coffee-machine.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "커피 머신"
+  },
+  {
+    "id": "grinder",
+    "category": "electronics",
+    "file": "electronics/grinder.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "그라인더"
+  },
+  {
+    "id": "radio",
+    "category": "electronics",
+    "file": "electronics/radio.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "라디오"
+  },
+  {
+    "id": "tablet",
+    "category": "electronics",
+    "file": "electronics/tablet.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "태블릿"
+  },
+  {
+    "id": "register",
+    "category": "electronics",
+    "file": "electronics/register.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "계산대"
+  },
+  {
+    "id": "amplifier",
+    "category": "electronics",
+    "file": "electronics/amplifier.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "앰프"
+  },
+  {
+    "id": "plant",
+    "category": "decor",
+    "file": "decor/plant.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "화분"
+  },
+  {
+    "id": "cactus",
+    "category": "decor",
+    "file": "decor/cactus.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "선인장"
+  },
+  {
+    "id": "fern",
+    "category": "decor",
+    "file": "decor/fern.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "고사리"
+  },
+  {
+    "id": "vase",
+    "category": "decor",
+    "file": "decor/vase.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "꽃병"
+  },
+  {
+    "id": "clock",
+    "category": "decor",
+    "file": "decor/clock.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "시계"
+  },
+  {
+    "id": "picture",
+    "category": "decor",
+    "file": "decor/picture.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "액자"
+  },
+  {
+    "id": "poster",
+    "category": "decor",
+    "file": "decor/poster.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "포스터"
+  },
+  {
+    "id": "mirror",
+    "category": "decor",
+    "file": "decor/mirror.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "거울"
+  },
+  {
+    "id": "books",
+    "category": "decor",
+    "file": "decor/books.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "책"
+  },
+  {
+    "id": "sculpture",
+    "category": "decor",
+    "file": "decor/sculpture.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "조각상"
+  },
+  {
+    "id": "figurine",
+    "category": "decor",
+    "file": "decor/figurine.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "피규어"
+  },
+  {
+    "id": "globe",
+    "category": "decor",
+    "file": "decor/globe.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "지구본"
+  },
+  {
+    "id": "tray",
+    "category": "decor",
+    "file": "decor/tray.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "트레이"
+  },
+  {
+    "id": "coaster",
+    "category": "decor",
+    "file": "decor/coaster.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "코스터"
+  },
+  {
+    "id": "basket",
+    "category": "decor",
+    "file": "decor/basket.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "바구니"
+  },
+  {
+    "id": "bottle-crate",
+    "category": "decor",
+    "file": "decor/bottle-crate.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "병 상자"
+  },
+  {
+    "id": "chalk-art",
+    "category": "decor",
+    "file": "decor/chalk-art.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "분필 그림"
+  },
+  {
+    "id": "wall-sign",
+    "category": "decor",
+    "file": "decor/wall-sign.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "벽 간판"
+  },
+  {
+    "id": "calendar",
+    "category": "decor",
+    "file": "decor/calendar.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "달력"
+  },
+  {
+    "id": "lantern-decor",
+    "category": "decor",
+    "file": "decor/lantern-decor.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "장식 랜턴"
+  },
+  {
+    "id": "trophy",
+    "category": "decor",
+    "file": "decor/trophy.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "트로피"
+  },
+  {
+    "id": "record",
+    "category": "decor",
+    "file": "decor/record.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "레코드"
+  },
+  {
+    "id": "cushion",
+    "category": "decor",
+    "file": "decor/cushion.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "쿠션"
+  },
+  {
+    "id": "rug",
+    "category": "decor",
+    "file": "decor/rug.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "러그"
+  },
+  {
+    "id": "umbrella",
+    "category": "decor",
+    "file": "decor/umbrella.svg",
+    "width": 120,
+    "height": 140,
+    "anchor": [
+      60.0,
+      140
+    ],
+    "name": "우산"
+  },
+  {
+    "id": "menu-board",
+    "category": "menus",
+    "file": "menus/menu-board.svg",
+    "width": 240,
+    "height": 160,
+    "anchor": [
+      120.0,
+      160
+    ],
+    "name": "칠판 메뉴"
+  },
+  {
+    "id": "digital-menu",
+    "category": "menus",
+    "file": "menus/digital-menu.svg",
+    "width": 200,
+    "height": 240,
+    "anchor": [
+      100.0,
+      240
+    ],
+    "name": "디지털 메뉴"
+  },
+  {
+    "id": "paper-menu",
+    "category": "menus",
+    "file": "menus/paper-menu.svg",
+    "width": 200,
+    "height": 240,
+    "anchor": [
+      100.0,
+      240
+    ],
+    "name": "종이 메뉴"
+  },
+  {
+    "id": "hanging-menu",
+    "category": "menus",
+    "file": "menus/hanging-menu.svg",
+    "width": 200,
+    "height": 240,
+    "anchor": [
+      100.0,
+      240
+    ],
+    "name": "걸이 메뉴"
+  },
+  {
+    "id": "tabletop-menu",
+    "category": "menus",
+    "file": "menus/tabletop-menu.svg",
+    "width": 200,
+    "height": 240,
+    "anchor": [
+      100.0,
+      240
+    ],
+    "name": "탁상 메뉴"
+  },
+  {
+    "id": "sink",
+    "category": "utility",
+    "file": "utility/sink.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "name": "싱크대"
+  },
+  {
+    "id": "workbench",
+    "category": "utility",
+    "file": "utility/workbench.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "name": "작업대"
+  },
+  {
+    "id": "drawer-unit",
+    "category": "utility",
+    "file": "utility/drawer-unit.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "name": "서랍장"
+  },
+  {
+    "id": "trash-bin",
+    "category": "utility",
+    "file": "utility/trash-bin.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "name": "휴지통"
+  },
+  {
+    "id": "dishwasher",
+    "category": "utility",
+    "file": "utility/dishwasher.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "name": "식기세척기"
+  },
+  {
+    "id": "trolley",
+    "category": "utility",
+    "file": "utility/trolley.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "name": "카트"
+  },
+  {
+    "id": "stool",
+    "category": "utility",
+    "file": "utility/stool.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "name": "스툴"
+  },
+  {
+    "id": "rack",
+    "category": "utility",
+    "file": "utility/rack.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "storage": {
+      "x": [
+        22,
+        218
+      ],
+      "shelfY": [
+        83,
+        144,
+        205
+      ]
+    },
+    "name": "랙",
+    "shelfOffset": -5
+  },
+  {
+    "id": "side-table",
+    "category": "utility",
+    "file": "utility/side-table.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "name": "보조 테이블"
+  },
+  {
+    "id": "ice-machine",
+    "category": "utility",
+    "file": "utility/ice-machine.svg",
+    "width": 240,
+    "height": 230,
+    "anchor": [
+      120.0,
+      230
+    ],
+    "name": "제빙기"
+  }
+]

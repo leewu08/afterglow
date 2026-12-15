@@ -1,6 +1,7 @@
 <div class="barScene panorama">
   <div class="wallPort" tabindex="0" aria-label="바 좌우 둘러보기">
-  <div class="backWall" style="aspect-ratio:{{span}}/{{height}}">
+  <div class="backWall {{studio}}" style="aspect-ratio:{{span}}/{{height}}">
+    {{{surfaces}}}
     <div class="wing west" aria-hidden=true>{{{wings}}}</div>
     <div class="wing east" aria-hidden=true>{{{wings}}}</div>
     <div data-piece="window"><canvas id=barView width=180 height=48 hidden aria-hidden=true></canvas></div>
@@ -8,6 +9,7 @@
     <div data-piece="cabinet"><div class="room mood{{theme}} {{variant}}" style="aspect-ratio:720/{{caseHeight}}">{{{pieces}}}</div></div>
     <div data-piece="lamp">{{{lamp}}}</div>
     <div data-piece="plant">{{{plant}}}</div>
+    {{{modules}}}
     {{{units}}}
     {{{decor}}}
     {{{pendants}}}

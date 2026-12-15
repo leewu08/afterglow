@@ -24,7 +24,12 @@ function sizePanorama(r) {
   wall.style.width = unit * 3 + "px";
   $(".zoomWall").textContent = full ? "가까이 보기" : "전체 보기";
   port.onscroll = panState;
-  centerOn(r.wall[layout ? wallKey : "cabinet"]);
+  const main = moduleKeys(r).find(
+    (k) => assetOf(r.wall[k])?.category === "cabinets" && !r.wall[k].hidden,
+  );
+  centerOn(
+    r.wall[layout ? wallKey : r.wall.cabinet.hidden && main ? main : "cabinet"],
+  );
   panState();
 }
 function focusPiece() {

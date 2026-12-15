@@ -1,0 +1,100 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { buildLibrary } from "../assets.mjs";
+
+const studioData = buildLibrary();
+const code = ["layout", "wall", "fixtures", "modules", "studio"]
+  .map((name) =>
+    readFileSync(new URL("../src/js/" + name + ".js", import.meta.url), "utf8"),
+  )
+  .join("\n");
+function check(expr) {
+  const env = {
+    studioData,
+    structuredClone,
+    S: { bag: [1, 2, 3, 4] },
+    storeOf: (k) => (k === 1 ? "fridge" : "shelf"),
+    document: { addEventListener() {} },
+    rack() {},
+  };
+  runInNewContext(
+    code +
+      `
+ const r=layout={height:701,parts:[],wall:wallPreset(0)};
+ const cab=wallKey=applyStudioPreset(r,0,S.bag);
+ const child=childrenOf(r,cab)[0],p=r.wall[cab],o=r.wall[child];
+ const find=cat=>moduleKeys(r).find(k=>assetOf(r.wall[k])?.category===cat);
+ ` +
+      expr,
+    { ...env, assert },
+  );
+}
+test("등록된 13개 분류와 그림, 유리 레이어", () => {
+  const counts = {};
+  for (const a of Object.values(studioData.catalog)) {
+    counts[a.category] = (counts[a.category] || 0) + 1;
+    for (const key of [a.file, ...(a.layers || [])])
+      if (key !== "items") assert.match(studioData.images[key], /<svg/);
+    if (a.category === "fridges") assert.equal(a.layers[1], "items");
+    if (a.storage)
+      assert.ok(
+        a.storage.shelfY.every(
+          (v, i, arr) => v > 0 && v < a.height && (!i || v > arr[i - 1]),
+        ),
+      );
+  }
+  assert.deepEqual(counts, {
+    walls: 10,
+    floors: 8,
+    ceilings: 5,
+    windows: 6,
+    fridges: 5,
+    cabinets: 10,
+    counters: 8,
+    lighting: 15,
+    tools: 15,
+    electronics: 8,
+    decor: 25,
+    menus: 5,
+    utility: 10,
+  });
+});
+test("테마 7종을 번갈아 적용하고 광원과 재고를 독립 유지", () =>
+  check(`
+ assert.equal(presets.length,7);
+ for(const i of presets.keys()){
+ const key=applyStudioPreset(r,i,S.bag);
+ assert.equal(r.space.preset,i);assert.equal(childrenOf(r,key).length,3);
+ const l=r.wall[find('lighting')].light;l.on=false;
+ assert.ok(moduleKeys(r).some(k=>r.wall[k].light?.on));
+ for(const k of moduleKeys(r))if(r.wall[k].link)assert.ok(isParent(r.wall[r.wall[k].link.parent]));
+ assert.equal(S.bag.join(), "1,2,3,4");
+ }`));
+test("가구 이동·확대·반전과 직렬화 후 선반 복원", () =>
+  check(`
+ const {x,y,w}=o;p.x+=12;p.y+=19;syncChild(r,o);
+ assert.ok(Math.abs(o.x-x-12)<.01&&Math.abs(o.y-y-19)<.01);
+ p.flip=true;p.w*=1.25;
+ const next=JSON.parse(JSON.stringify(r));const item=next.wall[child];syncChild(next,item);
+ assert.ok(Math.abs(item.w-w*1.25)<.01);assert.ok(item.x>p.x+p.w/2);
+ `));
+test("선반에서 다른 냉장고, 카운터, 방으로 이동", () =>
+  check(`
+ for(const cat of ['fridges','counters']){
+ const k=find(cat),dest=r.wall[k];
+ delete o.link;o.x=dest.x+dest.w/2;o.y=dest.y+30;dropModule(r,child);
+ assert.equal(o.link.parent,k);
+ }
+ delete o.link;o.x=-990;o.y=0;dropModule(r,child);assert.ok(!o.link);
+ assert.equal(S.bag.join(),"1,2,3,4");`));
+test("복제와 삭제는 연결된 인스턴스에만 적용", () =>
+  check(`
+ const id=copyModule(r,cab);assert.equal(childrenOf(r,id).length,3);eraseModule(r,cab);
+ assert.equal(childrenOf(r,id).length,3);assert.ok(!r.wall[child]);assert.equal(S.bag.join(),"1,2,3,4");`));
+test("잠금, 순서 바꾸기, 실행 취소와 다시 실행", () =>
+  check(`
+ const z=p.z;moduleEdit('lock');moduleEdit('delete');assert.ok(r.wall[cab]);moduleEdit('lock');
+ moduleEdit('front');assert.ok(p.z>z);roomCmd('undo');assert.equal(layout.wall[cab].z,z);
+ roomCmd('redo');assert.equal(layout.wall[cab].z,p.z);`));

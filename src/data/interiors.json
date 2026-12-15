@@ -1,0 +1,857 @@
+[
+  {
+    "name": "클래식 위스키 바",
+    "theme": 1,
+    "color": "#ffb354",
+    "space": {
+      "walls": "walls/walnut.svg",
+      "floors": "floors/wood.svg",
+      "ceilings": "ceilings/timber.svg"
+    },
+    "objects": [
+      {
+        "asset": "windows/single.svg",
+        "x": -690,
+        "y": 270,
+        "w": 550
+      },
+      {
+        "asset": "windows/single.svg",
+        "x": 1140,
+        "y": 270,
+        "w": 550,
+        "flip": true
+      },
+      {
+        "asset": "fridges/fridge.svg",
+        "x": -195,
+        "y": 578,
+        "w": 330
+      },
+      {
+        "asset": "cabinets/liquor-cabinet.svg",
+        "x": 165,
+        "y": 216,
+        "w": 670
+      },
+      {
+        "asset": "menus/menu-board.svg",
+        "x": 880,
+        "y": 480,
+        "w": 345
+      },
+      {
+        "asset": "decor/plant.svg",
+        "x": 1245,
+        "y": 808,
+        "w": 165,
+        "parentIndex": 12,
+        "u": 0.64
+      },
+      {
+        "asset": "electronics/speaker.svg",
+        "x": -520,
+        "y": 850,
+        "w": 156,
+        "parentIndex": 11,
+        "u": 0.35
+      },
+      {
+        "asset": "lighting/pendant.svg",
+        "x": -570,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/pendant.svg",
+        "x": 1270,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/pendant.svg",
+        "x": 100,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "lighting/pendant.svg",
+        "x": 675,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "counters/bar-counter.svg",
+        "x": -890,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/bar-counter.svg",
+        "x": 950,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/bar-counter.svg",
+        "x": 30,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "tools/shaker.svg",
+        "x": 80,
+        "y": 970,
+        "w": 125,
+        "parentIndex": 13,
+        "u": 0.18
+      },
+      {
+        "asset": "tools/jigger.svg",
+        "x": 700,
+        "y": 980,
+        "w": 100,
+        "parentIndex": 13,
+        "u": 0.8
+      }
+    ]
+  },
+  {
+    "name": "사이버펑크 바",
+    "theme": 2,
+    "color": "#35edf5",
+    "space": {
+      "walls": "walls/painted.svg",
+      "floors": "floors/slate.svg",
+      "ceilings": "ceilings/pipes.svg"
+    },
+    "objects": [
+      {
+        "asset": "windows/panoramic.svg",
+        "x": -690,
+        "y": 270,
+        "w": 550
+      },
+      {
+        "asset": "windows/panoramic.svg",
+        "x": 1140,
+        "y": 270,
+        "w": 550,
+        "flip": true
+      },
+      {
+        "asset": "fridges/double-door.svg",
+        "x": -195,
+        "y": 775,
+        "w": 330
+      },
+      {
+        "asset": "cabinets/open-metal.svg",
+        "x": 165,
+        "y": 216,
+        "w": 670
+      },
+      {
+        "asset": "menus/digital-menu.svg",
+        "x": 880,
+        "y": 480,
+        "w": 345
+      },
+      {
+        "asset": "decor/wall-sign.svg",
+        "x": 1245,
+        "y": 808,
+        "w": 210
+      },
+      {
+        "asset": "electronics/amplifier.svg",
+        "x": -520,
+        "y": 850,
+        "w": 156,
+        "parentIndex": 11,
+        "u": 0.35
+      },
+      {
+        "asset": "lighting/neon-strip.svg",
+        "x": -570,
+        "y": 20,
+        "w": 290,
+        "light": {
+          "on": true,
+          "color": "#ff4092",
+          "power": 94,
+          "opacity": 82,
+          "range": 265
+        }
+      },
+      {
+        "asset": "lighting/neon-strip.svg",
+        "x": 1270,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/neon-strip.svg",
+        "x": 100,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "lighting/neon-strip.svg",
+        "x": 675,
+        "y": 12,
+        "w": 225,
+        "light": {
+          "on": true,
+          "color": "#ff4092",
+          "power": 94,
+          "opacity": 82,
+          "range": 265
+        }
+      },
+      {
+        "asset": "counters/modern.svg",
+        "x": -890,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/modern.svg",
+        "x": 950,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/modern.svg",
+        "x": 30,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "tools/mixing-glass.svg",
+        "x": 80,
+        "y": 970,
+        "w": 125,
+        "parentIndex": 13,
+        "u": 0.18
+      },
+      {
+        "asset": "tools/ice-bucket.svg",
+        "x": 700,
+        "y": 980,
+        "w": 100,
+        "parentIndex": 13,
+        "u": 0.8
+      },
+      {
+        "asset": "lighting/neon-strip.svg",
+        "x": -755,
+        "y": 820,
+        "w": 410,
+        "light": {
+          "on": true,
+          "color": "#f544ed",
+          "power": 86,
+          "opacity": 74,
+          "range": 200
+        }
+      },
+      {
+        "asset": "lighting/neon-strip.svg",
+        "x": 1310,
+        "y": 820,
+        "w": 410,
+        "light": {
+          "on": true,
+          "color": "#f544ed",
+          "power": 86,
+          "opacity": 74,
+          "range": 200
+        }
+      }
+    ]
+  },
+  {
+    "name": "일본식 심야 바",
+    "theme": 1,
+    "color": "#ff8359",
+    "space": {
+      "walls": "walls/slat.svg",
+      "floors": "floors/wood.svg",
+      "ceilings": "ceilings/beams.svg"
+    },
+    "objects": [
+      {
+        "asset": "windows/blinds.svg",
+        "x": -690,
+        "y": 270,
+        "w": 550
+      },
+      {
+        "asset": "windows/blinds.svg",
+        "x": 1140,
+        "y": 270,
+        "w": 550,
+        "flip": true
+      },
+      {
+        "asset": "fridges/compact.svg",
+        "x": -195,
+        "y": 853,
+        "w": 330
+      },
+      {
+        "asset": "cabinets/modular.svg",
+        "x": 165,
+        "y": 216,
+        "w": 670
+      },
+      {
+        "asset": "menus/hanging-menu.svg",
+        "x": 880,
+        "y": 480,
+        "w": 345
+      },
+      {
+        "asset": "decor/books.svg",
+        "x": 1245,
+        "y": 808,
+        "w": 165,
+        "parentIndex": 12,
+        "u": 0.64
+      },
+      {
+        "asset": "electronics/radio.svg",
+        "x": -520,
+        "y": 850,
+        "w": 156,
+        "parentIndex": 11,
+        "u": 0.35
+      },
+      {
+        "asset": "lighting/lantern.svg",
+        "x": -570,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/lantern.svg",
+        "x": 1270,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/lantern.svg",
+        "x": 100,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "lighting/lantern.svg",
+        "x": 675,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "counters/rustic.svg",
+        "x": -890,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/rustic.svg",
+        "x": 950,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/rustic.svg",
+        "x": 30,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "tools/strainer.svg",
+        "x": 80,
+        "y": 970,
+        "w": 125,
+        "parentIndex": 13,
+        "u": 0.18
+      },
+      {
+        "asset": "tools/ice-bucket.svg",
+        "x": 700,
+        "y": 980,
+        "w": 100,
+        "parentIndex": 13,
+        "u": 0.8
+      }
+    ]
+  },
+  {
+    "name": "모던 미니멀 바",
+    "theme": 2,
+    "color": "#c9f6ff",
+    "space": {
+      "walls": "walls/plaster.svg",
+      "floors": "floors/marble.svg",
+      "ceilings": "ceilings/concrete.svg"
+    },
+    "objects": [
+      {
+        "asset": "windows/double.svg",
+        "x": -690,
+        "y": 270,
+        "w": 550
+      },
+      {
+        "asset": "windows/double.svg",
+        "x": 1140,
+        "y": 270,
+        "w": 550,
+        "flip": true
+      },
+      {
+        "asset": "fridges/undercounter.svg",
+        "x": -195,
+        "y": 853,
+        "w": 330
+      },
+      {
+        "asset": "cabinets/floating.svg",
+        "x": 165,
+        "y": 500,
+        "w": 670
+      },
+      {
+        "asset": "menus/tabletop-menu.svg",
+        "x": 880,
+        "y": 480,
+        "w": 190,
+        "parentIndex": 12,
+        "u": 0.31
+      },
+      {
+        "asset": "decor/vase.svg",
+        "x": 1245,
+        "y": 808,
+        "w": 165,
+        "parentIndex": 12,
+        "u": 0.64
+      },
+      {
+        "asset": "electronics/coffee-machine.svg",
+        "x": -520,
+        "y": 850,
+        "w": 156,
+        "parentIndex": 11,
+        "u": 0.35
+      },
+      {
+        "asset": "lighting/track.svg",
+        "x": -570,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/track.svg",
+        "x": 1270,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/track.svg",
+        "x": 100,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "lighting/track.svg",
+        "x": 675,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "counters/marble.svg",
+        "x": -890,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/marble.svg",
+        "x": 950,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/marble.svg",
+        "x": 30,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "tools/shaker.svg",
+        "x": 80,
+        "y": 970,
+        "w": 125,
+        "parentIndex": 13,
+        "u": 0.18
+      },
+      {
+        "asset": "tools/pourer.svg",
+        "x": 700,
+        "y": 980,
+        "w": 100,
+        "parentIndex": 13,
+        "u": 0.8
+      }
+    ]
+  },
+  {
+    "name": "빈티지 재즈 바",
+    "theme": 1,
+    "color": "#ff9a52",
+    "space": {
+      "walls": "walls/wallpaper.svg",
+      "floors": "floors/parquet.svg",
+      "ceilings": "ceilings/coffered.svg"
+    },
+    "objects": [
+      {
+        "asset": "windows/arch.svg",
+        "x": -690,
+        "y": 270,
+        "w": 550
+      },
+      {
+        "asset": "windows/arch.svg",
+        "x": 1140,
+        "y": 270,
+        "w": 550,
+        "flip": true
+      },
+      {
+        "asset": "fridges/wine.svg",
+        "x": -195,
+        "y": 578,
+        "w": 330
+      },
+      {
+        "asset": "cabinets/glass-door.svg",
+        "x": 165,
+        "y": 216,
+        "w": 670
+      },
+      {
+        "asset": "menus/menu-board.svg",
+        "x": 880,
+        "y": 480,
+        "w": 345
+      },
+      {
+        "asset": "decor/record.svg",
+        "x": 1340,
+        "y": 482,
+        "w": 235
+      },
+      {
+        "asset": "electronics/turntable.svg",
+        "x": -520,
+        "y": 850,
+        "w": 156,
+        "parentIndex": 11,
+        "u": 0.35
+      },
+      {
+        "asset": "lighting/globe.svg",
+        "x": -570,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/globe.svg",
+        "x": 1270,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/globe.svg",
+        "x": 100,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "lighting/globe.svg",
+        "x": 675,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "counters/curved.svg",
+        "x": -890,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/curved.svg",
+        "x": 950,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/curved.svg",
+        "x": 30,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "tools/mixing-glass.svg",
+        "x": 80,
+        "y": 970,
+        "w": 125,
+        "parentIndex": 13,
+        "u": 0.18
+      },
+      {
+        "asset": "tools/jigger.svg",
+        "x": 700,
+        "y": 980,
+        "w": 100,
+        "parentIndex": 13,
+        "u": 0.8
+      }
+    ]
+  },
+  {
+    "name": "인더스트리얼 바",
+    "theme": 0,
+    "color": "#ffce7a",
+    "space": {
+      "walls": "walls/brick.svg",
+      "floors": "floors/concrete.svg",
+      "ceilings": "ceilings/pipes.svg"
+    },
+    "objects": [
+      {
+        "asset": "windows/single.svg",
+        "x": -690,
+        "y": 270,
+        "w": 550
+      },
+      {
+        "asset": "windows/single.svg",
+        "x": 1140,
+        "y": 270,
+        "w": 550,
+        "flip": true
+      },
+      {
+        "asset": "fridges/double-door.svg",
+        "x": -195,
+        "y": 775,
+        "w": 330
+      },
+      {
+        "asset": "cabinets/ladder.svg",
+        "x": 165,
+        "y": 216,
+        "w": 670
+      },
+      {
+        "asset": "menus/digital-menu.svg",
+        "x": 880,
+        "y": 480,
+        "w": 345
+      },
+      {
+        "asset": "decor/clock.svg",
+        "x": 1245,
+        "y": 808,
+        "w": 210
+      },
+      {
+        "asset": "electronics/speaker.svg",
+        "x": -520,
+        "y": 850,
+        "w": 156,
+        "parentIndex": 11,
+        "u": 0.35
+      },
+      {
+        "asset": "lighting/cage.svg",
+        "x": -570,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/cage.svg",
+        "x": 1270,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/cage.svg",
+        "x": 100,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "lighting/cage.svg",
+        "x": 675,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "counters/industrial.svg",
+        "x": -890,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/industrial.svg",
+        "x": 950,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/industrial.svg",
+        "x": 30,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "tools/shaker.svg",
+        "x": 80,
+        "y": 970,
+        "w": 125,
+        "parentIndex": 13,
+        "u": 0.18
+      },
+      {
+        "asset": "tools/muddler.svg",
+        "x": 700,
+        "y": 980,
+        "w": 100,
+        "parentIndex": 13,
+        "u": 0.8
+      }
+    ]
+  },
+  {
+    "name": "아늑한 홈바",
+    "theme": 3,
+    "color": "#ffd99a",
+    "space": {
+      "walls": "walls/painted.svg",
+      "floors": "floors/carpet.svg",
+      "ceilings": "ceilings/timber.svg"
+    },
+    "objects": [
+      {
+        "asset": "windows/curtain.svg",
+        "x": -690,
+        "y": 270,
+        "w": 550
+      },
+      {
+        "asset": "windows/curtain.svg",
+        "x": 1140,
+        "y": 270,
+        "w": 550,
+        "flip": true
+      },
+      {
+        "asset": "fridges/compact.svg",
+        "x": -195,
+        "y": 853,
+        "w": 330
+      },
+      {
+        "asset": "cabinets/low.svg",
+        "x": 165,
+        "y": 500,
+        "w": 670
+      },
+      {
+        "asset": "menus/paper-menu.svg",
+        "x": 880,
+        "y": 480,
+        "w": 345
+      },
+      {
+        "asset": "decor/cactus.svg",
+        "x": 1245,
+        "y": 808,
+        "w": 165,
+        "parentIndex": 12,
+        "u": 0.64
+      },
+      {
+        "asset": "electronics/radio.svg",
+        "x": -520,
+        "y": 850,
+        "w": 156,
+        "parentIndex": 11,
+        "u": 0.35
+      },
+      {
+        "asset": "lighting/lantern.svg",
+        "x": -570,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/lantern.svg",
+        "x": 1270,
+        "y": 20,
+        "w": 290
+      },
+      {
+        "asset": "lighting/dome.svg",
+        "x": 100,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "lighting/dome.svg",
+        "x": 675,
+        "y": 12,
+        "w": 225
+      },
+      {
+        "asset": "counters/compact.svg",
+        "x": -890,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/compact.svg",
+        "x": 950,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "counters/compact.svg",
+        "x": 30,
+        "y": 1120,
+        "w": 940
+      },
+      {
+        "asset": "tools/shaker.svg",
+        "x": 80,
+        "y": 970,
+        "w": 125,
+        "parentIndex": 13,
+        "u": 0.18
+      },
+      {
+        "asset": "tools/mixing-glass.svg",
+        "x": 700,
+        "y": 980,
+        "w": 100,
+        "parentIndex": 13,
+        "u": 0.8
+      }
+    ]
+  }
+]

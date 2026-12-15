@@ -1,0 +1,276 @@
+.studioBar button,
+.moduleTools button {
+  flex: 1;
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 5px 7px;
+}
+.studioBar button:first-child {
+  color: #101526;
+  background: #6befde;
+  border-color: #60dcca;
+  font-weight: 800;
+}
+.studioBar button:nth-child(3) {
+  color: #ff9cd1;
+}
+.studioBar,
+.moduleTools {
+  gap: 4px;
+}
+.moduleTools output {
+  padding: 0 8px;
+  color: #80e9df;
+  font: 12px monospace;
+}
+.sorthead #palette [hidden],
+.assetDialog [hidden],
+.backWall .glassLayer[hidden] {
+  display: none !important;
+}
+.assetDialog {
+  width: min(94vw, 670px);
+  padding: 16px;
+  overflow: hidden;
+}
+.studioTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.studioTabs button,
+.destinations button {
+  font-size: 13px;
+  border: 1px solid #514665;
+  border-radius: 7px;
+  padding: 7px 10px;
+  background: #121123;
+}
+.studioTabs button[aria-pressed="true"] {
+  color: #82f6de;
+  background: #123235;
+  border-color: #5fcbb1;
+}
+.studioFilter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studioFilter select {
+  width: 36%;
+  font-size: 13px;
+}
+.studioFilter input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.studioChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  max-height: 52dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 10px;
+}
+.studioChoices button {
+  border-radius: 8px;
+  border: 1px solid #38344a;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  background: #131223;
+  align-items: center;
+  padding: 8px 3px;
+  color: #e6e1f6;
+  font-size: 12px;
+}
+.studioChoices button:hover,
+.studioChoices button:focus-visible {
+  border-color: #f888b9;
+  background: #262138;
+}
+.studioChoices i {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 76px;
+  font-style: normal;
+}
+.studioChoices img,
+.studioChoices .miniArt,
+.studioChoices svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+  max-height: 76px;
+}
+.studioChoices.themes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.themes i {
+  height: auto;
+}
+.themeSample {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3000/1610;
+  overflow: hidden;
+  background-size: cover;
+}
+.themeSample img {
+  position: absolute;
+  height: auto;
+  max-height: none;
+}
+.destinations {
+  display: grid;
+  gap: 8px;
+}
+.lampForm label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lampForm input {
+  max-width: 60%;
+  padding: 0;
+  accent-color: #6beddf;
+}
+.lampForm input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+.lampForm .primary {
+  margin-top: 14px;
+  width: 100%;
+}
+.lightDialog {
+  margin: auto auto 8px;
+  max-height: 68dvh;
+}
+.lightDialog::backdrop {
+  background: #0002;
+  backdrop-filter: none;
+}
+.texture {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  width: 100%;
+  background-size: 33.34% 100%;
+  background-repeat: repeat-x;
+}
+.texture.walls {
+  inset: 0;
+  background-size: 33.34% 50%;
+  background-repeat: repeat;
+  filter: brightness(0.66);
+}
+.texture.ceilings {
+  top: 0;
+  height: 11%;
+  filter: brightness(0.72);
+}
+.texture.floors {
+  bottom: 0;
+  height: 19%;
+  filter: brightness(0.85);
+}
+.backWall.plainStudio .wing {
+  display: none;
+}
+.backWall .studioObject {
+  isolation: isolate;
+  line-height: 1;
+}
+.backWall .studioObject > img,
+.backWall .studioObject > button,
+.backWall .studioObject button img,
+.backWall .studioObject .miniArt,
+.backWall .studioObject .miniArt svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  max-height: none;
+  max-width: none;
+}
+.studioObject > img,
+.studioObject > button,
+.studioObject > .miniArt {
+  transform: scaleX(var(--reflect, 1));
+}
+.backWall .studioObject > button {
+  pointer-events: auto;
+}
+.backWall .glassLayer {
+  position: absolute;
+  pointer-events: none;
+}
+.aura {
+  position: absolute;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+}
+.unlit > img {
+  filter: brightness(0.5) saturate(0.45);
+}
+.wallPreview .backWall .wallPicked:not(.studioObject) {
+  z-index: 99999999 !important;
+}
+@media (max-height: 550px) {
+  .assetDialog {
+    padding: 10px;
+    max-height: 97dvh;
+    overflow: auto;
+  }
+  .assetDialog h2 {
+    margin: 0 0 5px;
+  }
+  .studioChoices {
+    max-height: 48dvh;
+  }
+  .lightDialog {
+    margin: auto 3px auto auto;
+    max-height: 96dvh;
+    width: 310px;
+  }
+}
+@media (max-width: 370px), (orientation: landscape) {
+  .studioBar button,
+  .moduleTools button {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .moduleTools button {
+    min-width: 49px;
+  }
+}
+.backWall .studioObject .miniArt svg {
+  position: static;
+  margin: 0;
+}
+.backWall .studioObject .miniArt {
+  padding: 0;
+  margin: 0;
+}
+.backWall .studioObject > button {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  min-height: 0;
+}
+@container (max-width:45px) {
+  .wallPreview .backWall .studioObject.wallPicked > .sizeGrip {
+    transform: translate(95%, 60%);
+    border-radius: 5px;
+  }
+}

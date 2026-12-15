@@ -1,3 +1,4 @@
+import { buildLibrary } from "./assets.mjs";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Script } from "node:vm";
 import { fileURLToPath } from "node:url";
@@ -23,6 +24,7 @@ const styles = [
   "decor",
   "workstation",
   "fixtures",
+  "studio",
   "journal",
 ];
 // 기존 인라인 이벤트 핸들러가 참조하는 함수의 이름과 초기화 순서를 유지한다.
@@ -54,6 +56,8 @@ const scripts = [
   "camera",
   "recipe-tools",
   "fixtures",
+  "modules",
+  "studio",
   "app",
 ];
 
@@ -149,6 +153,9 @@ export function build() {
       JSON.stringify(templates).replaceAll("<", "\\u003c") +
       ";",
     boot,
+    "const studioData=" +
+      JSON.stringify(buildLibrary()).replaceAll("<", "\\u003c") +
+      ";",
     "const appConfig = " +
       JSON.stringify(JSON.parse(read("src/config.json"))) +
       ";",
