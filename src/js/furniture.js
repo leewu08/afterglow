@@ -23,7 +23,7 @@ function openStorage(zone, focusKey) {
   const sections =
     zone === "fridge"
       ? cooler(keys)
-      : [["직접 옮긴 재료", extra], ...storageSections[zone]]
+      : [[zone === "shelf" ? "보유 주류" : "직접 옮긴 재료", zone === "shelf" ? keys : extra], ...(storageSections[zone] || [])]
           .map(([name, ids]) => {
             const owned = ids.filter((k) => keys.includes(k));
             if (!owned.length) return "";

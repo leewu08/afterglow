@@ -275,16 +275,16 @@ function moduleImages(r) {
       const o = r.wall[key],
         a = assetOf(o);
       const src = a?.layers?.[0] || o.asset;
-      const action =
-        key === "pantry"
-          ? "openStorage('pantry')"
-          : {
-              menus: "expand('all')",
-              counters: "enterMix()",
-              fridges: "openStorage('fridge')",
-            }[a?.category];
-      const interactive =
-        !layout && (action || (!a && S.bag.includes(o.product)));
+      const action = key === "pantry" ? "openStorage('pantry')" : {
+        cabinets: "openStorage('shelf')",
+        menus: "expand('all')",
+        counters: "enterMix()",
+        fridges: "openStorage('fridge')",
+      }[a?.category];
+      const interactive = !layout && !a && S.bag.includes(o.product);
+      const actionLabel = key === "pantry" ? "수납장" : {
+        cabinets: "진열장", menus: "메뉴판", counters: "자유 제조", fridges: "냉장고",
+      }[a?.category];
       const content = a
         ? '<img draggable="false" src="' +
           (o.ratio
@@ -317,24 +317,14 @@ function moduleImages(r) {
           ? '<button aria-label="' +
             label +
             '" onclick="' +
-            (action || "pickBottle(" + o.product + ")") +
+            ("pickBottle(" + o.product + ")") +
             '">' +
             content +
             "</button>"
           : content) +
-        (a?.category === "menus"
-          ? '<span class="functionTag">제작 가능 ' +
-            available(S.bag) +
-            "종</span>"
-          : key === "counter"
-            ? '<span class="functionTag">자유 제조</span>'
-            : ["fridge", "pantry"].includes(key)
-              ? '<span class="functionTag">' +
-                storageNames[key] +
-                " " +
-                storedIn(key).length +
-                "</span>"
-              : "") +
+        (!layout && action
+          ? '<button type="button" class="moduleAction" aria-label="' + actionLabel + ' 열기" onclick="' + action + '">' + actionLabel + ' ↗</button>'
+          : "") +
         "</div>" +
         front
       );

@@ -437,3 +437,22 @@
 .homeStudio .texture.ceilings { filter: brightness(.95); }
 .backWall.homeStudio { background: linear-gradient(#e6dfd3 0 82%, #b9a48c 82% 100%) !important; }
 .backWall.homeStudio .wing { display:none; }
+/* 가구 본체는 장식이며, 명시적 버튼과 제품만 클릭한다. */
+.backWall .studioObject > button.moduleAction {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: auto;
+  height: auto;
+  min-height: 24px;
+  padding: 3px 7px;
+  background: #261b23ed;
+  color: #ffe1a0;
+  border: 1px solid #c09258;
+  border-radius: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+  transform: none;
+  pointer-events: auto;
+  z-index: 2;
+}

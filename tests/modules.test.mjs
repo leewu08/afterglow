@@ -28,6 +28,10 @@ function check(expr) {
       zone === "shelf" ? [2, 3, 4] : zone === "fridge" ? [1] : [],
     document: { addEventListener() {} },
     rack() {},
+    escapeText: String,
+    items: [],
+    graphic: k => `<i>product${k}</i>`,
+    available: () => 0,
   };
   runInNewContext(
     code +
@@ -209,3 +213,16 @@ test("최소 홈바 이전 및 초기화는 기존 테마와 장식을 제거하
  minimalHomeRoom(clean); syncDisplays(clean);
  assert.equal(clean.wall.cabinet.x,-280); assert.equal(S.bag.length,4);
 `));
+
+test("가구 본체 대신 작은 버튼만 열고 제품 클릭은 유지", () => {
+  check(`
+    minimalHomeRoom(r); syncDisplays(r); layout=null;
+    const html=moduleImages(r);
+    for(const action of ["openStorage('shelf')", "openStorage('pantry')", "openStorage('fridge')", "enterMix()"])
+      assert.ok(html.includes('onclick="'+action+'"'));
+    assert.equal((html.match(/class="moduleAction"/g)||[]).length,4);
+    assert.ok(html.includes('onclick="pickBottle('));
+    assert.ok(!/<button[^>]*class="moduleAction"[^>]*><img/.test(html));
+    layout=r; assert.ok(!moduleImages(r).includes('onclick='));
+  `);
+});
