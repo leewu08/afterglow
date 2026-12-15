@@ -17,6 +17,7 @@ function currentView() {
   }
 }
 function render() {
+  closeBottlePopup();
   document.body.dataset.interior = "";
   document.body.classList.toggle("atBar", inRoom());
   stopCarry();

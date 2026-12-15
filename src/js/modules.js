@@ -317,7 +317,7 @@ function moduleImages(r) {
           ? '<button aria-label="' +
             label +
             '" onclick="' +
-            ("pickBottle(" + o.product + ")") +
+            ("pickBottle(" + o.product + ",event)") +
             '">' +
             content +
             "</button>"

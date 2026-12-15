@@ -1,7 +1,7 @@
 <div class="box related">
   <div class=row><b>{{{name}}} · {{count}}종</b>
     <button class=chip onclick="renameProduct({{id}})">제품명</button>
-    <button aria-label="닫기" onclick="bottleKey=-1;rack()">✕</button>
+    <button aria-label="닫기" onclick="closeBottlePopup();rack()">✕</button>
   </div>{{{moves}}}
   <button class=rackcost onclick="moneyDialog({{id}})">{{{cost}}}<span class=chip>구매가 편집</span></button>{{{drinks}}}
 </div>

@@ -75,7 +75,7 @@ function drawLoose(r) {
             o.id +
             '" onclick="pickBottle(' +
             o.k +
-            ')"'
+            ',event)"'
           : ' class="looseItem"';
       return (
         '<div data-piece="out_' +

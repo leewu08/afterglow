@@ -304,7 +304,7 @@ function moneyDialog(k) {
   function commit() {
     save();
     modal.close();
-    bagList();
+    if (inRoom()) rack(); else bagList();
   }
   modal.querySelector("form").onsubmit = (e) => {
     e.preventDefault();

@@ -63,6 +63,7 @@ function findNode(id) {
 function locateItem(k) {
   if (storeOf(k) !== "shelf") return openStorage(storeOf(k), k);
   bottleKey = k;
+  bottlePoint = null;
   rack();
   findNode("i" + k)?.scrollIntoView({ block: "center", behavior: "smooth" });
 }
@@ -80,13 +81,13 @@ function renameProduct(k) {
     S.nick[k] = e.target.elements.titleText.value.trim();
     save();
     mod.close();
-    bagList();
+    if (inRoom()) rack(); else bagList();
   };
   mod.showModal();
 }
-function tapThing(id, k) {
+function tapThing(id, k, e) {
   if (layout) chooseId(id, false);
-  else if (k >= 0) pickBottle(k);
+  else if (k >= 0) pickBottle(k, e);
 }
 function chooseId(id, focus) {
   held = id || -1;
@@ -202,29 +203,25 @@ function rack() {
   if (!bottles.includes(bottleKey)) bottleKey = -1;
   const choices = bottleKey < 0 ? [] : relatedDrinks(bottleKey);
   const scene = inRoom() || (layout && editingWall) ? sceneRoom() : null;
-  host.innerHTML =
-    cabinetContent(scene) +
-    (layout || draft || bottleKey < 0
-      ? ""
-      : view("components/related", {
-          name: displayItem(bottleKey),
-          count: choices.length,
-          id: bottleKey,
-          moves: moveChoices(bottleKey),
-          cost: costLine(bottleKey),
-          drinks: choices
-            .map(
-              (d) =>
-                `<button class="row line wide" onclick="openD(${d.i})">${escapeText(d.n)}${statusText(d)}</button>`,
-            )
-            .join(""),
-        }));
+  closeBottlePopup(false);
+  host.innerHTML = cabinetContent(scene);
+  if (!layout && !draft && bottleKey >= 0) {
+    const panel = document.createElement("div");
+    panel.innerHTML = view("components/related", {
+      name: displayItem(bottleKey), count: choices.length, id: bottleKey,
+      moves: moveChoices(bottleKey), cost: costLine(bottleKey),
+      drinks: choices.map(d => `<button class="row line wide" onclick="openD(${d.i})">${escapeText(d.n)}${statusText(d)}</button>`).join("")
+    });
+    bottlePopup = panel.firstElementChild;
+    bottlePopup.classList.add("bottlePopup");
+    document.body.append(bottlePopup);
+  }
   if (scene) {
     placeWall(scene);
     sizePanorama(scene);
   }
   drawInterior();
-  if (bottleKey >= 0 && $(".related")) $(".barScene").after($(".related"));
+  positionBottlePopup();
   for (const item of host.querySelectorAll("[data-slot]"))
     if (!layout && waiting.has(+item.dataset.slot)) watchNew.observe(item);
 }
@@ -235,16 +232,43 @@ window.addEventListener("resize", () => {
     rack();
   }
 });
-function pickBottle(k) {
-  bottleKey = bottleKey === k ? -1 : k;
-  rack();
-  if (bottleKey !== -1) {
-    const el = $(".related"),
-      gap =
-        el.getBoundingClientRect().top +
-        Math.min(170, el.offsetHeight) +
-        80 -
-        innerHeight;
-    if (gap > 0) window.scrollBy({ top: gap, behavior: "smooth" });
-  }
+let bottlePopup = null, bottlePoint = null;
+function closeBottlePopup(clear = true) {
+  bottlePopup?.remove();
+  bottlePopup = null;
+  if (clear) { bottleKey = -1; bottlePoint = null; }
 }
+function popupPosition(x, y, w, h, vw, vh) {
+  const gap = 14, edge = 8;
+  return [Math.max(edge, Math.min(x + gap + w <= vw - edge ? x + gap : x - w - gap, vw - w - edge)),
+    Math.max(edge, Math.min(y + gap + h <= vh - edge ? y + gap : y - h - gap, vh - h - edge))];
+}
+function positionBottlePopup() {
+  if (!bottlePopup) return;
+  const anchor = document.querySelector(`#rack [data-slot="${bottleKey}"]`);
+  const rect = anchor?.getBoundingClientRect();
+  const point = bottlePoint || {x: rect?.right ?? innerWidth / 2, y: rect?.top ?? innerHeight / 2};
+  const [x,y] = popupPosition(point.x, point.y, bottlePopup.offsetWidth, bottlePopup.offsetHeight, innerWidth, innerHeight);
+  Object.assign(bottlePopup.style, {left: x + "px", top: y + "px"});
+}
+function pickBottle(k, e) {
+  if (bottleKey === k) { closeBottlePopup(); rack(); return; }
+  bottleKey = k;
+  bottlePoint = e && e.detail !== 0 ? {x:e.clientX,y:e.clientY} : null;
+  rack();
+}
+document.addEventListener("pointermove", e => {
+  if (!bottlePopup || e.pointerType !== "mouse") return;
+  const slot = e.target.closest("#rack [data-slot]");
+  if (slot && +slot.dataset.slot === bottleKey) {
+    bottlePoint = {x:e.clientX,y:e.clientY};
+    positionBottlePopup();
+  }
+});
+document.addEventListener("click", e => {
+  if (!bottlePopup || e.target.closest(".bottlePopup, #rack [data-slot], dialog")) return;
+  closeBottlePopup();
+}, true);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && bottlePopup && !document.querySelector("dialog[open]")) closeBottlePopup();
+});
