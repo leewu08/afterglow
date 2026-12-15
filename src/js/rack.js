@@ -210,6 +210,7 @@ function rack() {
             )
             .join(""),
         }));
+  drawInterior();
   if (bottleKey >= 0 && $(".related")) $(".barScene").after($(".related"));
   for (const item of host.querySelectorAll("[data-slot]"))
     if (!layout && waiting.has(+item.dataset.slot)) watchNew.observe(item);

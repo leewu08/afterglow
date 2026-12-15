@@ -179,6 +179,7 @@ function arrange() {
   $(".moveNote")?.remove();
   document.querySelector(".added")?.remove();
   layout = inRoom() && !S.room ? defaultCase() : roomData();
+  layout.theme = interiorOf();
   held = -1;
   undoRoom = [];
   redoRoom = [];
@@ -190,8 +191,15 @@ function arrange() {
 function endArrange(commit) {
   resetDrag();
   if (commit) {
+    const oldRoom = S.room,
+      oldTheme = activeBar().interior;
+    activeBar().interior = layout.theme;
     S.room = keepPositions(layout);
-    save();
+    if (!save()) {
+      S.room = oldRoom;
+      activeBar().interior = oldTheme;
+      return alert("배치를 저장하지 못했어요.");
+    }
   }
   layout = null;
   held = -1;
@@ -225,9 +233,10 @@ function roomCmd(action) {
   if (action === "redo") return travel(redoRoom, undoRoom);
   remember();
   if (action === "reset") {
-    layout = autoRoom();
+    layout = { ...autoRoom(), theme: layout.theme };
     held = -1;
-  } else if (action === "theme") layout.theme = (layout.theme + 1) % 3;
+  } else if (action === "theme")
+    layout.theme = (layout.theme + 1) % interiors.length;
   else if (action === "extend") layout.height += 138;
   else if (action === "shorten")
     layout.height = Math.max(
@@ -289,7 +298,7 @@ function toolsRoom() {
     plant: button("plant", "화분"),
     lamp: button("lamp", "조명"),
     sign: button("sign", "간판"),
-    theme: button("theme", "배경"),
+    theme: button("theme", "테마 · " + interiors[layout.theme]),
     options: layout.parts
       .map(
         (p, i) =>

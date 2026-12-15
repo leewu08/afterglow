@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
-const code = ["state", "groups", "matching", "stock"]
+const code = ["state", "groups", "matching", "stock", "interior"]
   .map((name) =>
     readFileSync(new URL("../src/js/" + name + ".js", import.meta.url), "utf8"),
   )
@@ -57,6 +57,22 @@ test("직접 만든 재료는 선택한 분류에 추가하고 기본 레시피 
     run(`
     const k=registerIngredient({name:"테스트 럼",group:0});
     groups[0][1].includes(k) && alcohol.has(k) && !recipeSpirits.includes(k)
+  `),
+  );
+});
+test("기존 배경을 읽고 바별 인테리어를 독립 유지", () => {
+  assert.ok(
+    run(`
+    if(interiorOf()!==2) throw Error();
+    S.bars.push({name:"해변",data:{}});
+    selectStockBar(1);
+    if(interiorOf()!==0) throw Error();
+    activeBar().interior=3;
+    selectStockBar(0);
+    activeBar().interior=1;
+    save();
+    S=JSON.parse(localStorage.afterglow1);
+    interiorOf()===1 && interiorOf(S.bars[1])===3 && S.room.theme===2
   `),
   );
 });

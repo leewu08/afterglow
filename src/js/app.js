@@ -17,6 +17,7 @@ function currentView() {
   }
 }
 function render() {
+  document.body.dataset.interior = "";
   document.body.classList.toggle("atBar", inRoom());
   stopCarry();
   $("nav").innerHTML = dock();

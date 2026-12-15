@@ -1,0 +1,162 @@
+.interiorSwitch {
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #bfbcc8;
+  letter-spacing: 0.04em;
+}
+.interiorSwitch button {
+  width: 40px;
+  height: 36px;
+  font: 24px/1 monospace;
+  border: 1px solid #ffffff24;
+  background: #09091255;
+  border-radius: 8px;
+  color: var(--light, #90ccea);
+}
+.interiorSwitch b {
+  color: var(--light, #ffdaa2);
+}
+.interiorSwitch span {
+  text-align: center;
+  min-width: 150px;
+}
+#barView:not([hidden]) {
+  display: block;
+  width: 86%;
+  margin: auto;
+  image-rendering: pixelated;
+  box-shadow:
+    0 0 0 3px var(--frame),
+    0 0 18px #0006;
+}
+[data-interior="1"] {
+  --night: #180c10;
+  --frame: #633220;
+  --light: #ffcf81;
+  --edge: #bc6735;
+  --glow: #ff9a3f55;
+  --surface:
+    repeating-linear-gradient(
+      90deg,
+      #10070455 0 2px,
+      transparent 2px 6px,
+      #ffffff05 6px 8px,
+      transparent 8px 27px
+    ),
+    linear-gradient(90deg, #2a1010, #73351d, #2b1416);
+}
+[data-interior="2"] {
+  --night: #09091c;
+  --frame: #343176;
+  --light: #75faff;
+  --edge: #ef4cb6;
+  --glow: #8f47ff70;
+  --surface:
+    repeating-linear-gradient(0deg, #9781fb12 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, #9781fb12 0 1px, transparent 1px 26px),
+    linear-gradient(135deg, #100c29, #291448, #061d38);
+}
+[data-interior="3"] {
+  --night: #082529;
+  --frame: #74412f;
+  --light: #ffe294;
+  --edge: #d58541;
+  --glow: #10d9ae44;
+  --surface:
+    repeating-linear-gradient(
+      90deg,
+      #04242c77 0 3px,
+      #ffffff07 3px 5px,
+      transparent 5px 22px
+    ),
+    linear-gradient(#1c625b, #0c3536);
+}
+body.atBar:is([data-interior="1"], [data-interior="2"], [data-interior="3"]) {
+  background: var(--surface) fixed;
+}
+body.atBar:not([data-interior="0"]):before {
+  background: radial-gradient(ellipse at center, transparent, var(--night) 94%);
+}
+[data-interior]:not([data-interior=""]):not([data-interior="0"])
+  :is(.barScene, .sorting)
+  .room {
+  border: 3px solid var(--frame);
+  background:
+    linear-gradient(90deg, var(--night), transparent 6% 94%, var(--night)),
+    linear-gradient(#0006, #0004), var(--surface);
+  box-shadow:
+    0 0 0 2px var(--night),
+    inset 0 0 18px var(--night);
+}
+body:is([data-interior="1"], [data-interior="2"], [data-interior="3"]) {
+  & .barLogo {
+    margin: 0 auto;
+    width: 86%;
+    padding: 9px 0;
+    font-size: clamp(14px, 4cqw, 22px);
+    background: var(--night);
+    color: var(--light);
+    text-shadow:
+      0 0 6px var(--edge),
+      0 0 15px var(--glow);
+  }
+  & .barLogo span {
+    color: var(--edge);
+    text-shadow: none;
+  }
+  & .board .plank {
+    background: linear-gradient(
+      var(--light) 0 14%,
+      var(--edge) 14% 50%,
+      var(--frame) 50% 85%,
+      var(--night) 85%
+    );
+  }
+  & .room .board {
+    box-shadow:
+      0 8px 18px var(--glow),
+      0 -10px 18px var(--glow);
+  }
+  & .barTop {
+    background: linear-gradient(
+      transparent 67%,
+      var(--light) 67% 71%,
+      var(--edge) 71% 83%,
+      var(--frame) 83% 96%,
+      var(--night) 96%
+    );
+  }
+  & .barTop button,
+  & .under .slate {
+    background: var(--night);
+    color: var(--light);
+    border-color: var(--edge);
+    box-shadow: inset 0 0 0 2px var(--frame);
+  }
+  & .under {
+    background: var(--night) !important;
+  }
+  & .under .woodDoor {
+    background: var(--frame);
+  }
+  & .under .woodDoor i {
+    background: var(--surface);
+    box-shadow:
+      inset 1px 1px var(--edge),
+      inset -2px -2px var(--night);
+  }
+  & .under .iceDoor {
+    background: linear-gradient(115deg, var(--frame), var(--night));
+    box-shadow: inset 1px 1px var(--edge);
+  }
+  & .barActions button {
+    background: var(--night);
+    color: var(--light);
+  }
+}
+.atBar .barScene {
+  width: min(100%, max(304px, calc(68dvh - 145px)), 850px);
+}
