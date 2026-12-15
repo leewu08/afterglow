@@ -6,6 +6,7 @@ function sceneRoom() {
 }
 function cabinetContent(scene) {
   if (scene) {
+    syncDisplays(scene);
     if (layout) toolsRoom();
     return wallScene(scene);
   }

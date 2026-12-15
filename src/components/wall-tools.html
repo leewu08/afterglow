@@ -1,6 +1,6 @@
 {{{studioBar}}}
 <div class="pTools wallOptions oldOptions" {{legacy}}>
-  <select aria-label="방 테마" onchange="wallChange('theme',+this.value)">{{{themes}}}</select>
+
   <button onclick="wallChange('preset',0)">중앙형</button>
   <button onclick="wallChange('preset',1)">왼쪽형</button>
   <button onclick="wallChange('preset',2)">오른쪽형</button>
@@ -11,9 +11,10 @@
   <button onclick="wallChange('size',50)" aria-label="크기 늘리기">＋</button>
   <button onclick="wallChange('toggle')" {{disabled}}>{{toggle}}</button>
 </div>
+{{{change}}}
 {{{moduleTools}}}
 <div class="pTools decorActions" {{legacy}}>
-  <button onclick="pickDecor()">＋ 장식 추가</button>
+
   {{{extraAction}}}
   <button onclick="shelfPicker()">{{shelfAction}}</button>
   {{{widthLabel}}}

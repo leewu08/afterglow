@@ -56,7 +56,7 @@ function upperHeight(r) {
   return Math.max(1000, Math.ceil((r.height * 0.86) / 0.72) + 350);
 }
 function fitWall(r, key) {
-  if (/^m\d+$/.test(key)) {
+  if (r.wall[key].asset || /^m\d+$/.test(key)) {
     const m = r.wall[key];
     if (m.link) syncChild(r, m);
     else moduleBounds(r, m);
@@ -104,7 +104,7 @@ function placeWall(r) {
     const key = el.dataset.piece,
       o = r.wall[key];
     fitWall(r, key);
-    el.hidden = o.hidden || (key === "window" && !r.theme);
+    el.hidden = o.hidden || (key === "window" && !r.theme && !o.asset);
     if (key.startsWith("pendant"))
       el.style.setProperty("--cord", (100 * o.y) / o.w + "cqw");
     el.style.left = ((o.x + wallOrigin) * 100) / wallSpan + "%";
@@ -132,7 +132,7 @@ function updateWidth() {
   if (out) out.textContent = Math.round(layout.wall[wallKey].w / 10) + "%";
 }
 function wallScene(r) {
-  const html = view("components/wall", {
+  const fields = {
     height: wallHeight(r),
     span: wallSpan,
     studio: r.space?.plain ? "plainStudio" : "",
@@ -140,7 +140,10 @@ function wallScene(r) {
     modules: moduleImages(r),
     decor: renderDecor(r),
     wings: view("components/back-bar"),
-    units: displayCase("fridge", r) + displayCase("pantry", r) + workUnits(),
+    units:
+      ["fridge", "pantry"]
+        .map((k) => (r.wall[k].asset ? "" : displayCase(k, r)))
+        .join("") + (r.wall.menu.asset ? "" : workUnits()),
     pendants: drawPendants(r),
     loose: drawLoose(r),
     caseHeight: r.height,
@@ -152,7 +155,20 @@ function wallScene(r) {
     lamp: pieceFace({ type: "lamp" }),
     plant: pieceFace({ type: "plant" }),
     counter: lowerBar(),
-  });
+  };
+  fields.lampFace = r.wall.lamp.asset
+    ? ""
+    : view("components/original-lamp", fields);
+  fields.counterFace = r.wall.counter.asset
+    ? ""
+    : view("components/original-counter", fields);
+  fields.windowFace = r.wall.window.asset
+    ? ""
+    : view("components/original-window", fields);
+  fields.cabinetFace = r.wall.cabinet.asset
+    ? ""
+    : view("components/original-cabinet", fields);
+  const html = view("components/wall", fields);
   return layout
     ? '<p class="wallHint">빈 곳을 밀어 둘러보고, 민트색 모서리를 끌어 크기를 바꿔봐.</p><div class="atBar wallPreview">' +
         html +
@@ -170,7 +186,7 @@ function wallTools() {
   if (
     !layout.wall[wallKey] ||
     !lightVisible(layout, wallKey) ||
-    (wallKey === "window" && !layout.theme)
+    (wallKey === "window" && !layout.theme && !layout.wall.window.asset)
   )
     wallKey = "cabinet";
   const options = (entries, key) =>
@@ -189,14 +205,21 @@ function wallTools() {
   const picked = layout.wall[wallKey],
     modular = isModule(picked);
   $("#palette").innerHTML = view("components/wall-tools", {
-    studioBar: view("components/studio-panel"),
+    studioBar: view("components/studio-panel", {
+      current: presets[layout.space?.preset]?.name || interiors[layout.theme],
+    }),
+    change:
+      designGroup(wallKey) && !picked.locked
+        ? '<button class="designChange" onclick="designPicker()">디자인 변경 · ' +
+          escapeText(
+            assetOf(picked)?.name || wallItems[wallKey]?.[0] || "펜던트",
+          ) +
+          "</button>"
+        : "",
     moduleTools: modular ? moduleTools(picked) : "",
     legacy: modular ? "hidden" : "",
     widthLabel: modular ? "" : "<output id=pieceSize></output>",
-    themes: options(
-      interiors.map((s, i) => [i, s]),
-      layout.theme,
-    ),
+
     objects: options(
       Object.entries(wallItems)
         .concat(
@@ -227,10 +250,16 @@ function wallTools() {
             [decorCatalog[layout.wall[k].kind][0] + " " + k.slice(5)],
           ]),
         )
-        .filter(([k]) => k !== "window" || layout.theme)
+        .filter(
+          ([k]) => k !== "window" || layout.theme || layout.wall.window.asset,
+        )
         .map(([k, [name]]) => [
           k,
-          name + (layout.wall[k].hidden ? " · 숨김" : ""),
+          name +
+            (wallItems[k] && layout.wall[k].asset
+              ? " · " + moduleName(layout.wall[k])
+              : "") +
+            (layout.wall[k].hidden ? " · 숨김" : ""),
         ]),
       wallKey,
     ),
@@ -266,9 +295,10 @@ function wallChange(action, value) {
     o.tall = !o.tall;
     o.hidden = false;
   }
-  if (action === "theme") layout.theme = value;
+
   if (action === "preset") {
-    Object.assign(layout.wall, wallPreset(value));
+    for (const [k, v] of Object.entries(wallPreset(value)))
+      if (!layout.wall[k].locked) Object.assign(layout.wall[k], v);
     wallKey = "cabinet";
   }
   if (o.link && (action === "move" || action === "size")) {

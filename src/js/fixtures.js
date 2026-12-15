@@ -21,7 +21,7 @@ function lightVisible(r, key) {
 }
 function drawPendants(r) {
   return pendants
-    .filter((key) => lightVisible(r, key))
+    .filter((key) => lightVisible(r, key) && !r.wall[key].asset)
     .map((key) => view("components/pendant", { key }))
     .join("");
 }

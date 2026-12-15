@@ -1,8 +1,6 @@
 const studioGroups = {
   공간: { walls: "벽", floors: "바닥", ceilings: "천장", windows: "창문" },
   가구: {
-    fridges: "냉장고",
-    cabinets: "진열장",
     counters: "카운터",
     utility: "기타 가구",
   },
@@ -17,9 +15,12 @@ function openStudio(
   group = Object.keys(studioGroups[studioGroup]).length ? studioGroup : "가구",
 ) {
   const dialog = stockDialog(
-    "인테리어",
+    group === "테마" ? "테마 선택 · 배치 변경 후 실행 취소 가능" : "바 꾸미기",
     view("components/studio-library", {
-      tabs: Object.keys(studioGroups)
+      tabs: (group === "테마"
+        ? []
+        : Object.keys(studioGroups).filter((k) => k !== "테마")
+      )
         .map((t) => "<button>" + t + "</button>")
         .join(""),
     }),
@@ -52,7 +53,7 @@ function drawChoices() {
   const isTheme = studioGroup === "테마",
     inventory = studioGroup === "보유 재료";
   box.classList.toggle("themes", isTheme);
-  const options = isTheme
+  let options = isTheme
     ? presets.map((p, i) => ({ name: p.name, id: i, preview: previewTheme(p) }))
     : inventory
       ? S.bag.map((k) => ({
@@ -63,6 +64,7 @@ function drawChoices() {
       : Object.values(catalog)
           .filter(
             (a) =>
+              !a.storage &&
               a.category in studioGroups[studioGroup] &&
               (!filter || filter === a.category),
           )
@@ -74,6 +76,22 @@ function drawChoices() {
               artUrl(a.file) +
               '">',
           }));
+  if (isTheme)
+    options.push(
+      ...interiors.map((name, i) => ({
+        id: -i - 1,
+        name,
+        preview: '<span class="themeSwatch swatch' + i + '">AFTERGLOW</span>',
+      })),
+    );
+  if (studioGroup === "소품" && !filter)
+    options.unshift(
+      ...Object.entries(decorCatalog).map(([kind, [name]]) => ({
+        kind,
+        name,
+        preview: decorArt(kind),
+      })),
+    );
   box.innerHTML =
     options
       .map((o, i) =>
@@ -97,20 +115,11 @@ function drawChoices() {
   for (const b of box.querySelectorAll("button"))
     b.onclick = () => {
       const id = options[+b.dataset.id].id;
-      if (
-        isTheme &&
-        !confirm(
-          "현재 방을 이 테마로 바꿀까요? 저장 전에는 실행 취소할 수 있어요.",
-        )
-      )
-        return;
+      const choice = options[+b.dataset.id];
       box.closest("dialog").close();
-      if (isTheme) {
-        remember();
-        wallKey = applyStudioPreset(layout, id, S.bag);
-        overview = true;
-        rack();
-      } else addStudioItem(inventory ? { product: id } : { asset: id });
+      if (isTheme) setRoomTheme(id);
+      else if (choice.kind) addDecor(choice.kind);
+      else addStudioItem(inventory ? { product: id } : { asset: id });
     };
 }
 function previewTheme(p) {
@@ -137,6 +146,25 @@ function previewTheme(p) {
 }
 function addStudioItem(data) {
   const a = assetOf(data);
+  if (
+    a?.category === "fridges" ||
+    a?.category === "cabinets" ||
+    (a?.id === "rack" && a.storage)
+  ) {
+    const key =
+      a.category === "fridges"
+        ? "fridge"
+        : a.category === "utility" || wallKey === "pantry"
+          ? "pantry"
+          : "cabinet";
+    if (layout.wall[key].locked)
+      return alert("먼저 가구 잠금을 해제해 주세요.");
+    remember();
+    wallKey = key;
+    changeDesign(layout, key, a.file);
+    rack();
+    return;
+  }
   remember();
   if (spaceKeys.includes(a?.category)) {
     layout.space ??= {};
@@ -157,6 +185,9 @@ function addStudioItem(data) {
   const parent = wallKey;
   wallKey = createModule(layout, { ...data, x: center - w / 2, y, w });
   if (
+    (!zones[parent] ||
+      data.product == null ||
+      storeOf(data.product) === zones[parent]) &&
     isParent(layout.wall[parent]) &&
     canPlace(layout.wall[wallKey]) &&
     !layout.wall[parent].locked
@@ -206,12 +237,13 @@ function moduleTools(o) {
       '<button onclick="lightDialog()" ' + disabled + ">광원 설정</button>",
     );
   if (isParent(o)) {
-    context.push(
-      "<button onclick=\"openStudio('보유 재료')\" " +
-        disabled +
-        ">안에 놓기</button>",
-    );
-    if (assetOf(o).storage)
+    if (!zones[wallKey])
+      context.push(
+        "<button onclick=\"openStudio('보유 재료')\" " +
+          disabled +
+          ">안에 놓기</button>",
+      );
+    if (assetOf(o).storage && !zones[wallKey])
       context.push(
         "<button onclick=\"moduleEdit('fill')\" " +
           disabled +
@@ -227,6 +259,8 @@ function moduleTools(o) {
         "</button>",
     );
   return view("components/module-tools", {
+    copy: zones[wallKey] ? "hidden" : "",
+    remove: /^m\d+$/.test(wallKey) ? "" : "hidden",
     lock: o.locked ? "잠금 해제" : "잠금",
     disabled,
     context: context.join(""),
@@ -238,8 +272,13 @@ function moduleEdit(op) {
   remember();
   if (op === "lock") o.locked = !o.locked;
   if (op === "flip") o.flip = !o.flip;
-  if (op === "copy") wallKey = copyModule(layout, wallKey);
+  if (op === "copy" && !zones[wallKey]) wallKey = copyModule(layout, wallKey);
   if (op === "delete") {
+    if (!/^m\d+$/.test(wallKey)) {
+      o.hidden = true;
+      rack();
+      return;
+    }
     eraseModule(layout, wallKey);
     wallKey = moduleKeys(layout).at(-1) || "cabinet";
   }
@@ -258,7 +297,7 @@ function moduleEdit(op) {
     }
   }
   if (op === "front" || op === "back") {
-    const keys = moduleKeys(layout)
+    const keys = renderKeys(layout)
       .filter((k) => layout.wall[k].link?.parent === o.link?.parent)
       .sort((a, b) => layout.wall[a].z - layout.wall[b].z);
     const j = keys.indexOf(wallKey) + (op === "front" ? 1 : -1),
@@ -269,7 +308,7 @@ function moduleEdit(op) {
 }
 function chooseParent() {
   const o = layout.wall[wallKey];
-  const choices = moduleKeys(layout).filter(
+  const choices = renderKeys(layout).filter(
     (k) =>
       isParent(layout.wall[k]) &&
       !layout.wall[k].locked &&
@@ -284,7 +323,7 @@ function chooseParent() {
             "<button>" +
             moduleName(layout.wall[k]) +
             " · " +
-            k.slice(1) +
+            (wallItems[k]?.[0] || k.slice(1)) +
             "</button>",
         )
         .join("") +

@@ -199,7 +199,9 @@ function finishCarry(x, y) {
   if (d.to) transfer(d.k, d.to);
 }
 function carrySource(e) {
-  return e.target.closest(".barScene .thing[data-slot],.storeGrid [data-item]");
+  return e.target.closest(
+    ".barScene .thing[data-slot],.barScene .studioObject[data-slot],.storeGrid [data-item]",
+  );
 }
 document.addEventListener("pointerdown", (e) => {
   if (e.pointerType !== "touch" && e.isPrimary && e.button === 0)

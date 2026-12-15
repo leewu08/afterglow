@@ -181,14 +181,9 @@ function arrange() {
   layout = inRoom() && !S.room ? defaultCase() : roomData();
   layout.theme = interiorOf();
   prepareWall(layout);
+  syncDisplays(layout);
   editingWall = true;
-  wallKey = layout.space?.plain
-    ? moduleKeys(layout).find(
-        (k) => assetOf(layout.wall[k])?.category === "cabinets",
-      ) ||
-      moduleKeys(layout)[0] ||
-      "cabinet"
-    : "cabinet";
+  wallKey = "cabinet";
   held = -1;
   undoRoom = [];
   redoRoom = [];

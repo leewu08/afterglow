@@ -57,6 +57,7 @@ const scripts = [
   "recipe-tools",
   "fixtures",
   "modules",
+  "designs",
   "studio",
   "app",
 ];

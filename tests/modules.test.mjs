@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 import { buildLibrary } from "../assets.mjs";
 
 const studioData = buildLibrary();
-const code = ["layout", "wall", "fixtures", "modules", "studio"]
+const code = ["layout", "wall", "fixtures", "modules", "designs", "studio"]
   .map((name) =>
     readFileSync(new URL("../src/js/" + name + ".js", import.meta.url), "utf8"),
   )
@@ -16,6 +16,8 @@ function check(expr) {
     structuredClone,
     S: { bag: [1, 2, 3, 4] },
     storeOf: (k) => (k === 1 ? "fridge" : "shelf"),
+    storedIn: (zone) =>
+      zone === "shelf" ? [2, 3, 4] : zone === "fridge" ? [1] : [],
     document: { addEventListener() {} },
     rack() {},
   };
@@ -98,3 +100,37 @@ test("잠금, 순서 바꾸기, 실행 취소와 다시 실행", () =>
  const z=p.z;moduleEdit('lock');moduleEdit('delete');assert.ok(r.wall[cab]);moduleEdit('lock');
  moduleEdit('front');assert.ok(p.z>z);roomCmd('undo');assert.equal(layout.wall[cab].z,z);
  roomCmd('redo');assert.equal(layout.wall[cab].z,p.z);`));
+test("테마 전환마다 진열장과 냉장고 및 수납장을 한 개씩 유지", () =>
+  check(`
+for(const i of presets.keys()){
+ applyStudioPreset(r,i,S.bag);integrateRoom(r,true);syncDisplays(r);
+ for(const k of Object.keys(zones)){
+ assert.ok(assetOf(r.wall[k]).storage);
+ assert.equal(copyModule(r,k),k);
+ }
+ assert.equal(renderKeys(r).filter(k=>assetOf(r.wall[k])?.storage).length,3);
+ assert.equal(childrenOf(r,'cabinet').length,3);
+ assert.equal(childrenOf(r,'fridge').length,1);
+}
+`));
+test("외형을 교체해도 내부 배치와 제품 식별자를 보존", () =>
+  check(`
+ integrateRoom(r,true);syncDisplays(r);
+ const id=childrenOf(r,"cabinet")[0];
+ const old=structuredClone(r.wall[id].link),asset=r.wall.cabinet.asset;
+ for(const a of Object.values(catalog).filter(a=>a.category==="cabinets")){
+ changeDesign(r,"cabinet",a.file);syncDisplays(r);
+ assert.equal(childrenOf(r,"cabinet").length,3);
+ assert.equal(r.wall[id].link.parent,"cabinet");
+ }
+ changeDesign(r,"cabinet",asset);
+ assert.equal(JSON.stringify(old),JSON.stringify(r.wall[id].link));
+ assert.equal(S.bag.join(),"1,2,3,4");
+`));
+test("이전 버전의 중복 냉장고는 자식과 함께 보관", () =>
+  check(`
+ const extra=copyModule(r,find("fridges"));
+ integrateRoom(r);syncDisplays(r);
+ assert.ok(r.previousFurniture[extra]);
+ assert.equal(renderKeys(r).filter(k=>assetOf(r.wall[k])?.category==="fridges").length,1);
+`));

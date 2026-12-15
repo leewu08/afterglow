@@ -198,34 +198,6 @@ function renderDecor(r) {
     )
     .join("");
 }
-function pickDecor() {
-  const dlg = document.createElement("dialog");
-  dlg.className = "pricebox decorPicker";
-  dlg.innerHTML = view("components/decor-picker", {
-    choices: Object.entries(decorCatalog)
-      .map(
-        ([kind, [label]]) =>
-          '<button data-kind="' +
-          kind +
-          '">' +
-          decorArt(kind) +
-          label +
-          "</button>",
-      )
-      .join(""),
-  });
-  document.body.append(dlg);
-  dlg.onclose = () => dlg.remove();
-  dlg.querySelectorAll("[data-kind]").forEach(
-    (btn) =>
-      (btn.onclick = () => {
-        const kind = btn.dataset.kind;
-        dlg.close();
-        addDecor(kind);
-      }),
-  );
-  dlg.showModal();
-}
 function addDecor(kind) {
   if (!layout || !editingWall) return;
   const port = $(".wallPort"),

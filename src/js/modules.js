@@ -19,7 +19,7 @@ const assetOf = (o) => catalog[o?.asset];
 const isModule = (o) => !!assetOf(o) || Number.isInteger(o?.product);
 const moduleName = (o) => assetOf(o)?.name || items[o.product] || "재료";
 const aspectOf = (o) =>
-  assetOf(o) ? assetOf(o).height / assetOf(o).width : 1.36;
+  o.ratio || (assetOf(o) ? assetOf(o).height / assetOf(o).width : 1.36);
 const isParent = (o) => !!(assetOf(o)?.storage || assetOf(o)?.surfaceY != null);
 const canPlace = (o) =>
   isModule(o) &&
@@ -124,7 +124,7 @@ function childrenOf(r, key) {
 function targetAt(r, o) {
   const x = o.x + o.w / 2,
     y = o.y + o.w * aspectOf(o) * 0.8;
-  return moduleKeys(r)
+  return renderKeys(r)
     .filter(
       (k) => isParent(r.wall[k]) && !r.wall[k].hidden && !r.wall[k].locked,
     )
@@ -179,6 +179,12 @@ function stockModules(r, parent, ids) {
 function applyStudioPreset(r, index, bag) {
   const p = presets[index];
   for (const k of moduleKeys(r)) delete r.wall[k];
+  for (const [k, o] of Object.entries(r.wall)) {
+    if (o.asset) delete r.wall[k];
+    else o.hidden = true;
+  }
+  Object.assign(r.wall, { ...wallPreset(0), ...r.wall });
+  prepareWall(r);
   for (const o of Object.values(r.wall)) o.hidden = true;
   r.theme = p.theme;
   r.space = { ...p.space, preset: index, plain: true };
@@ -200,7 +206,7 @@ function applyStudioPreset(r, index, bag) {
         r,
         keys[i],
         bag.filter(
-          (k) => (storeOf(k) === "fridge") === (a.category === "fridges"),
+          (k) => storeOf(k) === (a.category === "fridges" ? "fridge" : "shelf"),
         ),
       );
   });
@@ -213,6 +219,7 @@ function copyModule(r, key) {
   dup.locked = false;
   dup.x += 60;
   dup.y += 35;
+  if (zones[key]) return key;
   const id = createModule(r, dup);
   if (dup.link)
     connectChild(
@@ -236,20 +243,30 @@ function eraseModule(r, key) {
   delete r.wall[key];
 }
 function moduleImages(r) {
-  return moduleKeys(r)
+  return renderKeys(r)
     .map((key) => {
       const o = r.wall[key],
         a = assetOf(o);
       const src = a?.layers?.[0] || o.asset;
-      const action = {
-        menus: "expand('all')",
-        counters: "enterMix()",
-        fridges: "openStorage('fridge')",
-      }[a?.category];
+      const action =
+        key === "pantry"
+          ? "openStorage('pantry')"
+          : {
+              menus: "expand('all')",
+              counters: "enterMix()",
+              fridges: "openStorage('fridge')",
+            }[a?.category];
       const interactive =
         !layout && (action || (!a && S.bag.includes(o.product)));
       const content = a
-        ? '<img draggable="false" src="' + artUrl(src) + '" alt="">'
+        ? '<img draggable="false" src="' +
+          (o.ratio
+            ? artUrl(src).replace(
+                "%3Csvg%20",
+                "%3Csvg%20preserveAspectRatio%3D%22none%22%20",
+              )
+            : artUrl(src)) +
+          '" alt="">'
         : graphic(o.product);
       const label = escapeText(moduleName(o));
       const front = a?.layers
@@ -262,7 +279,10 @@ function moduleImages(r) {
       return (
         '<div class="studioObject" data-piece="' +
         key +
-        '" title="' +
+        '" ' +
+        (zones[key] ? 'data-drop="' + zones[key] + '" ' : "") +
+        (o.product != null ? 'data-slot="' + o.product + '" ' : "") +
+        'title="' +
         label +
         '">' +
         (o.light ? '<i class="aura"></i>' : "") +
@@ -275,6 +295,19 @@ function moduleImages(r) {
             content +
             "</button>"
           : content) +
+        (a?.category === "menus"
+          ? '<span class="functionTag">제작 가능 ' +
+            available(S.bag) +
+            "종</span>"
+          : key === "counter"
+            ? '<span class="functionTag">자유 제조</span>'
+            : ["fridge", "pantry"].includes(key)
+              ? '<span class="functionTag">' +
+                storageNames[key] +
+                " " +
+                storedIn(key).length +
+                "</span>"
+              : "") +
         "</div>" +
         front
       );

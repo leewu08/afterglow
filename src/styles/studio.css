@@ -274,3 +274,60 @@
     border-radius: 5px;
   }
 }
+#palette .designChange {
+  width: 100%;
+  background: #13343d;
+  border: 1px solid #4cd4c5;
+  color: #91fff0;
+  border-radius: 7px;
+  padding: 8px;
+  font-weight: bold;
+  font-size: 13px;
+  margin: 0 0 5px;
+}
+.studioBar {
+  flex-wrap: wrap;
+}
+#palette .studioBar button:first-child {
+  flex: 1 1 auto;
+}
+.studioChoices button[aria-pressed="true"] {
+  border-color: #65ead1;
+  background: #143037;
+}
+.studioObject .functionTag {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #100d19e8;
+  color: #ffe1a0;
+  border-radius: 4px;
+  padding: 3px 5px;
+  font-size: clamp(9px, 9cqw, 14px);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.studioObject.dropOver {
+  outline: 3px solid #82f6de;
+}
+.themeSwatch {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 2;
+  color: #ffdb98;
+  background: #452b37;
+  font: bold 12px monospace;
+  letter-spacing: 1px;
+}
+.swatch1 {
+  background: #593123;
+}
+.swatch2 {
+  background: #28204d;
+  color: #fd80dc;
+}
+.swatch3 {
+  background: linear-gradient(#c4607b, #36233e);
+}
