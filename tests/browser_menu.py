@@ -34,5 +34,14 @@ with sync_playwright() as p:
  page.evaluate("menuOpen('general');menuSet('barShortcut','shopping');go(8)");check('홈바 바로가기',page.get_by_role('button',name='구매 목록',exact=True).is_visible());page.get_by_role('button',name='구매 목록',exact=True).click();check('바 바로가기 연결',page.get_by_role('heading',name='구매 목록').is_visible())
  page.evaluate("menuOpen('general');menuSet('pro',true)");check('Pro UI 바 숨김',page.locator('nav button').count()==3);page.evaluate('go(8)');check('Pro UI 레시피 이동',page.evaluate('page===0'))
  page.evaluate("menuOpen('general');menuSet('pro',false);menuSet('theme','dark')");check('저장 스키마 검증',page.evaluate("validateBackup({format:'afterglow-state',version:2,state:S,photos:{}}).state.bars.length===1"));stored=page.evaluate('Object.fromEntries(testStore)');check('저장 기록 존재','afterglow1' in stored)
- page.close();page=create(390,844,stored);check('새 문서에서 저장 데이터 복원(저장소 모의)',page.evaluate('S.bars.length===1&&S.customItems[0].deleted&&S.nextRecipeId===103&&S.matchThreshold===95'));page.evaluate("menuOpen('packs');render()");check('모바일 가로 넘침',page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'));page.evaluate('go(0);openRecipeFilters()');check('모바일 필터',page.locator('dialog').is_visible());page.locator('dialog').evaluate('(el)=>el.close()');page.evaluate('go(2)');check('모바일 STOCK',page.locator('.stockRecipePanel,#stockRecipePanel').is_visible());page.close();b.close()
+ page.close();page=create(390,844,stored);check('새 문서에서 저장 데이터 복원(저장소 모의)',page.evaluate('S.bars.length===1&&S.customItems[0].deleted&&S.nextRecipeId===103&&S.matchThreshold===95'));page.evaluate("menuOpen('packs');render()");check('모바일 가로 넘침',page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'));page.evaluate('go(0);openRecipeFilters()');check('모바일 필터',page.locator('dialog').is_visible());page.locator('dialog').evaluate('(el)=>el.close()');page.evaluate('go(2)');check('모바일 STOCK',page.locator('.stockRecipePanel,#stockRecipePanel').is_visible());page.close()
+ for width in (320,390,1280):
+  page=create(width,844,stored)
+  for scale in (100,140):
+   page.evaluate(f"menuOpen('max');menuSet('textSize',{scale});maxCalculated=true;render()")
+   check(f'Maximizer 옵션 줄바꿈 {width}px / {scale}%',page.evaluate('''()=>[...document.querySelectorAll('.settingsRow>input[type=checkbox]')].length===2 && [...document.querySelectorAll('.settingsRow>input[type=checkbox]')].every(c=>c.getBoundingClientRect().width<=24 && c.previousElementSibling.getBoundingClientRect().width>=150 && c.parentElement.getBoundingClientRect().height<100) && document.documentElement.scrollWidth<=innerWidth+2'''))
+   page.evaluate("menuOpen('shopping')")
+   check(f'구매 목록 옵션 줄바꿈 {width}px / {scale}%',page.evaluate('''()=>[...document.querySelectorAll('.settingsRow>input[type=checkbox]')].every(c=>c.getBoundingClientRect().width<=24 && c.parentElement.getBoundingClientRect().height<100) && document.documentElement.scrollWidth<=innerWidth+2'''))
+  page.close()
+ b.close()
  check('브라우저 예외 없음',not errors);print('errors=',errors)

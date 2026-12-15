@@ -33,3 +33,10 @@ body.largeStockFlavors .stockFlavorChips span::after{content:attr(data-flavor)}
 body.hideExtra :is(.matchMeter,.cardSortInfo){display:none}.cardSortInfo{margin-top:5px}
 .editPart{flex-wrap:wrap}.editPart select.roleSelect{min-width:68px;max-width:84px;flex:0 1 84px}.customRecipeFields label{display:grid;gap:4px}.customTasteFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}.customTasteFields input{width:100%;min-width:0}.deleteBar{color:#f5a8bb;padding:8px 3px}.shopRecipeAdd{font-size:.8em;color:var(--ui-accent);padding:4px 8px;text-align:right}.barActions:has(.barQuick){flex-wrap:wrap}
 @media(max-width:480px){.settingsGroup{padding:8px 12px}.settingsRow{gap:8px}.barChoice{flex-wrap:wrap}.barChoice button:first-child{min-width:45%}.editPart select:first-child{flex:1 1 100%}.editPart input{min-width:80px;flex:1}.settingsRow select{max-width:52%}}
+
+/* Settings controls must not inherit full-width text input sizing. */
+.settingsRow>span:first-child{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.settingsRow>input:is([type=checkbox],[type=radio]){flex:0 0 20px;width:20px;height:20px;min-width:20px;margin:0;align-self:center}
+.settingsRow>small,.settingsRow>b,.settingsRow>[aria-hidden=true]{flex-shrink:0;white-space:nowrap}
+.settingsRow>small:empty{display:none}
+.settingsRow label>input:is([type=checkbox],[type=radio]){width:18px;height:18px;margin:0 4px 0 0;vertical-align:middle}
