@@ -435,3 +435,5 @@
 .homeStudio .texture.walls { filter: brightness(1.15) saturate(.65); }
 .homeStudio .texture.floors { filter: brightness(.95); }
 .homeStudio .texture.ceilings { filter: brightness(.95); }
+.backWall.homeStudio { background: linear-gradient(#e6dfd3 0 82%, #b9a48c 82% 100%) !important; }
+.backWall.homeStudio .wing { display:none; }

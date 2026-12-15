@@ -1,7 +1,7 @@
 function sceneRoom() {
   if (layout) return layout;
   const room = S.room ? roomData() : defaultCase();
-  room.theme = interiorOf();
+  room.theme = 0;
   return prepareHomeRoom(room);
 }
 function cabinetContent(scene) {

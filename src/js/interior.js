@@ -5,7 +5,7 @@ function interiorOf(bar = activeBar()) {
   return interiors[theme] ? theme : 0;
 }
 function drawInterior() {
-  const t = layout ? layout.theme : interiorOf();
+  const t = 0;
   document.body.dataset.interior = inRoom() || layout ? String(t) : "";
   const canvas = $("#barView");
   if (!canvas) return;

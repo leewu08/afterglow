@@ -1,19 +1,9 @@
-const studioGroups = {
-  공간: { walls: "벽", floors: "바닥", ceilings: "천장", windows: "창문" },
-  가구: {
-    counters: "카운터",
-    utility: "기타 가구",
-  },
-  조명: { lighting: "조명" },
-  소품: { tools: "바 도구", electronics: "전자제품", decor: "장식품" },
-  메뉴판: { menus: "메뉴판" },
-  테마: {},
-  "보유 재료": {},
-};
+const studioGroups = { 가구: {counters:"작업대"}, "보유 재료": {} };
 let studioGroup = "가구";
 function openStudio(
   group = Object.keys(studioGroups[studioGroup]).length ? studioGroup : "가구",
 ) {
+  if (!studioGroups[group]) group = "가구";
   const dialog = stockDialog(
     group === "테마" ? "테마 선택 · 배치 변경 후 실행 취소 가능" : "바 꾸미기",
     view("components/studio-library", {
@@ -64,6 +54,7 @@ function drawChoices() {
       : Object.values(catalog)
           .filter(
             (a) =>
+              a.file === "counters/compact.svg" &&
               !a.storage &&
               a.category in studioGroups[studioGroup] &&
               (!filter || filter === a.category),
@@ -237,7 +228,9 @@ function resetStudio() {
   if (!confirm("공간과 가구를 기본 배치로 초기화할까요? 재고는 유지돼요."))
     return;
   remember();
-  layout = prepareWall(defaultCase());
+  layout = minimalHomeRoom(defaultCase());
+  syncDisplays(layout);
+  held = -1;
   wallKey = "cabinet";
   overview = null;
   rack();
@@ -250,10 +243,7 @@ function moduleTools(o) {
       '<button onclick="lightDialog()" ' + disabled + ">광원 설정</button>",
     );
   if (isParent(o)) {
-    if (wallKey === "counter")
-      context.push(
-        '<button onclick="openStudio(&quot;소품&quot;)">소품 놓기</button>',
-      );
+  
     if (!zones[wallKey])
       context.push(
         "<button onclick=\"openStudio('보유 재료')\" " +

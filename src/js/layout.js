@@ -179,7 +179,7 @@ function arrange() {
   $(".moveNote")?.remove();
   document.querySelector(".added")?.remove();
   layout = inRoom() && !S.room ? defaultCase() : roomData();
-  layout.theme = interiorOf();
+  layout.theme = 0;
   prepareHomeRoom(layout);
   syncDisplays(layout);
   editingWall = true;
@@ -238,12 +238,9 @@ function roomCmd(action) {
   if (action === "redo") return travel(redoRoom, undoRoom);
   remember();
   if (action === "reset") {
-    layout = {
-      ...layout,
-      ...autoRoom(),
-      theme: layout.theme,
-      wall: layout.wall,
-    };
+    layout = minimalHomeRoom(defaultCase());
+    syncDisplays(layout);
+    wallKey = "cabinet";
     held = -1;
   } else if (action === "extend") layout.height += 138;
   else if (action === "shorten")

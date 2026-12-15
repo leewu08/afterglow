@@ -198,3 +198,14 @@ test("홈바 프리셋은 보관함을 표시하고 전면 착석 카운터를 �
  layout=null; assert.equal(showBarPiece(r,'fridge'),true); assert.equal(showBarPiece(r,'pantry'),true);
  assert.equal(childrenOf(r,'cabinet').length,3);
 `));
+test("최소 홈바 이전 및 초기화는 기존 테마와 장식을 제거하고 재고를 유지한다", () => check(`
+ applyStudioPreset(r,0,S.bag); integrateRoom(r,true);
+ const clean=prepareHomeRoom(r); syncDisplays(clean);
+ assert.equal(clean.space.minimal,1); assert.equal(clean.space.walls,undefined);
+ assert.equal(clean.theme,0); assert.equal(clean.wall.menu.hidden,true);
+ assert.equal(childrenOf(clean,'cabinet').length,3);
+ assert.equal(childrenOf(clean,'fridge').length,1);
+ clean.wall.cabinet.x=123; assert.equal(prepareHomeRoom(clean).wall.cabinet.x,123);
+ minimalHomeRoom(clean); syncDisplays(clean);
+ assert.equal(clean.wall.cabinet.x,-280); assert.equal(S.bag.length,4);
+`));

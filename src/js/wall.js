@@ -231,7 +231,7 @@ function wallTools() {
     snap: String(!layout.noSnap),
     free: String(!!layout.freePlace),
     change:
-      designGroup(wallKey) && !picked.locked
+      !layout.space?.minimal && designGroup(wallKey) && !picked.locked
         ? '<button class="designChange" onclick="designPicker()">디자인 변경 · ' +
           escapeText(
             assetOf(picked)?.name || wallItems[wallKey]?.[0] || "펜던트",
@@ -273,7 +273,7 @@ function wallTools() {
           ]),
         )
         .filter(
-          ([k]) => k !== "window" || layout.theme || layout.wall.window.asset,
+          ([k]) => layout.space?.minimal ? (Object.hasOwn(zones,k) || k === "counter" || /^m\d+$/.test(k) || k.startsWith("out_")) : (k !== "window" || layout.theme || layout.wall.window.asset),
         )
         .map(([k, [name]]) => [
           k,

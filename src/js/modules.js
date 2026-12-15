@@ -215,13 +215,31 @@ function applyStudioPreset(r, index, bag) {
   });
   return keys.find((k) => assetOf(r.wall[k])?.category === "cabinets");
 }
-function prepareHomeRoom(r) {
+// One clean room baseline; inventory is never reset.
+function minimalHomeRoom(r) {
+  r.wall = wallPreset(0);
   prepareWall(r);
-  if (!S.room && !r.space?.plain) {
-    applyStudioPreset(r, presets.length - 1, S.bag);
-    integrateRoom(r, true);
+  for (const o of Object.values(r.wall)) o.hidden = true;
+  r.theme = 0;
+  r.space = {plain:true, home:true, minimal:1};
+  r.integrated = true;
+  r.nextModule = 0;
+  delete r.previousFurniture;
+  const specs = {
+    cabinet: {asset:"cabinets/liquor-cabinet.svg", x:-280,y:240,w:950},
+    pantry: {asset:"cabinets/low.svg",x:-760,y:873,w:480},
+    fridge: {asset:"fridges/undercounter.svg",x:670,y:730,w:475},
+    counter: {asset:"counters/compact.svg",x:-280,y:818,w:950},
+  };
+  for (const [key,spec] of Object.entries(specs)) {
+    r.wall[key] = {...spec,z:10,hidden:false};
+    moduleBounds(r,r.wall[key]);
   }
   return r;
+}
+function prepareHomeRoom(r) {
+  if (!r.space?.minimal) return minimalHomeRoom(r);
+  return prepareWall(r);
 }
 function copyModule(r, key) {
   const o = r.wall[key],
