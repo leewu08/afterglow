@@ -1,4 +1,6 @@
-function go(p) {
+function go(p,section="") {
+  if(p===8 && typeof menuPrefs!=="undefined" && menuPrefs().pro)p=0;
+  if(p===9)menuSection=section;
   barMode = p === 8;
   if (barMode) p = 2;
   stopCarry();
@@ -20,6 +22,7 @@ function go(p) {
   scrollTo(0, 0);
 }
 function openD(i) {
+  if(!D[i])return;
   $(".moveNote")?.remove();
   if (page === 6) menuLeft = $(".genres").scrollLeft;
   stack.push([page, idx, scrollY, positions()]);

@@ -159,6 +159,7 @@ function city() {
   for (let j = 0; j < 60; j++)
     r(rnd(480), 90 + rnd(6), rnd(14), 1, "#cf65b855");
 }
+function cardSortInfo(d){if(page!==0||S.preferences?.extraInfo===false)return '';let text='';switch(recipeFilters.first){case 'taste':text='취향 점수 '+score(d).toFixed(2);break;case 'stars':text='내 평점 '+(S.ratings[d.i]||'미평가');break;case 'missing':text='부족 '+miss(d).length+'개';break;case 'recent':text='최근 조회 '+((S.recent||[]).includes(d.i)?(S.recent.indexOf(d.i)+1)+'위':'기록 없음');break;}return text?'<small class="cardSortInfo">'+escapeText(text)+'</small>':''; }
 function card(d, note = "") {
   return view("components/recipe-card", {
     id: d.i,
@@ -172,13 +173,13 @@ function card(d, note = "") {
       page === 0
         ? view("components/match-meter", { percent: ingredientMatch(d) })
         : "",
-    note: note ? "<p>" + escapeText(note) + "</p>" : "",
+    note: cardSortInfo(d)+(note ? "<p>" + escapeText(note) + "</p>" : ""),
     marks: recipeMarks(d.i),
   });
 }
 function statusText(d) {
   return miss(d).length
-    ? "<span class=no>◇ " +
+    ? (recipeReady(d) ? "<span class=ok>✓ 기준 충족 · </span>" : "") + "<span class=no>◇ " +
         (miss(d).length === 1
           ? miss(d)[0] === 19 && options(d, 19).length > 1
             ? "버번 또는 라이"
@@ -286,8 +287,8 @@ function moveRail(id, sign) {
 }
 const menus = {
   all: ["내 홈바 메뉴", (d) => true],
-  ready: ["지금 만들 수 있어요", (d) => !miss(d).length],
-  almost: ["재료 하나만 더", (d) => miss(d).length === 1],
+  ready: ["지금 만들 수 있어요", (d) => recipeReady(d)],
+  almost: ["재료 하나만 더", (d) => !recipeReady(d) && miss(d).length === 1],
   spark: ["탄산이 있는 칵테일", (d) => d.v[4] >= 3],
   lime: ["새콤한 시트러스", (d) => d.v[1] >= 4],
   dessert: [
@@ -314,7 +315,7 @@ function expand(id) {
             (a, b) => miss(a).length - miss(b).length || score(b) - score(a),
           )
           .map((d) => d.i);
-  menuIds = menuIds.filter((i) => D[i] && !miss(D[i]).length);
+  menuIds = menuIds.filter((i) => D[i] && recipeReady(D[i]));
   render();
   scrollTo(0, 0);
 }
@@ -356,10 +357,10 @@ function menu() {
       : D.filter(menus[expanded][1])
           .sort((a, b) => score(b) - score(a))
           .map((d) => d.i);
-  menuIds = menuIds.filter((i) => D[i] && !miss(D[i]).length);
+  menuIds = menuIds.filter((i) => D[i] && recipeReady(D[i]));
   if (menuBase && !menuIds.some((i) => family(D[i]) === menuBase))
     menuBase = "";
-  const data = menuIds.map((i) => D[i]).filter((d) => d && !miss(d).length),
+  const data = menuIds.map((i) => D[i]).filter((d) => d && recipeReady(d)),
     groupsHere = familyNames.filter((n) => data.some((d) => family(d) === n));
   const rows = menuBase ? data.filter((d) => family(d) === menuBase) : data;
   return view("views/menu", {

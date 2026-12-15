@@ -344,7 +344,7 @@ function bagList() {
           (d) => miss(d).length === 1 && options(d, miss(d)[0]).includes(k),
         ),
       ])
-      .filter(([k, a]) => a.length && stockMatch(k, q))
+      .filter(([k, a]) => activeIngredient(k) && a.length && stockMatch(k, q))
       .sort((a, b) => b[1].length - a[1].length);
     if (q.reverse) picks.reverse();
     html = picks
@@ -360,7 +360,7 @@ function bagList() {
       )
       .join("");
   } else {
-    const visible = items.map((_, k) => k).filter(k =>
+    const visible = items.map((_, k) => k).filter(k => activeIngredient(k) &&
       (q.tab === 2 || S.bag.includes(k) === (q.tab === 0)) &&
       (!draft || !storageFilter || storeOf(k) === storageFilter) && stockMatch(k, q));
     visible.sort((a,b) => (!draft && term ? Number(S.bag.includes(a))-Number(S.bag.includes(b)) : 0) ||
@@ -382,9 +382,9 @@ const alcohol = new Set([0, 1, 5].flatMap((i) => groups[i][1]));
 // 기존 매칭 판정 그대로 사용: 허용 대체와 하위 분류를 별도로 재분류하지 않는다.
 function stockRecipeGroups(recipes = D) {
   const ready = [], near = [];
-  for (const d of recipes) {
+  for (const d of recipes.filter(Boolean)) {
     const missing = miss(d);
-    if (!missing.length) ready.push(d);
+    if (recipeReady(d)) ready.push(d);
     else if (missing.length === 1) near.push({ d, key: missing[0] });
   }
   return { ready, near };
@@ -399,7 +399,7 @@ function renderStockRecipes() {
   if (!host) return;
   const {ready, near} = stockRecipeGroups();
   const rows = stockRecipeTab ? near : ready.map(d => ({d}));
-  const list = rows.map(({d,key}) => `<button class="stockRecipeRow" style="--recipe-match:${matchColor(ingredientMatch(d))}" onclick="openD(${d.i})"><span class="stockRecipeThumb" aria-hidden="true">${art(d)}</span><span class="stockRecipeName">${escapeText(d.n)}<span class="stockFlavorChips">${d.t.map(label => `<span data-flavor="${escapeText(label)}" title="${escapeText(label)}" aria-label="${escapeText(label)}"></span>`).join("")}</span><small>${escapeText(key === undefined ? d.k.map(k => items[k]).join(" · ") : "부족: " + items[key])}</small></span><span aria-hidden="true">›</span></button>`).join("");
+  const list = rows.map(({d,key}) => `<button class="stockRecipeRow" style="--recipe-match:${matchColor(ingredientMatch(d))}" onclick="openD(${d.i})"><span class="stockRecipeThumb" aria-hidden="true">${art(d)}</span><span class="stockRecipeName">${escapeText(d.n)}<span class="stockFlavorChips">${d.t.map(label => `<span data-flavor="${escapeText(label)}" title="${escapeText(label)}" aria-label="${escapeText(label)}"></span>`).join("")}</span><small>${escapeText(key === undefined ? (typeof miss==="function"&&miss(d).length?"기준 충족 · 부족: "+miss(d).map(k=>items[k]).join(" · "):d.k.map(k => items[k]).join(" · ")) : "부족: " + items[key])}</small></span><span aria-hidden="true">›</span></button>`).join("");
   const scroll = host.querySelector(".stockRecipeList")?.scrollTop || 0;
   host.innerHTML = `<header class="stockRecipeHead"><div><small>MY MENU</small><h2>지금 만들 수 있는 칵테일</h2></div><strong>${ready.length}<small>종</small></strong></header><div class="stockRecipeTabs"><button aria-pressed="${stockRecipeTab===0}" onclick="setStockRecipeTab(0)">제조 가능 <b>${ready.length}</b></button><button aria-pressed="${stockRecipeTab===1}" onclick="setStockRecipeTab(1)">하나만 더 <b>${near.length}</b></button></div><div class="stockRecipeList">${list || '<p class="stockRecipeEmpty">'+(stockRecipeTab ? '재료 하나만 부족한 칵테일이 없어요.' : '재료를 추가하면 제조 가능한 칵테일이 표시돼요.')+'</p>'}</div>`;
   host.querySelectorAll("canvas[data-art]").forEach(paint);

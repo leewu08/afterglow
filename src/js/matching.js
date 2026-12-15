@@ -9,7 +9,7 @@ const oldOptions = (d, k) =>
     : [k, ...({ 5: [63, 65, 67], 65: [63], 1: [44], 37: [38] }[k] || [])];
 const memo = new Map();
 function options(d, k) {
-  let id = d.i * 1000 + k;
+  let id = d.i + ":" + k;
   if (!memo.has(id)) memo.set(id, compute(d, k));
   return memo.get(id);
 }
@@ -55,7 +55,13 @@ function compute(d, k) {
   return [...new Set([...keys, ...(children[items[k]] || [])])];
 }
 const has = (d, k, bag = S.bag) => options(d, k).some((x) => bag.includes(x));
-const miss = (d) => d.k.filter((k) => !has(d, k)),
+// Only explicitly classified recipe ingredients are optional or decorative.
+const baseRoles = {51:{72:'optional',73:'optional',74:'optional'},64:{33:'garnish'}};
+function ingredientRole(d,k) { return d.roles?.[k] ?? S.roleOverrides?.[d.i]?.[k] ?? baseRoles[d.source ?? d.i]?.[k] ?? 'main'; }
+function matchKeys(d,prefs=S.preferences||{}) { return d.k.filter(k=>{const role=ingredientRole(d,k); return !(role==='garnish' && prefs.ignoreGarnishes || role==='optional' && prefs.ignoreOptionalIngredients);}); }
+function missingFor(d,bag=S.bag,prefs=S.preferences||{}) {return matchKeys(d,prefs).filter(k=>!has(d,k,bag));}
+function matchPercent(d,bag=S.bag,prefs=S.preferences||{}) {const keys=matchKeys(d,prefs);return keys.length?100*(keys.length-missingFor(d,bag,prefs).length)/keys.length:100;}
+const miss = (d) => missingFor(d),
   shared = (a, b) => a.filter((v) => b.includes(v));
 function sim(a, b) {
   return (
@@ -86,6 +92,7 @@ function reason(d) {
     );
   return S.ratings[d.i] ? "내 평점 ★ " + S.ratings[d.i] : "";
 }
-function available(bag) {
-  return D.filter((d) => d.k.every((k) => has(d, k, bag))).length;
+function recipeReady(d, bag = S.bag, prefs=S.preferences||{}) {
+  return matchPercent(d,bag,prefs) >= (S.matchThreshold ?? 100);
 }
+function available(bag) { return D.filter(d=>recipeReady(d,bag)).length; }

@@ -68,7 +68,7 @@ function recipeSearch(d, term) {
   );
 }
 function ingredientMatch(d) {
-  return Math.round((100 * (d.k.length - miss(d).length)) / d.k.length);
+  return Math.round(matchPercent(d));
 }
 // MIXEL-inspired visual scale; independent of the ready/missing rules.
 function matchColor(percent) {
@@ -84,8 +84,8 @@ function filterRecipes(f, term) {
     if (!recipeSearch(d, term)) return false;
     const missing = miss(d).length;
     if (
-      (f.scope === "ready" && missing) ||
-      (f.scope === "almost" && missing !== 1)
+      (f.scope === "ready" && !recipeReady(d)) ||
+      (f.scope === "almost" && (recipeReady(d) || missing !== 1))
     )
       return false;
     if (
@@ -166,7 +166,7 @@ function groupedRecipes(rows, group) {
   for (const d of rows) {
     let key = names[0];
     if (group === "base") key = family(d);
-    if (group === "ready") key = names[Math.min(miss(d).length, 2)];
+    if (group === "ready") key = names[recipeReady(d)?0:Math.min(miss(d).length, 2)];
     if (group === "fav") key = names[S.fav.includes(d.i) ? 0 : 1];
     if (group === "tried") key = names[S.log.includes(d.i) ? 0 : 1];
     if (group === "stars") key = names[5 - (S.ratings[d.i] || 0)];
@@ -178,7 +178,7 @@ function recipePage() {
   const mode = recipeMode();
   return view("views/recipes", {
     barName: activeBar().name,
-    total: D.length,
+    total: D.filter(Boolean).length,
     count: available(S.bag),
     rail: mode === "rail",
     rows: mode === "rows",
@@ -288,9 +288,9 @@ function openRecipeFilters() {
       ),
     );
   dialog.innerHTML = view("views/recipe-filters", {
-    total: D.length,
+    total: D.filter(Boolean).length,
     ready: available(S.bag),
-    almost: D.filter((d) => miss(d).length === 1).length,
+    almost: D.filter((d) => !recipeReady(d) && miss(d).length === 1).length,
     sort: recipeOptions(recipeSorts, false),
     groups: Object.entries(recipeGroups)
       .map(
@@ -306,10 +306,10 @@ function openRecipeFilters() {
     bases: choices(familyNames),
     taste: recipeOptions(recipeTastes),
     tags: choices(D.flatMap((d) => d.t)),
-    glasses: choices(D.map((d) => d.g[0])),
-    series: choices(D.map((d) => d.series)),
+    glasses: choices(D.filter(Boolean).map((d) => d.g[0])),
+    series: choices(D.filter(Boolean).map((d) => d.series)),
     sizes: recipeOptions(
-      Object.fromEntries(D.map((d) => [d.k.length, d.k.length + "개"])),
+      Object.fromEntries(D.filter(Boolean).map((d) => [d.k.length, d.k.length + "개"])),
     ),
   });
   document.body.append(dialog);

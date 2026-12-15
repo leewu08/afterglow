@@ -1,5 +1,6 @@
 // 활성 바의 필드는 기존 저장 형식을 유지하고 나머지 바만 별도로 보관한다.
 const barFields = [
+  "shoppingList",
   "bag",
   "layout",
   "room",
@@ -30,13 +31,15 @@ function selectStockBar(index) {
 const baseItemCount = items.length;
 const customIcons = [5, 9, 10, 2, 17, 8];
 S.customItems ??= [];
-function registerIngredient({ name, group }) {
+function registerIngredient({ name, group, deleted }) {
   const id = items.push(name) - 1;
+  if(deleted) return id;
   groups[group][1].push(id);
   if ([0, 1, 5].includes(group)) alcohol.add(id);
   return id;
 }
 S.customItems.forEach(registerIngredient);
+function activeIngredient(k){return !!items[k] && !S.customItems[k-baseItemCount]?.deleted;}
 const stockKey = (s) => s.toLowerCase().replace(/\s/g, "");
 function stockDialog(title, body) {
   const modal = document.createElement("dialog");
@@ -99,6 +102,11 @@ function openBars() {
       input.select();
     };
     row.querySelector(".share").onclick = () => shareStock(i);
+    const del=row.querySelector('.deleteBar');del.disabled=S.bars.length===1;
+    del.onclick=()=>{if(!confirm(S.bars[i].name+' 홈바와 해당 재고를 삭제할까요?'))return;
+      const old=structuredClone(S);if(i===S.activeBar)selectStockBar(i===0?1:0);
+      S.bars.splice(i,1);if(S.activeBar>i)S.activeBar--;
+      if(!save()){S=old;alert('저장 실패');return;}modal.close();waiting.clear();mix=[];mixDone=false;bagUndo=null;go(2);};
   });
   form.onsubmit = (e) => {
     e.preventDefault();
@@ -164,7 +172,7 @@ function newIngredient() {
       group = +form.elements.group.value;
     if (!name || /[<>&"']/.test(name))
       return alert("재료 이름을 문자와 숫자 위주로 입력해 주세요.");
-    if (items.some((n) => stockKey(n) === stockKey(name)))
+    if (items.some((n,k) => activeIngredient(k) && stockKey(n) === stockKey(name)))
       return alert("이미 등록된 재료예요. 검색해서 추가해 주세요.");
     const item = { name, group };
     const old = structuredClone(S);
@@ -178,6 +186,7 @@ function newIngredient() {
       return;
     }
     modal.close();
+    if(page===9){render();return;}
     setBagTab(0);
     bagSearch = name;
     $("#bagq").value = name;

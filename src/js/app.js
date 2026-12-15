@@ -2,6 +2,7 @@ if (appConfig.apiBase) $("#local").textContent = "● LOCAL + API";
 function currentView() {
   if (inRoom()) return barHome();
   switch (page) {
+    case 9: return menuView();
     case 2:
       return layout ? layoutPage() : bar();
     case 4:
@@ -17,6 +18,7 @@ function currentView() {
   }
 }
 function render() {
+  menuAppearance();
   closeBottlePopup();
   document.body.dataset.interior = "";
   document.body.classList.toggle("atBar", inRoom());
@@ -43,4 +45,7 @@ function render() {
   if (page === 5) playStep();
   if ($("#mixLines")) refreshMix();
 }
+if(menuPrefs().pro){page=0;barMode=false;}
+document.addEventListener("click",menuFeedback);
+matchMedia("(prefers-color-scheme: light)").addEventListener?.("change",menuAppearance);
 render();

@@ -1,0 +1,35 @@
+.settingsPage{max-width:760px;margin:auto}.settingsGroup{background:#201e31;border:1px solid #ffffff15;border-radius:12px;margin:16px 0;padding:8px 16px}.settingsGroup h2{font-size:1.1em;margin:8px 0;color:#b7a8d0}.settingsRow{display:flex;width:100%;align-items:center;gap:12px;justify-content:space-between;padding:13px 0;text-align:left;border-bottom:1px solid #8883}.settingsRow:last-child{border:0}.settingsRow span:first-child{flex:1}.settingsRow small{color:#a6a1b5}.settingsRow input{accent-color:#bd8be4}.settingsRow select,.settingsSearch{background:#353047;color:#fff;padding:8px;border-radius:6px}.settingsSearch{width:100%}.settingsGroup details{padding:12px 0;border-bottom:1px solid #8883}.settingsGroup p{font-size:.9em;opacity:.8}body[data-ui-theme=light]:not(.atBar){background:#f5f2f8;color:#292337}body[data-ui-theme=light]:not(.atBar) .settingsGroup{background:#fff;color:#292337}body[data-ui-theme=light]:not(.atBar) .settingsGroup h2{color:#574568}body[data-ui-theme=warm]:not(.atBar){background:#29211e;color:#f3dfc8}body[data-ui-theme=warm] .settingsGroup{background:#3c3029}.compactFlavors .flavorTags span{font-size:0;min-width:12px;min-height:10px}.hideExtra .matchMeter{display:none}
+
+/* UI 색상은 홈바 가구 에셋과 분리된다. */
+body{--ui-panel:#201e31;--ui-field:#353047;--ui-text:#f6f2ff;--ui-muted:#bcb5d3;--ui-border:#443b5b;--ui-accent:#72e7d6;--ui-heading:#ff90ce;color-scheme:dark}
+body[data-ui-theme=light]{--ui-panel:#fff;--ui-field:#f1ecf6;--ui-text:#292337;--ui-muted:#645b76;--ui-border:#d4cadf;--ui-accent:#176b62;--ui-heading:#974274;color-scheme:light}
+body[data-ui-theme=warm]{--ui-panel:#3c3029;--ui-field:#4a3a30;--ui-text:#f3dfc8;--ui-muted:#cdb69f;--ui-border:#71584a;--ui-accent:#a4d9b7;--ui-heading:#ffc28c}
+.settingsGroup{background:var(--ui-panel);border-color:var(--ui-border);color:var(--ui-text)}
+.settingsGroup h2{color:var(--ui-muted)}.settingsRow small{color:var(--ui-muted)}
+.settingsRow select,.settingsSearch{background:var(--ui-field);color:var(--ui-text);border:1px solid var(--ui-border);max-width:55%}.settingsSearch{max-width:100%}
+.settingsRow{min-height:44px;overflow-wrap:anywhere}.settingsRow label{flex:1;min-width:0}.settingsRow input[type=range]{max-width:48%}.settingsRow input[type=file]{max-width:54%;font-size:.8em}.settingsRow button{flex-shrink:0}
+.settingsRow .chip,.settingsGroup .chip{padding:6px 9px}.settingsGroup .row{flex-wrap:wrap}.settingsGroup .row>span{font-size:.9em}.settingsGroup button:disabled{opacity:.4;cursor:default}.settingsGroup details summary{cursor:pointer}
+body:is([data-ui-theme=light],[data-ui-theme=warm]) :is(dialog,.card,.box,.stockInventory,.stockRecipes,.stockRecipeRow,.stockRecipeHead,.stockRecipeTabs,.ownedrow,.quickrow,.marks,.recipeDialog,.noteForm,.journal,.tastingEntry,.quote,.filterFoot,.filterTitle,.entry,.menuEntry,.pricebox,.stockModal,.recipeSheet,.mixLab,.added,.chip,.ingredient,.barSelect,.detailNav button,.portions button,.stocktop,.filterLaunch,.tools input,.noteForm textarea,.noteForm input,.noteForm select,.stockModal input,.stockModal select,.stockModal textarea){background-color:var(--ui-panel);color:var(--ui-text);border-color:var(--ui-border)}
+body:is([data-ui-theme=light],[data-ui-theme=warm]):not(.atBar) :is(nav,header:not(.stockRecipeHead),main>section,main>div:not(.art)){color:var(--ui-text)}
+body:is([data-ui-theme=light],[data-ui-theme=warm]) :is(small,p,.muted,.settingsRow small,.info small,.cardMarks button,.label,.stockTools button,.barChoice small){color:var(--ui-muted)}
+body:is([data-ui-theme=light],[data-ui-theme=warm]) :is(a,b,.ok,.barChoice [aria-pressed=true]){color:var(--ui-accent)}
+body:is([data-ui-theme=light],[data-ui-theme=warm]) :is(.no,.removeone,.deleteBar){color:var(--ui-heading)}
+body:is([data-ui-theme=light],[data-ui-theme=warm]):not(.atBar) nav{background:var(--ui-panel)}
+body:is([data-ui-theme=light],[data-ui-theme=warm]) nav button{color:var(--ui-muted)}
+body:is([data-ui-theme=light],[data-ui-theme=warm]) nav .on{color:var(--ui-heading)}
+body:is([data-ui-theme=light],[data-ui-theme=warm]) :is(input,select,textarea):not([type=range],[type=checkbox],[type=radio],[type=color]){background-color:var(--ui-field);color:var(--ui-text);border-color:var(--ui-border)}
+body[data-ui-theme=light] :is(.chip.on,.stockRecipeTabs button[aria-pressed=true],.marks button[aria-pressed=true],.modeButtons button[aria-pressed=true]){background:#e1eee9;color:#176b62}
+body[data-ui-theme=light] .art{color:#fff}
+body[data-ui-theme=light] .art small{color:#eee}
+body.pixelFont :is(main,header,dialog,button,input,select,textarea,.flavorTags span,small){font-family:monospace,"Malgun Gothic",system-ui,sans-serif}
+body.scaledText:not(.atBar) h1{font-size:calc(clamp(26px,4vw,39px)*var(--ui-scale,1))}
+body.scaledText:not(.atBar) h2{font-size:calc(20px*var(--ui-scale,1))}
+body.scaledText:not(.atBar) h3{font-size:calc(20px*var(--ui-scale,1))}
+body.scaledText:not(.atBar) :is(small,p,.muted){font-size:calc(13px*var(--ui-scale,1))}
+body.scaledText:not(.atBar) .flavorTags span{font-size:calc(12px*var(--ui-scale,1))}
+body.compactFlavors .flavorTags span{font-size:0;min-width:16px;min-height:9px;padding:0}
+body.largeStockFlavors .stockFlavorChips span{height:auto;width:auto;min-width:16px;padding:2px 5px;color:var(--tag-ink,#ece3ff);font-size:calc(10px*var(--ui-scale,1))}
+body.largeStockFlavors .stockFlavorChips span::after{content:attr(data-flavor)}
+body.hideExtra :is(.matchMeter,.cardSortInfo){display:none}.cardSortInfo{margin-top:5px}
+.editPart{flex-wrap:wrap}.editPart select.roleSelect{min-width:68px;max-width:84px;flex:0 1 84px}.customRecipeFields label{display:grid;gap:4px}.customTasteFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}.customTasteFields input{width:100%;min-width:0}.deleteBar{color:#f5a8bb;padding:8px 3px}.shopRecipeAdd{font-size:.8em;color:var(--ui-accent);padding:4px 8px;text-align:right}.barActions:has(.barQuick){flex-wrap:wrap}
+@media(max-width:480px){.settingsGroup{padding:8px 12px}.settingsRow{gap:8px}.barChoice{flex-wrap:wrap}.barChoice button:first-child{min-width:45%}.editPart select:first-child{flex:1 1 100%}.editPart input{min-width:80px;flex:1}.settingsRow select{max-width:52%}}

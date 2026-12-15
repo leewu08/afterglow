@@ -21,11 +21,11 @@ function ingredients(d) {
           recipeId: d.i,
           itemId: k,
           icon: graphic(ok ? owned : k),
-          label: recipeLabel(d, k),
+          label: recipeLabel(d, k)+(ingredientRole(d,k)==="main"?"":ingredientRole(d,k)==="garnish"?" (장식)":" (선택)"),
           amount: amt,
           replacement: ok && owned !== k ? " · " + items[owned] + " 보유" : "",
           action: ok ? "✓ 보유" : alt ? "＋ 선택" : "＋ 추가",
-        });
+        }) + (!ok ? `<button class="shopRecipeAdd" onclick="shopAdd(${k})">구매 목록 +</button>` : "");
       })
       .join("") +
     "</div>"
@@ -119,7 +119,7 @@ function detail(d) {
   return view("views/detail", {
     journal: journal(d.i),
     servings,
-    unit: S.unit === "oz" ? "oz" : "ml",
+    unit: S.unit === "oz" ? "oz" : S.unit === "original" ? "원본" : "ml",
     match: ingredientMatch(d),
     steps: d.g
       .slice(2)
@@ -152,7 +152,7 @@ function detail(d) {
     ingredients: ingredients(d),
     glass: d.g[0],
     ice: d.g[1],
-    slug: originalRecipes[d.source ?? d.i].slug,
+    sourceLink: originalRecipes[d.source ?? d.i] ? `<a href="https://iba-world.com/iba-cocktail/${escapeText(originalRecipes[d.source ?? d.i].slug)}/" target="_blank" rel="noopener">IBA 원문 ↗</a>` : "사용자 레시피",
     similar: matches(d)
       .slice(0, 4)
       .map((a) =>
@@ -160,7 +160,7 @@ function detail(d) {
           a,
           (shared(d.t, a.t).join(" · ") || "비슷한 맛의 균형") +
             " / " +
-            items[menuKeys[a.i]],
+            (items[menuKeys[a.i]] || "기타"),
         ),
       )
       .join(""),

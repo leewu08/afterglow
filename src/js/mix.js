@@ -78,7 +78,7 @@ function mixHue() {
   return "rgb(" + rgb.map((x) => Math.round(x / (sum || 1))).join(",") + ")";
 }
 function mixRank() {
-  return D.map((d) => {
+  return D.filter(Boolean).map((d) => {
     let rest = [...mix],
       pairs = [];
     for (const k of [...d.k].sort(

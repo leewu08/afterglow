@@ -80,7 +80,7 @@ test('STOCK 메뉴는 기존 부족 재료 판정에 따라 제조 가능과 하
   const source = readFileSync(new URL('../src/js/inventory.js', import.meta.url), 'utf8');
   const fn = source.slice(source.indexOf('function stockRecipeGroups('), source.indexOf('let stockRecipeTab'));
   assert.ok(runInNewContext(fn + `\nconst result=stockRecipeGroups(); result.ready.length===1 && result.ready[0].i===0 && result.near.length===1 && result.near[0].key===2`, {
-    D:[{i:0,k:[1]},{i:1,k:[1,2]},{i:2,k:[2,3]}], miss:d=>d.k.filter(k=>k!==1)
+    D:[{i:0,k:[1]},{i:1,k:[1,2]},{i:2,k:[2,3]}], recipeReady:d=>d.k.every(k=>k===1), miss:d=>d.k.filter(k=>k!==1)
   }));
 });
 
@@ -105,3 +105,14 @@ test("STOCK 추천은 기존 아트와 텍스트 없는 색상 칩을 렌더링�
   assert.equal(painted,2);
   assert.equal(list.scrollTop,12);
 });
+
+test('바별 구매 목록 분리 및 전환 후 복원',()=>assert.ok(run(`
+ S.shoppingList=[{id:1,checked:false}];S.bars.push({name:'둘째',data:{}});selectStockBar(1);
+ if(S.shoppingList)throw Error();S.shoppingList=[{id:2,checked:true}];selectStockBar(0);
+ S.shoppingList[0].id===1&&S.bars[1].data.shoppingList[0].id===2
+`)));
+test('삭제된 사용자 재료 ID는 보존되며 재등록 시 다음 ID 사용',()=>assert.ok(run(`
+ S.customItems.push({name:'삭제한 재료',group:4,deleted:true});const id=registerIngredient(S.customItems[0]);
+ S.customItems.push({name:'신규 재료',group:4});const next=registerIngredient(S.customItems[1]);
+ !activeIngredient(id)&&activeIngredient(next)&&next===id+1&&!groups[4][1].includes(id)&&groups[4][1].includes(next)
+`)));

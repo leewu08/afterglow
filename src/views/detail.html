@@ -19,7 +19,7 @@
     <div class="row portions"><div class=row><button onclick="setPortion(-1)">−</button><b>{{servings}}잔</b><button onclick="setPortion(1)">＋</button></div><button onclick="setPortion(0)">{{unit}} ⇄</button></div><p>재료 일치율 {{match}}%</p><small>재료를 누르면 내 홈바에 등록할 수 있어.</small>{{{ingredients}}}
     <p>{{glass}} · {{ice}}</p><ol class=drinkSteps>{{{steps}}}</ol>
     <button class="primary wide" onclick="page=5;step=0;render();scrollTo(0,0)">단계별 제조법 보기　→</button>
-    <p><a href="https://iba-world.com/iba-cocktail/{{slug}}/" target=_blank rel=noopener>IBA 원문 ↗</a>　풍미·얼음은 앱의 제안이야. 선택 재료는 생략할 수 있어.</p>
+    <p>{{{sourceLink}}} <button class="chip" onclick="menuOpen('tips')">제조 기술</button>　풍미·얼음은 앱의 제안이야. 선택 재료는 생략할 수 있어.</p>
   </section>
 </div>
 <h2>비슷한 칵테일</h2>
