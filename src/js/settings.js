@@ -1,5 +1,7 @@
 // MENU — 기존 상태와 ID를 보존하며 확장한다.
 const menuDefaults={theme:'dark',textSize:100,compactFlavors:false,extraInfo:true,pro:false,soundEffects:false,hapticFeedback:false,pixelFont:false,barShortcut:'none',ignoreGarnishes:false,ignoreOptionalIngredients:false,eraseOnCheck:false,addToBarOnCheck:true,includeShoppingListItems:true,includeGarnishes:true};
+// Persisted Maximizer order: unique criteria followed by optional disabled slots.
+function validMaxSort(s){const allowed=['gain','price','count','cost','quantity','diversity'];return Array.isArray(s)&&s.length===3&&allowed.includes(s[0])&&s.every((k,i)=>k==='none'||allowed.includes(k)&&!s.slice(0,i).includes(k)&&!s.slice(0,i).includes('none'));}
 const menuPrefs=()=>({...menuDefaults,...S.preferences});
 let menuSection='',maxCalculated=false,menuPack=0,menuSelected=new Set(),menuMovePack=0,ingredientSelected=new Set();
 function menuSave(change){const old=structuredClone(S);change();if(!save()){S=old;alert('저장 공간을 확인해 주세요. 변경을 취소했어요.');return false;}return true;}
@@ -66,7 +68,7 @@ function validateBackup(data){
  if(!obj(s.ratings)||!Object.entries(s.ratings).every(([k,v])=>recipeIds.has(+k)&&Number.isFinite(v)&&v>=1&&v<=5))fail();
  if(s.notes!=null&&(!obj(s.notes)||!Object.entries(s.notes).every(([k,rows])=>recipeIds.has(+k)&&Array.isArray(rows)&&rows.every(n=>obj(n)&&safeId(n.id)&&str(n.day)&&str(n.text)&&(n.photo==null||n.photo===''||safeId(n.photo))))))fail();
  if(s.creations!=null&&(!Array.isArray(s.creations)||!s.creations.every(r=>obj(r)&&str(r.title)&&[0,1,2].includes(r.mode)&&typeof r.ice==='boolean'&&Array.isArray(r.recipe)&&r.recipe.every(m=>obj(m)&&item(m.k)&&Number.isFinite(m.a)&&m.a>0))))fail();
- if(s.preferences!=null&&(!obj(s.preferences)||Object.entries(s.preferences).some(([k,v])=>k in menuDefaults&&typeof v!==typeof menuDefaults[k])||s.preferences.textSize!=null&&(!Number.isFinite(s.preferences.textSize)||s.preferences.textSize<80||s.preferences.textSize>140)||s.preferences.theme!=null&&!['dark','light','warm','system'].includes(s.preferences.theme)))fail();
+ if(s.preferences!=null&&(!obj(s.preferences)||s.preferences.maxSort!=null&&!validMaxSort(s.preferences.maxSort)||Object.entries(s.preferences).some(([k,v])=>k in menuDefaults&&typeof v!==typeof menuDefaults[k])||s.preferences.textSize!=null&&(!Number.isFinite(s.preferences.textSize)||s.preferences.textSize<80||s.preferences.textSize>140)||s.preferences.theme!=null&&!['dark','light','warm','system'].includes(s.preferences.theme)))fail();
  if(s.unit!=null&&!['ml','oz','original'].includes(s.unit))fail();
  if(s.recipeFilters!=null&&(!obj(s.recipeFilters)||Object.entries(s.recipeFilters).some(([k,v])=>typeof v!=='string')))fail();
  if(s.roleOverrides!=null&&(!obj(s.roleOverrides)||!Object.entries(s.roleOverrides).every(([k,v])=>recipeIds.has(+k)&&validRoles(v))))fail();
