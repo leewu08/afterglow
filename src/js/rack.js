@@ -1,6 +1,12 @@
 function cabinetContent(host) {
+  if (layout && editingWall) {
+    toolsRoom();
+    return wallScene(layout);
+  }
   if (inRoom()) {
     const r = S.room ? roomData() : defaultCase();
+    r.theme = interiorOf();
+    if (r.wall) return wallScene(r);
     return view("components/bar-scene", {
       theme: r.theme,
       variant: !S.room || r.parts.some((o) => o.zone === -2) ? "standard" : "",
@@ -115,6 +121,7 @@ function tapWall(e) {
 function resetDrag() {
   cancelAnimationFrame(autoFrame);
   dragItem = null;
+  wallDrag = null;
 }
 function dragFrame() {
   const d = dragItem;
@@ -135,7 +142,7 @@ function moveNow(d) {
 }
 document.addEventListener("pointerdown", (e) => {
   const el = e.target.closest(".sorting .thing");
-  if (!el || !layout || !e.isPrimary || e.button !== 0) return;
+  if (!el || !layout || editingWall || !e.isPrimary || e.button !== 0) return;
   const b = $(".room").getBoundingClientRect(),
     o = layout.parts.find((p) => p.id === el.dataset.id);
   dragItem = {
@@ -210,6 +217,7 @@ function rack() {
             )
             .join(""),
         }));
+  if ($(".backWall")) placeWall(layout || structuredClone(S.room));
   drawInterior();
   if (bottleKey >= 0 && $(".related")) $(".barScene").after($(".related"));
   for (const item of host.querySelectorAll("[data-slot]"))

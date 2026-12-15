@@ -1,0 +1,108 @@
+.backWall {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+}
+.backWall [data-piece] {
+  position: absolute;
+  container-type: inline-size;
+}
+.backWall [data-piece][hidden] {
+  display: none;
+}
+.backWall [data-piece]:not([data-piece="cabinet"]) {
+  pointer-events: none;
+}
+.backWall [data-piece] svg {
+  display: block;
+  width: 100%;
+}
+.backWall #barView:not([hidden]),
+.atBar .backWall .room {
+  margin: 0;
+  width: 100%;
+}
+body .atBar .backWall .barLogo {
+  width: 100%;
+  margin: 0;
+  line-height: 17cqw;
+  font-size: 8.5cqw;
+  padding: 0;
+  white-space: nowrap;
+}
+.backWall [data-piece="lamp"] {
+  filter: drop-shadow(0 0 14px #ffb157ab);
+}
+.wallPreview {
+  background: var(--surface, #252527);
+  padding: 12px 0;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.wallPreview .barScene {
+  width: min(100%, 490px);
+  margin: auto;
+}
+.wallPreview [data-piece]:not([hidden]) {
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+.wallPreview [data-piece] > *,
+.wallPreview .lowerBar,
+.wallPreview .lowerBar * {
+  pointer-events: none;
+}
+.wallPreview .thing {
+  pointer-events: none;
+}
+.wallPreview .wallPicked {
+  outline: 2px dashed #7fffe8;
+  outline-offset: 2px;
+  z-index: 2;
+}
+.wallPreview .barTop:after {
+  display: none;
+}
+.wallHint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c9c1dd;
+  margin: 10px 0;
+}
+.roomModes button[aria-pressed="true"] {
+  border-color: #ff91cb;
+  color: #ffacd9;
+  background: #40213c;
+}
+.roomModes button:nth-child(-n + 2) {
+  flex: 1;
+}
+.wallOptions button,
+.roomModes button {
+  padding: 6px 9px;
+}
+.wallOptions select,
+.wallOptions button {
+  font-size: 13px;
+}
+@media (max-width: 370px) {
+  .wallOptions select,
+  .wallOptions button,
+  .roomModes button {
+    padding: 5px;
+    font-size: 12px;
+  }
+}
+.nudge span {
+  font-size: 12px;
+  color: #c4bcd9;
+  padding: 0 9px;
+}
+.nudge button {
+  flex: 1;
+}
+body:has(.sorting) header {
+  display: none;
+}

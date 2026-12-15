@@ -1,0 +1,19 @@
+<div class="pTools wallOptions">
+  <select aria-label="방 테마" onchange="wallChange('theme',+this.value)">{{{themes}}}</select>
+  <button onclick="wallChange('preset',0)">중앙형</button>
+  <button onclick="wallChange('preset',1)">왼쪽형</button>
+  <button onclick="wallChange('preset',2)">오른쪽형</button>
+</div>
+<div class="pTools wallOptions">
+  <select aria-label="이동할 가구" onchange="selectWall(this.value)">{{{objects}}}</select>
+  <button onclick="wallChange('size',-50)" aria-label="크기 줄이기">−</button>
+  <button onclick="wallChange('size',50)" aria-label="크기 늘리기">＋</button>
+  <button onclick="wallChange('toggle')" {{disabled}}>{{toggle}}</button>
+</div>
+<div class="pTools nudge">
+  <span>미세 이동</span>
+  <button aria-label="왼쪽으로" onclick="wallChange('move',[-10,0])">←</button>
+  <button aria-label="위로" onclick="wallChange('move',[0,-10])">↑</button>
+  <button aria-label="아래로" onclick="wallChange('move',[0,10])">↓</button>
+  <button aria-label="오른쪽으로" onclick="wallChange('move',[10,0])">→</button>
+</div>

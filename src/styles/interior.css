@@ -1,28 +1,3 @@
-.interiorSwitch {
-  margin: 0 auto 10px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-  color: #bfbcc8;
-  letter-spacing: 0.04em;
-}
-.interiorSwitch button {
-  width: 40px;
-  height: 36px;
-  font: 24px/1 monospace;
-  border: 1px solid #ffffff24;
-  background: #09091255;
-  border-radius: 8px;
-  color: var(--light, #90ccea);
-}
-.interiorSwitch b {
-  color: var(--light, #ffdaa2);
-}
-.interiorSwitch span {
-  text-align: center;
-  min-width: 150px;
-}
 #barView:not([hidden]) {
   display: block;
   width: 86%;

@@ -1,8 +1,14 @@
 <section class="stock sorting">
   <div class="sorthead">
     <div class=row>
-      <button class=chip onclick="endArrange(false)">취소</button><b>자유 배치</b>
+      <button class=chip onclick="endArrange(false)">취소</button><b>바 꾸미기</b>
       <button class=primary onclick="endArrange(true)">저장</button>
+    </div>
+    <div class="pTools roomModes">
+      <button onclick="switchEdit(true)" aria-pressed="{{wall}}">방 전체</button>
+      <button onclick="switchEdit(false)" aria-pressed="{{shelf}}">진열장 안쪽</button>
+      <button onclick="roomCmd('undo')" aria-label="실행 취소" id=roomUndo>↶</button>
+      <button onclick="roomCmd('redo')" aria-label="다시 실행" id=roomRedo>↷</button>
     </div>
     <div id=palette></div>
   </div>

@@ -4,23 +4,11 @@ function interiorOf(bar = activeBar()) {
   const theme = bar.interior ?? (bar.data || S).room?.theme ?? 0;
   return interiors[theme] ? theme : 0;
 }
-function changeInterior(step) {
-  const b = activeBar(),
-    prev = b.interior;
-  b.interior = (interiorOf() + step + interiors.length) % interiors.length;
-  if (!save()) {
-    b.interior = prev;
-    return alert("테마를 저장하지 못했어요. 저장 공간을 확인해 주세요.");
-  }
-  drawInterior();
-}
 function drawInterior() {
   const t = layout ? layout.theme : interiorOf();
   document.body.dataset.interior = inRoom() || layout ? String(t) : "";
-  const panel = $("#interiorName");
-  if (!panel) return;
-  panel.textContent = interiors[t];
   const canvas = $("#barView");
+  if (!canvas) return;
   canvas.hidden = !t;
   if (!t) return;
   const g = canvas.getContext("2d");

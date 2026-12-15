@@ -158,7 +158,7 @@ function roomPiece(o, h, order) {
     text = stock ? displayItem(o.k) : furniture[o.type],
     selected = layout ? held === o.id : stock && bottleKey === o.k;
   const tag =
-    stock && showTags && !inRoom()
+    stock && showTags && !inRoom() && !editingWall
       ? "<span class=nametag>" + text + "</span>"
       : "";
   return view("components/room-piece", {
@@ -180,6 +180,9 @@ function arrange() {
   document.querySelector(".added")?.remove();
   layout = inRoom() && !S.room ? defaultCase() : roomData();
   layout.theme = interiorOf();
+  layout.wall ??= wallPreset(0);
+  editingWall = true;
+  wallKey = "cabinet";
   held = -1;
   undoRoom = [];
   redoRoom = [];
@@ -233,11 +236,9 @@ function roomCmd(action) {
   if (action === "redo") return travel(redoRoom, undoRoom);
   remember();
   if (action === "reset") {
-    layout = { ...autoRoom(), theme: layout.theme };
+    layout = { ...autoRoom(), theme: layout.theme, wall: layout.wall };
     held = -1;
-  } else if (action === "theme")
-    layout.theme = (layout.theme + 1) % interiors.length;
-  else if (action === "extend") layout.height += 138;
+  } else if (action === "extend") layout.height += 138;
   else if (action === "shorten")
     layout.height = Math.max(
       360,
@@ -285,20 +286,20 @@ function roomCmd(action) {
   rack();
 }
 function layoutPage() {
-  return view("views/layout", {});
+  return view("views/layout", { wall: editingWall, shelf: !editingWall });
 }
 function toolsRoom() {
+  $("#roomUndo").disabled = !undoRoom.length;
+  $("#roomRedo").disabled = !redoRoom.length;
+  if (editingWall) return wallTools();
   const o = selectedObj(),
     button = (fn, label, off = false) =>
       `<button ${off ? "disabled" : ""} onclick="roomCmd('${fn}')">${label}</button>`;
   $("#palette").innerHTML = view("components/layout-tools", {
-    undo: button("undo", "↶", !undoRoom.length),
-    redo: button("redo", "↷", !redoRoom.length),
     board: button("board", "＋ 선반"),
     plant: button("plant", "화분"),
     lamp: button("lamp", "조명"),
     sign: button("sign", "간판"),
-    theme: button("theme", "테마 · " + interiors[layout.theme]),
     options: layout.parts
       .map(
         (p, i) =>
