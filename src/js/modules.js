@@ -222,10 +222,10 @@ function minimalHomeRoom(r) {
   r.nextModule = 0;
   delete r.previousFurniture;
   const specs = {
-    cabinet: {asset:"cabinets/liquor-cabinet.svg", x:-280,y:240,w:950},
-    pantry: {asset:"cabinets/low.svg",x:-760,y:873,w:480},
-    fridge: {asset:"fridges/undercounter.svg",x:670,y:730,w:475},
-    counter: {asset:"counters/compact.svg",x:-280,y:818,w:950},
+    cabinet: {asset:"cabinets/tokyo.svg", x:160,y:710,w:600},
+    pantry: {asset:"cabinets/low.svg",x:-220,y:1090.2,w:360},
+    fridge: {asset:"fridges/undercounter.svg",x:780,y:1090.2,w:240},
+    counter: {asset:"counters/tokyo.svg",x:160,y:1090.2,w:600},
   };
   for (const [key,spec] of Object.entries(specs)) {
     r.wall[key] = {...spec,z:10,hidden:false};

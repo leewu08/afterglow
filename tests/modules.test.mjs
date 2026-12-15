@@ -211,7 +211,7 @@ test("최소 홈바 이전 및 초기화는 기존 테마와 장식을 제거하
  assert.equal(childrenOf(clean,'fridge').length,1);
  clean.wall.cabinet.x=123; assert.equal(prepareHomeRoom(clean).wall.cabinet.x,123);
  minimalHomeRoom(clean); syncDisplays(clean);
- assert.equal(clean.wall.cabinet.x,-280); assert.equal(S.bag.length,4);
+ assert.equal(clean.wall.cabinet.x,160); assert.equal(S.bag.length,4);
 `));
 
 test("가구 본체 대신 작은 버튼만 열고 제품 클릭은 유지", () => {
@@ -226,3 +226,14 @@ test("가구 본체 대신 작은 버튼만 열고 제품 클릭은 유지", () 
     layout=r; assert.ok(!moduleImages(r).includes('onclick='));
   `);
 });
+
+test("기본 홈바 네 가구는 겹치지 않고 하단 가구는 바닥선에 맞는다", () => check(`
+ minimalHomeRoom(r); syncDisplays(r);
+ const keys=['cabinet','pantry','fridge','counter'];
+ for(const k of keys.slice(1)) assert.ok(Math.abs(r.wall[k].y+r.wall[k].w*aspectOf(r.wall[k])-1320.2)<0.01);
+ for(let i=0;i<keys.length;i++) for(let j=i+1;j<keys.length;j++) {
+  const a=r.wall[keys[i]],b=r.wall[keys[j]];
+  assert.ok(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.w*aspectOf(a)<=b.y || b.y+b.w*aspectOf(b)<=a.y);
+ }
+ assert.equal(childrenOf(r,'cabinet').length,3);
+`));

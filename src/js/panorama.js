@@ -8,7 +8,7 @@ function sizePanorama(r) {
     wide = wideRoom();
   if (lastWide !== wide) overview = null;
   lastWide = wide;
-  const full = overview ?? wide;
+  const full = overview ?? (r.space?.home ? false : wide);
   port.parentElement.classList.toggle("fullWall", full);
   const limit = wide
     ? Math.max(145, innerHeight - (layout ? 55 : innerHeight <= 540 ? 45 : 135))
@@ -21,14 +21,15 @@ function sizePanorama(r) {
           ? Math.max(245, (limit / 1.61) * 1.5)
           : Math.max(310, innerHeight * 0.68 - 145),
       );
-  wall.style.width = unit * 3 + "px";
+  const homeUnit = r.space?.home && !full && !layout ? Math.min(unit, port.clientWidth / 1.34) : unit;
+  wall.style.width = homeUnit * 3 + "px";
   $(".zoomWall").textContent = full ? "가까이 보기" : "전체 보기";
   port.onscroll = panState;
   const main = moduleKeys(r).find(
     (k) => assetOf(r.wall[k])?.category === "cabinets" && !r.wall[k].hidden,
   );
   centerOn(
-    r.space?.home && !layout ? {x:-760,w:1905} : r.wall[layout ? wallKey : r.wall.cabinet.hidden && main ? main : "cabinet"],
+    r.space?.home && !layout ? {x:-220,w:1240} : r.wall[layout ? wallKey : r.wall.cabinet.hidden && main ? main : "cabinet"],
   );
   panState();
 }
