@@ -138,7 +138,7 @@ function updateWidth() {
 }
 // 일반 바에서는 보관 가구와 그에 연결된 소품만 렌더링하지 않는다.
 function showBarPiece(r, key) {
-  if (layout) return true;
+  if (layout || r.space?.home) return true;
   const seen = new Set();
   while (key && !seen.has(key)) {
     if (key === "fridge" || key === "pantry") return false;
@@ -151,7 +151,7 @@ function wallScene(r) {
   const fields = {
     height: wallHeight(r),
     span: wallSpan,
-    studio: r.space?.plain ? "plainStudio" : "",
+    studio: r.space?.plain ? "plainStudio" + (r.space.home ? " homeStudio" : "") : "",
     surfaces: spaceLayers(r),
     modules: moduleImages(r),
     decor: renderDecor(r),

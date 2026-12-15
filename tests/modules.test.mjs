@@ -71,9 +71,9 @@ test("등록된 13개 분류와 그림, 유리 레이어", () => {
     utility: 10,
   });
 });
-test("테마 8종을 번갈아 적용하고 광원과 재고를 독립 유지", () =>
+test("테마 9종을 번갈아 적용하고 광원과 재고를 독립 유지", () =>
   check(`
- assert.equal(presets.length,8);
+ assert.equal(presets.length,9);
  for(const i of presets.keys()){
  const key=applyStudioPreset(r,i,S.bag);
  assert.equal(r.space.preset,i);assert.equal(childrenOf(r,key).length,3);
@@ -191,3 +191,10 @@ test("일반 바에서는 보관 가구와 연결 소품만 숨긴다", () => {
     assert.ok(r.wall.fridge);
   `);
 });
+test("홈바 프리셋은 보관함을 표시하고 전면 착석 카운터를 사용하지 않는다", () => check(`
+ applyStudioPreset(r,presets.length-1,S.bag); integrateRoom(r,true); syncDisplays(r);
+ assert.equal(r.space.home,true); assert.equal(r.wall.menu.hidden,true);
+ assert.equal(r.wall.counter.seated,undefined);
+ layout=null; assert.equal(showBarPiece(r,'fridge'),true); assert.equal(showBarPiece(r,'pantry'),true);
+ assert.equal(childrenOf(r,'cabinet').length,3);
+`));

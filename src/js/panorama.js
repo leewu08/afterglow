@@ -28,7 +28,7 @@ function sizePanorama(r) {
     (k) => assetOf(r.wall[k])?.category === "cabinets" && !r.wall[k].hidden,
   );
   centerOn(
-    r.wall[layout ? wallKey : r.wall.cabinet.hidden && main ? main : "cabinet"],
+    r.space?.home && !layout ? {x:-760,w:1905} : r.wall[layout ? wallKey : r.wall.cabinet.hidden && main ? main : "cabinet"],
   );
   panState();
 }

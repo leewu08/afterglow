@@ -92,7 +92,7 @@ function support(r, k) {
   const o = r.wall[k],
     a = assetOf(o),
     id = a?.id;
-  if (k === "counter") return "전면";
+  if (k === "counter") return r.space?.home ? "바닥" : "전면";
   if (a?.category === "lighting") {
     if (
       [
@@ -209,7 +209,8 @@ function adjustCounter(field, value) {
     c.x += (c.w - w) / 2;
     c.w = w;
   } else c.y = wallHeight(layout) * (0.983 - value / 100);
-  fitCounter(layout, c);
+  if (layout.space?.home) moduleBounds(layout, c);
+  else fitCounter(layout, c);
   placeWall(layout);
 }
 function counterControls(r) {

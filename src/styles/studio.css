@@ -432,3 +432,6 @@
 }
 
 .backWall .studioObject.tokyoCounter::after { display: none; }
+.homeStudio .texture.walls { filter: brightness(1.15) saturate(.65); }
+.homeStudio .texture.floors { filter: brightness(.95); }
+.homeStudio .texture.ceilings { filter: brightness(.95); }

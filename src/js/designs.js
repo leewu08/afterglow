@@ -163,6 +163,10 @@ function integrateRoom(r, fresh = false) {
   if (preset && !r.wall.pantry.asset) {
     r.wall.pantry = { x: 880, y: 902, w: 345, z: 9, asset: "cabinets/low.svg" };
   }
+  if (r.space?.home) {
+    Object.assign(r.wall.pantry, {x: -760, y: 873, w: 480, hidden: false, asset: "cabinets/low.svg"});
+    r.wall.menu.hidden = true;
+  }
   r.integrated = true;
 }
 function syncDisplays(r) {

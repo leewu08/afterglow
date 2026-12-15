@@ -2,12 +2,12 @@ function sceneRoom() {
   if (layout) return layout;
   const room = S.room ? roomData() : defaultCase();
   room.theme = interiorOf();
-  return prepareWall(room);
+  return prepareHomeRoom(room);
 }
 function cabinetContent(scene) {
   if (scene) {
     syncDisplays(scene);
-    seatView(scene);
+    if (!scene.space?.home) seatView(scene);
     if (layout) toolsRoom();
     return wallScene(scene);
   }

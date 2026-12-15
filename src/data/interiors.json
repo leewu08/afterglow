@@ -1033,5 +1033,65 @@
         }
       }
     ]
+  },
+  {
+    "name": "월넛 홈 칵테일룸",
+    "theme": 0,
+    "color": "#ffe1ac",
+    "space": {
+      "walls": "walls/plaster.svg",
+      "floors": "floors/wood.svg",
+      "ceilings": "ceilings/timber.svg"
+    },
+    "objects": [
+      {
+        "asset": "cabinets/tokyo.svg",
+        "x": -280,
+        "y": 330,
+        "w": 950
+      },
+      {
+        "asset": "fridges/undercounter.svg",
+        "x": 670,
+        "y": 730,
+        "w": 475
+      },
+      {
+        "asset": "counters/compact.svg",
+        "x": -280,
+        "y": 818,
+        "w": 950
+      },
+      {
+        "asset": "lighting/light-glow.svg",
+        "x": 0,
+        "y": 340,
+        "w": 220,
+        "light": {
+          "range": 350,
+          "power": 40,
+          "opacity": 35
+        }
+      },
+      {
+        "asset": "lighting/light-glow.svg",
+        "x": 430,
+        "y": 340,
+        "w": 220,
+        "light": {
+          "range": 350,
+          "power": 40,
+          "opacity": 35
+        }
+      },
+      {
+        "asset": "tools/shaker.svg",
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "parentIndex": 2,
+        "u": 0.7
+      }
+    ]
   }
 ]

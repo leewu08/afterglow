@@ -190,6 +190,7 @@ function applyStudioPreset(r, index, bag) {
   for (const o of Object.values(r.wall)) o.hidden = true;
   r.theme = p.theme;
   r.space = { ...p.space, preset: index, plain: true };
+  if (p.name === "월넛 홈 칵테일룸") r.space.home = true;
   const keys = p.objects.map(({ parentIndex, u, ...spec }) =>
     createModule(r, {
       ...spec,
@@ -213,6 +214,14 @@ function applyStudioPreset(r, index, bag) {
       );
   });
   return keys.find((k) => assetOf(r.wall[k])?.category === "cabinets");
+}
+function prepareHomeRoom(r) {
+  prepareWall(r);
+  if (!S.room && !r.space?.plain) {
+    applyStudioPreset(r, presets.length - 1, S.bag);
+    integrateRoom(r, true);
+  }
+  return r;
 }
 function copyModule(r, key) {
   const o = r.wall[key],
