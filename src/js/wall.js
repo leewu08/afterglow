@@ -6,7 +6,7 @@ let editingWall = false,
   wallKey = "cabinet",
   wallDrag = null;
 const wallItems = {
-  cabinet: ["진열장", 400, 1000],
+  cabinet: ["진열장", 320, 1400],
   logo: ["간판", 290, 1000],
   window: ["풍경", 300, 1000],
   lamp: ["조명", 60, 280],
@@ -29,7 +29,7 @@ function wallHeight(r) {
 }
 function fitWall(r, key) {
   const o = r.wall[key],
-    [, min, max] = wallItems[key],
+    [, min, max] = wallItems[key] || ["장식", 65, 450],
     height = wallHeight(r);
   o.w = clampRoom(
     o.w,
@@ -39,13 +39,14 @@ function fitWall(r, key) {
       key === "cabinet" ? Math.floor((height * 720) / r.height) : max,
     ),
   );
-  const ratio = {
-    cabinet: r.height / 720,
-    window: 48 / 180,
-    logo: 0.17,
-    lamp: 1.2,
-    plant: 1.2,
-  }[key];
+  const ratio =
+    {
+      cabinet: r.height / 720,
+      window: 48 / 180,
+      logo: 0.17,
+      lamp: 1.2,
+      plant: 1.2,
+    }[key] ?? 1;
   o.x = clampRoom(Math.round(o.x), -wallOrigin, wallSpan - wallOrigin - o.w);
   o.y = clampRoom(Math.round(o.y), 0, Math.floor(height - o.w * ratio));
 }
@@ -65,13 +66,31 @@ function placeWall(r) {
     el.style.left = ((o.x + wallOrigin) * 100) / wallSpan + "%";
     el.style.top = (o.y / wallHeight(r)) * 100 + "%";
     el.style.width = (o.w * 100) / wallSpan + "%";
-    el.classList.toggle("wallPicked", !!layout && wallKey === key);
+    const picked = !!layout && wallKey === key;
+    el.classList.toggle("wallPicked", picked);
+    let grip = el.querySelector(".sizeGrip");
+    if (!picked) grip?.remove();
+    if (picked) {
+      if (!grip) {
+        grip = document.createElement("span");
+        grip.className = "sizeGrip";
+        grip.title = "끌어서 크기 조절";
+        grip.textContent = "⤡";
+        el.append(grip);
+      }
+      updateWidth();
+    }
   }
+}
+function updateWidth() {
+  const out = $("#pieceSize");
+  if (out) out.textContent = Math.round(layout.wall[wallKey].w / 10) + "%";
 }
 function wallScene(r) {
   const html = view("components/wall", {
     height: wallHeight(r),
     span: wallSpan,
+    decor: renderDecor(r),
     wings: view("components/lounge"),
     caseHeight: r.height,
     theme: r.theme,
@@ -82,7 +101,7 @@ function wallScene(r) {
     counter: lowerBar(),
   });
   return layout
-    ? '<p class="wallHint">가구를 끌어 옮기거나 빈 벽을 좌우로 밀어봐.</p><div class="atBar wallPreview">' +
+    ? '<p class="wallHint">빈 곳을 밀어 둘러보고, 민트색 모서리를 끌어 크기를 바꿔봐.</p><div class="atBar wallPreview">' +
         html +
         "</div>"
     : html;
@@ -95,7 +114,8 @@ function switchEdit(wall) {
   scrollTo(0, 0);
 }
 function wallTools() {
-  if (wallKey === "window" && !layout.theme) wallKey = "cabinet";
+  if (!layout.wall[wallKey] || (wallKey === "window" && !layout.theme))
+    wallKey = "cabinet";
   const options = (entries, key) =>
     entries
       .map(
@@ -116,6 +136,12 @@ function wallTools() {
     ),
     objects: options(
       Object.entries(wallItems)
+        .concat(
+          decorKeys(layout).map((k) => [
+            k,
+            [decorCatalog[layout.wall[k].kind][0] + " " + k.slice(5)],
+          ]),
+        )
         .filter(([k]) => k !== "window" || layout.theme)
         .map(([k, [name]]) => [
           k,
@@ -123,9 +149,11 @@ function wallTools() {
         ]),
       wallKey,
     ),
+    remove: decorKeys(layout).includes(wallKey) ? "" : "disabled",
     disabled: wallKey === "cabinet" ? "disabled" : "",
     toggle: layout.wall[wallKey].hidden ? "표시" : "숨김",
   });
+  updateWidth();
 }
 function selectWall(key) {
   wallKey = key;
@@ -138,7 +166,7 @@ function wallChange(action, value) {
   const o = layout.wall[wallKey];
   if (action === "theme") layout.theme = value;
   if (action === "preset") {
-    layout.wall = wallPreset(value);
+    Object.assign(layout.wall, wallPreset(value));
     wallKey = "cabinet";
   }
   if (action === "move") {
@@ -166,6 +194,8 @@ document.addEventListener("pointerdown", (e) => {
     id: e.pointerId,
     x: e.clientX,
     y: e.clientY,
+    resizing: e.target.classList.contains("sizeGrip"),
+    startW: o.w,
     startX: o.x,
     startY: o.y,
     scale: wallSpan / el.parentElement.getBoundingClientRect().width,
@@ -181,11 +211,19 @@ document.addEventListener("pointermove", (e) => {
     if (Math.hypot(dx, dy) < 3) return;
     remember();
     d.moved = true;
-    requestAnimationFrame(edgePan);
+    if (!d.resizing) requestAnimationFrame(edgePan);
     toolsRoom();
   }
   const o = layout.wall[wallKey];
   d.clientX = e.clientX;
+  if (d.resizing) {
+    const amount = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+    o.w = Math.round(d.startW + amount * d.scale);
+    o.x = d.startX;
+    o.y = d.startY;
+    placeWall(layout);
+    return;
+  }
   o.x = d.startX + (dx + $(".wallPort").scrollLeft - d.scroll) * d.scale;
   o.y = d.startY + dy * d.scale;
   placeWall(layout);
@@ -194,3 +232,31 @@ for (const event of ["pointerup", "lostpointercapture", "pointercancel"])
   document.addEventListener(event, (e) => {
     if (e.pointerId === wallDrag?.id) wallDrag = null;
   });
+// 편집 중 가구를 끄는 동작만 브라우저의 관성 스크롤과 분리한다.
+document.addEventListener(
+  "touchmove",
+  (e) => {
+    if (wallDrag && e.cancelable) e.preventDefault();
+  },
+  { passive: false },
+);
+document.addEventListener("keydown", (e) => {
+  if (
+    !layout ||
+    !editingWall ||
+    wallDrag ||
+    document.querySelector("dialog[open]") ||
+    e.target.closest("select,input,textarea")
+  )
+    return;
+  const delta = {
+    ArrowLeft: [-10, 0],
+    ArrowRight: [10, 0],
+    ArrowUp: [0, -10],
+    ArrowDown: [0, 10],
+  }[e.key];
+  if (delta) {
+    e.preventDefault();
+    wallChange("move", delta);
+  }
+});

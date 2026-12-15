@@ -31,7 +31,7 @@ test("진열장은 긴 선반과 작은 방에서도 벽 경계를 넘지 않음
       const o=r.wall.cabinet;
       Object.assign(o,{w:1300,x:-40,y:2000});
       fitWall(r,"cabinet");
-      return o.x===-40 && o.w<=1000 && o.y>=0 && o.y+o.w*height/720<=wallHeight(r)
+      return o.x===-40 && o.w<=1400 && o.y>=0 && o.y+o.w*height/720<=wallHeight(r)
     })
   `),
   );
@@ -47,5 +47,19 @@ test("기존 가운데 좌표를 보존하고 양 끝까지 진열장 이동 허
     o.x=2400;fitWall(r,"cabinet");
     o.x+o.w===2000 && wallSpan===3000
   `),
+  );
+});
+test("장식 여러 개의 위치와 크기는 독립이고 진열장 크기는 방 높이에 맞춤", () => {
+  assert.ok(
+    run(`
+ const r={height:701,wall:wallPreset(0)};
+ r.wall.decor1={x:-200,y:72,w:154,kind:"cat"};
+ r.wall.decor2={x:500,y:1500,w:930,kind:"cat"};
+ fitWall(r,"decor2");
+ r.wall.cabinet.w=1400;
+ fitWall(r,"cabinet");
+ r.wall.decor1.w===154 && r.wall.decor2.w===450 &&
+ r.wall.decor2.y+450<=wallHeight(r) && r.wall.cabinet.w>1000 && r.wall.cabinet.w*701/720<=wallHeight(r)
+ `),
   );
 });

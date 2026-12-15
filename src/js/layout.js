@@ -211,7 +211,7 @@ function endArrange(commit) {
   scrollTo(0, 0);
 }
 function snapshot() {
-  return { data: structuredClone(layout), key: held };
+  return { data: structuredClone(layout), key: held, wallKey };
 }
 function remember() {
   undoRoom.push(snapshot());
@@ -224,6 +224,7 @@ function travel(from, to) {
   const prev = from.pop();
   layout = prev.data;
   held = prev.key;
+  wallKey = prev.wallKey;
   rack();
 }
 function selectedObj() {

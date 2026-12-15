@@ -52,15 +52,6 @@
   border-radius: 9px;
   border: 1px solid #ffffff24;
 }
-.wallNav button:not(.zoomWall) {
-  font: 22px monospace;
-}
-.wallNav button:disabled {
-  opacity: 0.35;
-}
-.fullWall .wallNav button:not(.zoomWall) {
-  display: none;
-}
 .panorama .lowerBar {
   container-type: inline-size;
   width: min(100%, max(304px, 68dvh - 145px), 850px);

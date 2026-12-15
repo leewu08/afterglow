@@ -1,0 +1,92 @@
+.decorGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.decorGrid button {
+  border-radius: 10px;
+  background: #100f22;
+  border: 1px solid #443955;
+  font-size: 13px;
+  padding: 14px 1px;
+  color: #f8e8ff;
+}
+.decorGrid button:hover,
+.decorGrid button:focus-visible {
+  border-color: #74fce6;
+  background: #312348;
+}
+.decorGrid svg {
+  width: 60%;
+  display: block;
+  margin: 0 auto 10px;
+}
+.sprite {
+  filter: drop-shadow(1px 3px 1px #09041180);
+}
+.sprite.moon {
+  filter: drop-shadow(0 0 6px #ff459888);
+}
+.sprite.tank {
+  filter: drop-shadow(0 0 8px #45eaff55);
+}
+.decorActions button:first-child {
+  color: #7af3df;
+  border-color: #447170;
+  background: #17383c;
+}
+.decorActions button {
+  font-size: 12px;
+  padding: 5px 7px;
+}
+.decorActions output {
+  font: 12px monospace;
+  color: #86ffde;
+  margin-left: auto;
+}
+.wallPreview .wallPicked > .sizeGrip {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px 0 0;
+  background: #7affdc;
+  color: #15112a;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: nwse-resize;
+  z-index: 405;
+  font: bold 20px monospace;
+  box-shadow: 0 0 0 1px #0f2026;
+}
+.wallPort {
+  cursor: grab;
+  user-select: none;
+  overscroll-behavior-x: contain;
+}
+.wallPort:active {
+  cursor: grabbing;
+}
+.wallPort .backWall {
+  position: relative;
+}
+.wallNav:before {
+  content: "";
+  width: 64px;
+  height: 4px;
+  border-radius: 9px;
+  background: linear-gradient(
+    to right,
+    #686276 var(--panStart),
+    #91ecdd var(--panStart) var(--panEnd),
+    #686276 var(--panEnd)
+  );
+  align-self: center;
+  margin-right: 5px;
+}
+.fullWall .wallNav:before {
+  display: none;
+}

@@ -95,14 +95,6 @@ body .atBar .backWall .barLogo {
     font-size: 12px;
   }
 }
-.nudge span {
-  font-size: 12px;
-  color: #c4bcd9;
-  padding: 0 9px;
-}
-.nudge button {
-  flex: 1;
-}
 body:has(.sorting) header {
   display: none;
 }

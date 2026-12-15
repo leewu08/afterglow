@@ -8,12 +8,11 @@
     <div data-piece="cabinet"><div class="room mood{{theme}} {{variant}}" style="aspect-ratio:720/{{caseHeight}}">{{{pieces}}}</div></div>
     <div data-piece="lamp">{{{lamp}}}</div>
     <div data-piece="plant">{{{plant}}}</div>
+    {{{decor}}}
   </div>
   </div>
   <div class="wallNav">
-    <button aria-label="왼쪽 보기" onclick="panBy(-1)">‹</button>
     <button class="zoomWall" onclick="toggleView()">전체 보기</button>
-    <button aria-label="오른쪽 보기" onclick="panBy(1)">›</button>
   </div>
   {{{counter}}}
 </div>

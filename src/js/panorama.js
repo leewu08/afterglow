@@ -44,15 +44,38 @@ function centerOn(o) {
 function panState() {
   const port = $(".wallPort");
   if (!port) return;
-  const buttons = $(".wallNav").children;
-  buttons[0].disabled = port.scrollLeft < 2;
-  buttons[2].disabled =
-    port.scrollLeft + port.clientWidth > port.scrollWidth - 2;
+  const nav = $(".wallNav");
+  nav.style.setProperty(
+    "--panStart",
+    (100 * port.scrollLeft) / port.scrollWidth + "%",
+  );
+  nav.style.setProperty(
+    "--panEnd",
+    (100 * (port.scrollLeft + port.clientWidth)) / port.scrollWidth + "%",
+  );
 }
-function panBy(n) {
-  const port = $(".wallPort");
-  port.scrollLeft += n * port.clientWidth * 0.75;
-}
+// 터치에서는 브라우저의 관성 스크롤을 그대로 사용한다.
+let mousePan = null;
+document.addEventListener("pointerdown", (e) => {
+  const port = e.target.closest(".wallPort");
+  if (
+    !port ||
+    e.pointerType !== "mouse" ||
+    e.button !== 0 ||
+    e.target.closest(".wallPreview [data-piece],.thing[data-slot]")
+  )
+    return;
+  mousePan = { port, id: e.pointerId, x: e.clientX, left: port.scrollLeft };
+  port.setPointerCapture(e.pointerId);
+});
+document.addEventListener("pointermove", (e) => {
+  if (mousePan?.id === e.pointerId)
+    mousePan.port.scrollLeft = mousePan.left + mousePan.x - e.clientX;
+});
+for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
+  document.addEventListener(event, (e) => {
+    if (mousePan?.id === e.pointerId) mousePan = null;
+  });
 function toggleView() {
   overview = !$(".panorama").classList.contains("fullWall");
   rack();
