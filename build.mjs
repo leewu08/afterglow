@@ -171,7 +171,12 @@ export function loadTemplates() {
   }
   return templates;
 }
-export function build() {
+export function build(bartenderPack = JSON.parse(read("src/data/bartender-default.json"))) {
+  const moods = ["neutral", "happy", "surprised", "thinking", "content", "recommend"];
+  if (bartenderPack?.format !== "afterglow-bartender" || bartenderPack.version !== 1 ||
+      !moods.every(k => typeof bartenderPack.frames?.[k] === "string" && bartenderPack.frames[k].length <= 150000 && /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(bartenderPack.frames[k])))
+    throw Error("Invalid character pack");
+  const defaultArt = {format:bartenderPack.format,version:1,frames:Object.fromEntries(moods.map(k=>[k,bartenderPack.frames[k]]))};
   const version = JSON.parse(read("package.json")).version;
   const data = compileData(
     ...["ingredients", "recipes"].map((name) =>
@@ -199,6 +204,7 @@ export function build() {
     "const appConfig = " +
       JSON.stringify(JSON.parse(read("src/config.json"))) +
       ";",
+    "const bundledBartenderArt = " + JSON.stringify(defaultArt) + ";",
     ...scripts.map(
       (name) => "// src/js/" + name + ".js\n" + read("src/js/" + name + ".js"),
     ),
