@@ -114,7 +114,7 @@ for(const i of presets.keys()){
  applyStudioPreset(r,i,S.bag);integrateRoom(r,true);syncDisplays(r);
  for(const k of Object.keys(zones)){
  assert.ok(assetOf(r.wall[k]).storage);
- assert.equal(copyModule(r,k),k);
+ const dup=copyModule(r,k);assert.notEqual(dup,k);eraseModule(r,dup);
  }
  assert.equal(renderKeys(r).filter(k=>assetOf(r.wall[k])?.storage).length,3);
  assert.equal(childrenOf(r,'cabinet').length,3);
@@ -154,29 +154,29 @@ test("전면 카운터 폭과 높이는 독립적이고 하단은 화면 밖에 
  syncChild(r,linkedProp);const x=linkedProp.x,t=linkedProp.y;c.x+=30;c.y+=20;fitCounter(r,c);syncChild(r,linkedProp);
  assert.ok(Math.abs(linkedProp.x-x-30)<.01&&Math.abs(linkedProp.y-t-20)<.01);
  `));
-test("냉장고는 후면 바닥에 위치하고 겹치면 빈 곳으로 이동", () =>
+test("냉장고는 바닥 및 충돌 보정 없이 배치", () =>
   check(`
  integrateRoom(r,true);seatView(r);
  const f=r.wall.fridge,b=r.wall.cabinet;f.x=b.x;f.y=10;
  assert.ok(settle(r,"fridge"));
- assert.ok(Math.abs(f.y+f.w*aspectOf(f)-floorLine(r))<1);
- assert.ok(f.x+f.w<=b.x||f.x>=b.x+b.w);
+ assert.equal(f.y,10);
+ assert.equal(f.x,b.x);
  r.freePlace=true;f.y=40;settle(r,"fridge");assert.equal(f.y,40);
  `));
-test("상판의 같은 위치에 놓은 도구가 옆으로 이동하며 잠금은 유지", () =>
+test("도구 겹침 허용 및 잠금 유지", () =>
   check(`
  integrateRoom(r,true);seatView(r);
  const ids=[1,2].map(()=>createModule(r,{asset:"tools/shaker.svg",x:420,y:100,w:110}));
  ids.forEach(id=>assert.ok(settle(r,id)));
  const [a,b]=ids.map(id=>r.wall[id]);
- assert.equal(a.link.parent,"counter");assert.ok(Math.abs(a.x-b.x)>=109);
+ assert.equal(a.link,undefined);assert.equal(a.x,b.x);
  a.locked=true;const x=a.x;settle(r,ids[0]);assert.equal(a.x,x);
  `));
 test("천장, 벽면 및 지지대 분류", () =>
   check(`
  for(const [asset,place] of [["lighting/pendant.svg","천장"],["decor/clock.svg","벽"],["tools/jigger.svg","상판"],["lighting/floor-lamp.svg","바닥"]]){
  const key=createModule(r,{asset,x:0,y:1050,w:120});assert.equal(support(r,key),place);
- if(place==="천장"){settle(r,key);assert.ok(r.wall[key].y<600)}
+ if(place==="천장"){settle(r,key);assert.equal(r.wall[key].y,1050)}
  }`));
 
 test("일반 바에서는 보관 가구와 연결 소품만 숨긴다", () => {

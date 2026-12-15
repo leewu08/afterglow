@@ -46,13 +46,9 @@ const moduleWidths = {
   tools: 115,
 };
 function moduleBounds(r, o) {
-  if (o.seated) return fitCounter(r, o);
-  const ratio = aspectOf(o),
-    H = wallHeight(r);
-  o.w = clampRoom(Math.round(o.w), 36, Math.min(2900, Math.floor(H / ratio)));
-  o.x = clampRoom(Math.round(o.x), -wallOrigin, wallSpan - wallOrigin - o.w);
-  o.y = clampRoom(Math.round(o.y), 0, H - o.w * ratio);
+  o.w = Number.isFinite(o.w) ? Math.max(1, o.w) : 1;
 }
+
 function createModule(r, data) {
   const id = "m" + (r.nextModule = (r.nextModule || 0) + 1);
   const def = assetOf(data);
@@ -248,7 +244,7 @@ function copyModule(r, key) {
   dup.locked = false;
   dup.x += 60;
   dup.y += 35;
-  if (zones[key]) return key;
+
   delete dup.seated;
   const id = createModule(r, dup);
   if (dup.link)

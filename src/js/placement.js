@@ -1,12 +1,10 @@
 // 손님 쪽 카운터는 뒤쪽 가구와 별개의 평면에 있다.
 // 높이는 화면에서 상판 위쪽까지 보이는 전면의 비율이다.
 function fitCounter(r, o) {
-  const H = wallHeight(r);
-  o.w = clampRoom(Math.round(o.w), 720, wallSpan);
-  o.x = clampRoom(Math.round(o.x), -wallOrigin, wallSpan - wallOrigin - o.w);
-  o.y = clampRoom(Math.round(o.y), Math.round(0.55 * H), Math.round(0.81 * H));
-  o.ratio = (H * 0.5) / o.w;
+  moduleBounds(r, o);
+  o.ratio = (wallHeight(r) * 0.5) / o.w;
 }
+
 function seatView(r) {
   const c = r.wall.counter,
     H = wallHeight(r);
@@ -157,50 +155,8 @@ function obstacle(r, k) {
   );
 }
 // 후면 가구만 충돌을 검사한다. 전면 카운터는 가구를 가릴 수 있다.
-function settle(r, k) {
-  const o = r.wall[k];
-  if (!o || o.hidden || o.locked || k === "counter" || r.freePlace) return true;
-  if (o.link) return fitSlot(r, k);
-  const type = support(r, k),
-    h = o.w * pieceRatio(r, k),
-    floor = floorLine(r);
-  if (type === "상판") {
-    const c = r.wall.counter;
-    if (c.hidden || c.locked) return false;
-    const pos = (o.x + o.w / 2 - c.x) / c.w;
-    connectChild(r, k, "counter", 0, c.flip ? 1 - pos : pos);
-    return !!o.link && fitSlot(r, k);
-  }
-  if (type === "천장") o.y = Math.min(o.y, Math.round(wallHeight(r) * 0.34));
-  if (type === "바닥" || (type === "벽·바닥" && o.y + h >= floor - 50))
-    o.y = Math.max(0, Math.round(floor - h));
-  if (!obstacle(r, k)) return true;
-  const others = Object.keys(r.wall)
-    .filter((j) => j !== k && obstacle(r, j))
-    .filter((j) => {
-      const b = r.wall[j];
-      return o.y + h > b.y + 1 && b.y + b.w * pieceRatio(r, j) > o.y + 1;
-    })
-    .map((j) => r.wall[j]);
-  const edges = others.flatMap((b) => [
-    Math.floor(b.x - o.w - 6),
-    Math.ceil(b.x + b.w + 6),
-  ]);
-  const valid = (x) =>
-    x >= -wallOrigin &&
-    x + o.w <= wallSpan - wallOrigin &&
-    others.every((b) => x + o.w <= b.x || x >= b.x + b.w);
-  const best = edges
-    .filter(valid)
-    .sort((x, y) => Math.abs(x - o.x) - Math.abs(y - o.x))[0];
-  if (valid(o.x)) {
-    if (!r.noSnap && Math.abs(best - o.x) < 25) o.x = best;
-    return true;
-  }
-  if (best === undefined) return false;
-  o.x = best;
-  return true;
-}
+function settle(r, k) { return true; }
+
 function adjustCounter(field, value) {
   const c = layout.wall.counter;
   if (c.locked) return;
@@ -237,36 +193,4 @@ function counterInput(input, key) {
   $("#roomRedo").disabled = true;
 }
 // 같은 선반의 다른 물건과 겹치면 가장 가까운 빈 칸으로 옮긴다.
-function fitSlot(r, key) {
-  const o = r.wall[key],
-    l = o.link;
-  if (!l || r.freePlace) return true;
-  const p = r.wall[l.parent],
-    s = rowInfo(p, l.row),
-    half = l.scale / 2;
-  const taken = childrenOf(r, l.parent)
-    .filter((j) => j !== key && !r.wall[j].hidden)
-    .map((j) => r.wall[j].link)
-    .filter((v) => v.row === l.row);
-  const candidates = [
-    l.u,
-    s.left + half,
-    s.right - half,
-    ...taken.flatMap((v) => [
-      v.u - v.scale / 2 - half - 0.002,
-      v.u + v.scale / 2 + half + 0.002,
-    ]),
-  ];
-  const x = candidates
-    .filter(
-      (x) =>
-        x >= s.left + half - 1e-6 &&
-        x <= s.right - half + 1e-6 &&
-        taken.every((v) => Math.abs(v.u - x) >= (v.scale + l.scale) / 2 - 1e-6),
-    )
-    .sort((a, b) => Math.abs(a - l.u) - Math.abs(b - l.u))[0];
-  if (x == null) return false;
-  l.u = x;
-  syncChild(r, o);
-  return true;
-}
+function fitSlot(r, key) { return true; }

@@ -56,45 +56,16 @@ function upperHeight(r) {
   return Math.max(1000, Math.ceil((r.height * 0.86) / 0.72) + 350);
 }
 function fitWall(r, key) {
-  if (r.wall[key].asset || /^m\d+$/.test(key)) {
-    const m = r.wall[key];
-    if (m.link) syncChild(r, m);
-    else moduleBounds(r, m);
-    return;
-  }
-  const o = r.wall[key],
-    [, min, max] =
-      wallItems[key] ||
-      (key.startsWith("pendant") ? ["펜던트", 85, 320] : ["장식", 65, 450]),
-    height = wallHeight(r);
-  o.w = clampRoom(
-    o.w,
-    min,
-    Math.min(
-      max,
-      key === "cabinet" ? Math.floor((height * 720) / r.height) : max,
-    ),
-  );
-  const ratio =
-    {
-      cabinet: r.height / 720,
-      fridge: o.tall ? 1.48 : 0.78,
-      pantry: o.tall ? 1.48 : 0.78,
-      menu: 0.78,
-      counter: 0.165,
-      window: 48 / 180,
-      logo: 0.17,
-      lamp: 1.2,
-      plant: 1.2,
-    }[key] ?? (key.startsWith("pendant") ? 0.6 : 1);
-  o.x = clampRoom(Math.round(o.x), -wallOrigin, wallSpan - wallOrigin - o.w);
-  o.y = clampRoom(Math.round(o.y), 0, Math.floor(height - o.w * ratio));
+  const o = r.wall[key];
+  if (o.link) syncChild(r, o);
+  o.w = Number.isFinite(o.w) ? Math.max(1, o.w) : 1;
 }
+
 function placeWall(r) {
   const wall = $(".backWall");
   if (!wall) return;
   const cabinet = r.wall.cabinet;
-  wall.classList.toggle("showGrid", !!layout && !!r.grid);
+  wall.classList.toggle("showGrid", false);
   wall.style.setProperty("--cell", 5000 / wallHeight(r) + "%");
   if (r.wall.counter.seated) fitCounter(r, r.wall.counter);
   wall.querySelector(".west").classList.toggle("occupied", cabinet.x < -120);
@@ -118,8 +89,8 @@ function placeWall(r) {
     el.classList.toggle("wallPicked", picked);
     if (isModule(o)) paintModule(r, key, el);
     let grip = el.querySelector(".sizeGrip");
-    if (!picked || o.locked || key === "counter") grip?.remove();
-    if (picked && !o.locked && key !== "counter") {
+    if (!picked || o.locked) grip?.remove();
+    if (picked && !o.locked) {
       if (!grip) {
         grip = document.createElement("span");
         grip.className = "sizeGrip";
@@ -225,7 +196,7 @@ function wallTools() {
     studioBar: view("components/studio-panel", {
       current: presets[layout.space?.preset]?.name || interiors[layout.theme],
     }),
-    counterTools: wallKey === "counter" ? counterControls(layout) : "",
+    counterTools: "",
     mode: layout.freePlace ? "자유 배치" : support(layout, wallKey),
     grid: String(!!layout.grid),
     snap: String(!layout.noSnap),
@@ -323,25 +294,7 @@ function wallChange(action, value) {
       if (!layout.wall[k].locked) Object.assign(layout.wall[k], v);
     wallKey = "cabinet";
   }
-  if (o.link && (action === "move" || action === "size")) {
-    const p = layout.wall[o.link.parent],
-      l = o.link;
-    const rows = assetOf(p).storage?.shelfY.length || 1;
-    connectChild(
-      layout,
-      wallKey,
-      l.parent,
-      clampRoom(l.row + Math.sign(value[1] || 0), 0, rows - 1),
-      l.u + (value[0] || 0) / p.w,
-      Math.max(0.025, l.scale + (action === "size" ? value / 5 / p.w : 0)),
-    );
-    if (!fitSlot(layout, wallKey)) {
-      roomCmd("undo");
-      return;
-    }
-    rack();
-    return;
-  }
+  if (o.link && ["move", "size"].includes(action)) delete o.link;
   if (action === "move") {
     o.x += value[0];
     o.y += value[1];
@@ -389,7 +342,7 @@ document.addEventListener("pointermove", (e) => {
   if (!d.moved) {
     if (Math.hypot(dx, dy) < 3) return;
     remember();
-    if (!d.resizing) delete layout.wall[wallKey].link;
+    delete layout.wall[wallKey].link;
     d.moved = true;
     if (!d.resizing) requestAnimationFrame(edgePan);
     toolsRoom();
@@ -422,40 +375,7 @@ document.addEventListener("pointermove", (e) => {
   }
   o.x = d.startX + (dx + $(".wallPort").scrollLeft - d.scroll) * d.scale;
   o.y = d.startY + dy * d.scale;
-  if (!layout.freePlace && !layout.noSnap && wallKey !== "counter") {
-    const mid = o.x + o.w / 2;
-    if (Math.abs(mid - 500) < 16) o.x = 500 - o.w / 2;
-    if (layout.grid) {
-      o.x = Math.round(o.x / 50) * 50;
-      o.y = Math.round(o.y / 50) * 50;
-    }
-  }
   placeWall(layout);
-  const picked = $(".wallPicked");
-  if (picked) {
-    const draft = { ...layout, wall: { ...layout.wall, [wallKey]: { ...o } } };
-    if (!layout.freePlace && support(draft, wallKey) === "상판")
-      dropModule(draft, wallKey);
-    const valid = settle(draft, wallKey);
-    picked.classList.toggle("blocked", !valid);
-    const ghost = draft.wall[wallKey],
-      wall = picked.parentElement;
-    let guide = wall.querySelector(".placeGuide");
-    if (!guide) {
-      guide = document.createElement("i");
-      guide.className = "placeGuide";
-      wall.append(guide);
-    }
-    guide.hidden = !valid || layout.freePlace || wallKey === "counter";
-    Object.assign(guide.style, {
-      left: ((ghost.x + wallOrigin) / wallSpan) * 100 + "%",
-      top: (ghost.y / wallHeight(draft)) * 100 + "%",
-      width: (ghost.w / wallSpan) * 100 + "%",
-      height:
-        ((ghost.w * pieceRatio(draft, wallKey)) / wallHeight(draft)) * 100 +
-        "%",
-    });
-  }
 });
 for (const event of ["pointerup", "lostpointercapture", "pointercancel"])
   document.addEventListener(event, (e) => {
@@ -465,14 +385,7 @@ for (const event of ["pointerup", "lostpointercapture", "pointercancel"])
     if (layout && d.moved) {
       const key = wallKey,
         o = layout.wall[key];
-      if (
-        !layout.freePlace &&
-        !d.resizing &&
-        event === "pointerup" &&
-        support(layout, key) === "상판"
-      )
-        dropModule(layout, key);
-      if (event !== "pointerup" || !settle(layout, key))
+      if (event !== "pointerup")
         layout.wall[key] = d.before;
       $(".wallPicked")?.classList.remove("blocked");
       $(".placeGuide")?.remove();

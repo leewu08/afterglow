@@ -23,7 +23,7 @@ test("방 프리셋과 진열장 내부 좌표는 서로 독립", () => {
   `),
   );
 });
-test("진열장은 긴 선반과 작은 방에서도 벽 경계를 넘지 않음", () => {
+test("진열장 크기와 벽 밖 좌표 유지", () => {
   assert.ok(
     run(`
     [360,701,1875].every(height=>{
@@ -31,7 +31,7 @@ test("진열장은 긴 선반과 작은 방에서도 벽 경계를 넘지 않음
       const o=r.wall.cabinet;
       Object.assign(o,{w:1300,x:-40,y:2000});
       fitWall(r,"cabinet");
-      return o.x===-40 && o.w<=1400 && o.y>=0 && o.y+o.w*height/720<=wallHeight(r)
+      return o.x===-40 && o.w===1300 && o.y===2000
     })
   `),
   );
@@ -43,13 +43,13 @@ test("기존 가운데 좌표를 보존하고 양 끝까지 진열장 이동 허
     fitWall(r,"cabinet");
     if(o.x!==70) throw Error();
     o.x=-1500;fitWall(r,"cabinet");
-    if(o.x!==-1000) throw Error();
+    if(o.x!==-1500) throw Error();
     o.x=2400;fitWall(r,"cabinet");
-    o.x+o.w===2000 && wallSpan===3000
+    o.x===2400 && wallSpan===3000
   `),
   );
 });
-test("장식 여러 개의 위치와 크기는 독립이고 진열장 크기는 방 높이에 맞춤", () => {
+test("장식과 진열장 크기는 독립", () => {
   assert.ok(
     run(`
  const r={height:701,wall:wallPreset(0)};
@@ -58,8 +58,8 @@ test("장식 여러 개의 위치와 크기는 독립이고 진열장 크기는 
  fitWall(r,"decor2");
  r.wall.cabinet.w=1400;
  fitWall(r,"cabinet");
- r.wall.decor1.w===154 && r.wall.decor2.w===450 &&
- r.wall.decor2.y+450<=wallHeight(r) && r.wall.cabinet.w>1000 && r.wall.cabinet.w*701/720<=wallHeight(r)
+ r.wall.decor1.w===154 && r.wall.decor2.w===930 &&
+ r.wall.decor2.y===1500 && r.wall.cabinet.w===1400
  `),
   );
 });
@@ -81,7 +81,7 @@ test("기존 방의 배치와 장식을 보존하고 작업 가구만 초기화"
   `),
   );
 });
-test("작업 가구는 이동과 확대 후에도 방 안에 유지", () => {
+test("작업 가구의 자유 이동과 확대", () => {
   assert.ok(
     run(`
     const r=prepareWall({height:701});
@@ -89,7 +89,7 @@ test("작업 가구는 이동과 확대 후에도 방 안에 유지", () => {
       const o=r.wall[k];
       Object.assign(o,{x:2000,y:2100,w:3000});
       fitWall(r,k);
-      return o.x+o.w===2000 && o.y+o.w*(k==="counter"?.165:.78)<=wallHeight(r);
+      return o.x===2000 && o.y===2100 && o.w===3000;
     })
   `),
   );
@@ -117,13 +117,13 @@ test("꺼낸 병과 소품은 선반에 중복 표시하지 않고 제자리에 
   `),
   );
 });
-test("4단 가구의 전체 높이가 벽에 들어오도록 조정", () => {
+test("4단 가구의 좌표 유지", () => {
   assert.ok(
     run(`
     const r=prepareWall({height:701});
     const o=r.wall.fridge;
     o.tall=true;o.y=1900;fitWall(r,"fridge");
-    o.y+o.w*1.48<=wallHeight(r)
+    o.y===1900
   `),
   );
 });

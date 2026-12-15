@@ -266,7 +266,7 @@ function moduleTools(o) {
         "</button>",
     );
   return view("components/module-tools", {
-    copy: zones[wallKey] || wallKey === "counter" ? "hidden" : "",
+    copy: "",
     remove: /^m\d+$/.test(wallKey) ? "" : "hidden",
     lock: o.locked ? "잠금 해제" : "잠금",
     disabled,
@@ -279,7 +279,7 @@ function moduleEdit(op) {
   remember();
   if (op === "lock") o.locked = !o.locked;
   if (op === "flip") o.flip = !o.flip;
-  if (op === "copy" && !zones[wallKey] && wallKey !== "counter") {
+  if (op === "copy") {
     wallKey = copyModule(layout, wallKey);
     if (!settle(layout, wallKey)) {
       roomCmd("undo");
@@ -350,7 +350,7 @@ function chooseParent() {
         if (!i) {
           delete o.link;
           o.y -= 85;
-          layout.freePlace = true;
+
         } else {
           attachFreeSlot(wallKey, choices[i - 1]);
           if (!fitSlot(layout, wallKey)) {
