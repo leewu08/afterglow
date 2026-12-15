@@ -1,0 +1,14 @@
+<form>
+  <div class=row><span class=label>AFTERGLOW · MENU</span>
+    <button type=button onclick="this.closest('dialog').close()">닫기</button>
+  </div>
+  <h2>{{name}}</h2>
+  <p>홈바 놀이용 기본 가격은 {{estimate}}이야. 원가와 별도로 저장돼.</p>
+  <label>한 잔 가격 (원)
+    <input name=cost type=number min=0 max=9999999 required inputmode=numeric value="{{price}}">
+  </label>
+  <div class="row line">
+    <button type=button class=chip>기본값 복원</button>
+    <button class=primary>저장</button>
+  </div>
+</form>

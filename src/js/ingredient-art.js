@@ -750,9 +750,9 @@ function graphic(k) {
   if (!artCache.has(k))
     artCache.set(
       k,
-      "<span class=miniArt>" +
-        (glassArt[k] ? bottle(k) : pantryArt(k)) +
-        "</span>",
+      view("components/ingredient-icon", {
+        svg: glassArt[k] ? bottle(k) : pantryArt(k),
+      }),
     );
   return artCache.get(k);
 }

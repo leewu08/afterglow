@@ -161,7 +161,19 @@ function roomPiece(o, h, order) {
     stock && showTags && !inRoom()
       ? "<span class=nametag>" + text + "</span>"
       : "";
-  return `<button class="thing ${o.type} ${selected ? "chosenThing" : ""}" data-id="${o.id}" ${stock ? 'data-slot="' + o.k + '"' : ""} style="${geom(o, h)};z-index:${o.type === "board" ? 1 : 10 + order}" title="${text}" aria-label="${text}" ${!layout && (!stock || draft) ? "disabled" : ""} onclick="tapThing('${o.id}',${o.k ?? -1})">${pieceFace(o)}${tag}</button>`;
+  return view("components/room-piece", {
+    type: o.type,
+    selected: selected ? "chosenThing" : "",
+    id: o.id,
+    slot: stock ? 'data-slot="' + o.k + '"' : "",
+    position: geom(o, h),
+    layer: o.type === "board" ? 1 : 10 + order,
+    name: text,
+    disabled: !layout && (!stock || draft) ? "disabled" : "",
+    itemId: o.k ?? -1,
+    face: pieceFace(o),
+    tag,
+  });
 }
 function arrange() {
   $(".moveNote")?.remove();
@@ -264,13 +276,30 @@ function roomCmd(action) {
   rack();
 }
 function layoutPage() {
-  return `<section class="stock sorting"><div class="sorthead"><div class=row><button class=chip onclick="endArrange(false)">취소</button><b>자유 배치</b><button class=primary onclick="endArrange(true)">저장</button></div><div id=palette></div></div><div id=rack></div></section>`;
+  return view("views/layout", {});
 }
 function toolsRoom() {
   const o = selectedObj(),
     button = (fn, label, off = false) =>
       `<button ${off ? "disabled" : ""} onclick="roomCmd('${fn}')">${label}</button>`;
-  $("#palette").innerHTML =
-    `<div class=pTools>${button("undo", "↶", !undoRoom.length)}${button("redo", "↷", !redoRoom.length)}${button("board", "＋ 선반")}${button("plant", "화분")}${button("lamp", "조명")}${button("sign", "간판")}${button("theme", "배경")}</div>
- <div class=pTools><select aria-label="배치할 물건" onchange="chooseId(this.value,true)"><option value="">물건 선택</option>${layout.parts.map((p, i) => `<option value="${p.id}" ${p.id === held ? "selected" : ""}>${p.type === "stock" ? displayItem(p.k) : furniture[p.type] + " " + (i + 1)}</option>`).join("")}</select>${button("shrink", "−", !o)}${button("grow", "＋", !o)}${button("front", "맨 앞", !o || o.type === "board")}${button("back", "맨 뒤", !o || o.type === "board")}${button("delete", "삭제", !o || o.type === "stock")}</div>`;
+  $("#palette").innerHTML = view("components/layout-tools", {
+    undo: button("undo", "↶", !undoRoom.length),
+    redo: button("redo", "↷", !redoRoom.length),
+    board: button("board", "＋ 선반"),
+    plant: button("plant", "화분"),
+    lamp: button("lamp", "조명"),
+    sign: button("sign", "간판"),
+    theme: button("theme", "배경"),
+    options: layout.parts
+      .map(
+        (p, i) =>
+          `<option value="${p.id}" ${p.id === held ? "selected" : ""}>${p.type === "stock" ? displayItem(p.k) : furniture[p.type] + " " + (i + 1)}</option>`,
+      )
+      .join(""),
+    shrink: button("shrink", "−", !o),
+    grow: button("grow", "＋", !o),
+    front: button("front", "맨 앞", !o || o.type === "board"),
+    back: button("back", "맨 뒤", !o || o.type === "board"),
+    remove: button("delete", "삭제", !o || o.type === "stock"),
+  });
 }

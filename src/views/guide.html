@@ -1,0 +1,18 @@
+<section class=workbench>
+  <div class=row>
+    <button class=backlink onclick="page=4;render();scrollTo(0,0)">‹ 상세 정보</button><small>STEP 0{{step}} / 03</small>
+  </div>
+  <h1>{{name}}</h1>
+  <div class=stagebox>
+    <canvas id=bench width=220 height=126 role=img aria-label="{{stage}}"></canvas>
+    <button class=replay onclick="playStep()" aria-label="동작 다시 보기">↻ 다시 보기</button>
+  </div>
+ {{{garnish}}}
+  <div class=timeline>{{{steps}}}</div>
+  <div class=guidetext aria-live=polite>{{instruction}}</div>
+  <div class="row stepnav">
+    <button class=chip {{disabled}} onclick="setStage(step-1)">← 이전</button>
+    <button class=primary onclick="if(step<2)setStage(step+1);else finishDrink()">{{next}}</button>
+  </div>
+  <p>{{glass}} · {{ice}}</p><small>동작은 설명용이야. 시간과 분량은 제조법을 따라줘.</small>{{{ingredients}}}
+</section>

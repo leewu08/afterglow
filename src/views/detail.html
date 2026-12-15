@@ -1,0 +1,26 @@
+<div class=row>
+  <button onclick="back()">← 이전</button>
+  <button class=chip onclick="toggle(S.fav,idx)">{{favorite}}</button>
+</div>
+<div class=detail>
+  <section>{{{art}}}
+    <div class=quote><span class=label>BARTENDER'S NOTE</span><br>{{description}}</div>
+    <div class=box>내 취향 평가
+      <div class=row>
+        <div>{{{stars}}}</div>
+        <button class=chip onclick="delete S.ratings[idx];save();render()">지우기</button>
+      </div><small>별점이 홈 추천에 바로 반영돼.</small>
+    </div>
+  </section>
+  <section>
+    <div class=row><span class=label>{{english}}</span>{{{status}}}</div><small>IBA · {{series}}</small>
+    <h1>{{name}}</h1>
+    <p>#{{tags}}</p>{{{taste}}}
+    <h2>한 잔 분량</h2><small>재료를 누르면 내 홈바에 등록할 수 있어.</small>{{{ingredients}}}
+    <p>{{glass}} · {{ice}}</p>
+    <button class="primary wide" onclick="page=5;step=0;render();scrollTo(0,0)">단계별 제조법 보기　→</button>
+    <p><a href="https://iba-world.com/iba-cocktail/{{slug}}/" target=_blank rel=noopener>IBA 원문 ↗</a>　풍미·얼음은 앱의 제안이야. 선택 재료는 생략할 수 있어.</p>
+  </section>
+</div>
+<h2>비슷한 칵테일</h2>
+<div class=grid>{{{similar}}}</div>

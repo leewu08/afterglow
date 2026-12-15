@@ -276,10 +276,22 @@ function moneyDialog(k) {
     mine = S.prices[k],
     src = refs[k];
   modal.className = "pricebox";
-  modal.innerHTML = `<form><div class=row><span class=label>MY BAR　/　KRW</span><button type=button aria-label="닫기" onclick="this.closest('dialog').close()">✕</button></div><h2>${items[k]}</h2><div class=estimate>${a ? "예상 가격대 · " + a[0] : "참고 가격 없음"}<br><b>${guidePrice(k)}</b></div><p>${a ? "예산을 잡기 위한 추정치야. 브랜드와 매장에 따라 달라질 수 있어. 실시간 시세는 아니야." : "직접 산 가격을 입력하면 홈바에 표시돼."}</p>${src ? `<a href="${src[1]}" target="_blank" rel="noopener">가격 참고 · ${src[0]} ↗</a>` : ""}
- <label>구매 용량 또는 수량<input name=unit required maxlength=26 pattern=".*\\S.*" placeholder="예) 750 ml, 3개" value="${escPrice(mine?.unit ?? a?.[0] ?? "")}"></label>
- <label>내 구매가 (원)<input name=amount type=number min=0 max=999999999 required step=1 inputmode=numeric placeholder="예) 32000" value="${mine?.value ?? ""}"></label>
- <div class=row style="margin-top:20px">${mine ? "<button type=button class=chip id=erase>구매가 삭제</button>" : ""}<button class="primary" style="flex:1">구매가 저장</button></div></form>`;
+  modal.innerHTML = view("components/price-dialog", {
+    name: items[k],
+    label: a ? "예상 가격대 · " + a[0] : "참고 가격 없음",
+    estimate: guidePrice(k),
+    hint: a
+      ? "예산을 잡기 위한 추정치야. 브랜드와 매장에 따라 달라질 수 있어. 실시간 시세는 아니야."
+      : "직접 산 가격을 입력하면 홈바에 표시돼.",
+    link: src
+      ? `<a href="${src[1]}" target="_blank" rel="noopener">가격 참고 · ${src[0]} ↗</a>`
+      : "",
+    unit: escPrice(mine?.unit ?? a?.[0] ?? ""),
+    amount: mine?.value ?? "",
+    reset: mine
+      ? "<button type=button class=chip id=erase>구매가 삭제</button>"
+      : "",
+  });
   document.body.append(modal);
   modal.onclose = () => modal.remove();
   function commit() {
@@ -320,9 +332,15 @@ function bagList() {
       )
       .sort((a, b) => b[1].length - a[1].length);
     html = picks
-      .map(
-        ([k, a]) =>
-          `<div class="row pick">${graphic(k)}<div>${items[k]} <b>+${a.length}종</b>${costLine(k)}<p>${a.map((d) => d.n).join(" · ")}</p></div><button class=chip onclick="quickAdd(${k})">보유로 추가</button></div>`,
+      .map(([k, a]) =>
+        view("components/missing-item", {
+          icon: graphic(k),
+          name: items[k],
+          count: a.length,
+          price: costLine(k),
+          recipes: a.map((d) => d.n).join(" · "),
+          id: k,
+        }),
       )
       .join("");
   } else
@@ -335,7 +353,45 @@ function bagList() {
           (items[k] + (S.nick[k] || "")).replaceAll(" ", "").includes(term),
       );
       if (!visible.length) continue;
-      html += `<details class=bin ${term || opened.has(i) ? "open" : ""} ontoggle="if(!bagSearch.trim()&&this.isConnected)this.open?opened.add(${i}):opened.delete(${i})"><summary>${icon(i)}<span class=binname>${name}<small>${draft ? "전체 " + visible.length + "개" : visible.map((k) => items[k]).join(" · ")}</small></span><b id=cnt${i}>${draft && storageFilter ? owned.filter((k) => storeOf(k) === storageFilter).length : owned.length}</b></summary><div class="contents ${draft ? "selecting" : "inventoryRows"}">${visible.map((k) => (draft ? `<button type=button aria-pressed="${draft.includes(k)}" onclick="changeBag(${k},this)">${graphic(k)}${items[k]}</button>` : S.bag.includes(k) ? `<div class=ownedrow>${graphic(k)}<div class=ownedtitle>${displayItem(k)}${S.nick[k] ? " · " + items[k] : ""}${costLine(k)}</div><button class=chip onclick="moneyDialog(${k})">구매가</button><button class=removeone aria-label="${items[k]} 빼기" onclick="removeOne(${k})">−</button></div>` : `<button class=quickadd onclick="quickAdd(${k})">${graphic(k)}<span>${items[k]}</span><b>＋ 추가</b></button>`)).join("")}</div></details>`;
+      html += view("components/inventory-group", {
+        open: term || opened.has(i) ? "open" : "",
+        index: i,
+        icon: icon(i),
+        name,
+        summary: draft
+          ? "전체 " + visible.length + "개"
+          : visible.map((k) => items[k]).join(" · "),
+        count:
+          draft && storageFilter
+            ? owned.filter((k) => storeOf(k) === storageFilter).length
+            : owned.length,
+        mode: draft ? "selecting" : "inventoryRows",
+        items: visible
+          .map((k) =>
+            draft
+              ? view("components/select-item", {
+                  selected: draft.includes(k),
+                  id: k,
+                  icon: graphic(k),
+                  name: items[k],
+                })
+              : S.bag.includes(k)
+                ? view("components/owned-item", {
+                    icon: graphic(k),
+                    name: displayItem(k),
+                    original: S.nick[k] ? " · " + items[k] : "",
+                    cost: costLine(k),
+                    id: k,
+                    label: items[k],
+                  })
+                : view("components/quick-add", {
+                    id: k,
+                    icon: graphic(k),
+                    name: items[k],
+                  }),
+          )
+          .join(""),
+      });
     }
   $("#bags").innerHTML =
     html ||

@@ -182,17 +182,24 @@ function labAction(n) {
 function classic51(h) {
   const d = h.d;
   if (!h.count) return "<p>이 조합과 겹치는 도감 레시피가 없어.</p>";
-  return `<section class="classic51 mSide"><b>${h.full ? "도감 원본" : "비슷한 칵테일 참고용"}　/　${d.e}</b>
- <h2>${d.n} 정석 제조법</h2><div class="classicCols">
- <div><strong>01</strong>　재료와 분량
- <div class="classicAmounts">${d.k.map((k) => `<div class=row><span>${recipeLabel(d, k)}</span><b>${d.r[k]}${typeof d.r[k] === "number" ? " ml" : ""}</b></div>`).join("")}</div>
- <p>추천 잔　${d.g[0]}<br>얼음　${d.g[1]}</p></div>
- <div><strong>02</strong>　만드는 순서<ol>${d.g
-   .slice(2)
-   .map((s) => "<li>" + s + "</li>")
-   .join(
-     "",
-   )}</ol><button class=chip onclick="openD(${d.i});step=0;page=5;render();scrollTo(0,0)">단계별 애니메이션 보기 →</button></div></div></section>`;
+  return view("components/classic-recipe", {
+    title: h.full ? "도감 원본" : "비슷한 칵테일 참고용",
+    english: d.e,
+    name: d.n,
+    ingredients: d.k
+      .map(
+        (k) =>
+          `<div class=row><span>${recipeLabel(d, k)}</span><b>${d.r[k]}${typeof d.r[k] === "number" ? " ml" : ""}</b></div>`,
+      )
+      .join(""),
+    glass: d.g[0],
+    ice: d.g[1],
+    steps: d.g
+      .slice(2)
+      .map((s) => "<li>" + s + "</li>")
+      .join(""),
+    id: d.i,
+  });
 }
 
 function mixGlass(drop, hit) {
@@ -250,9 +257,13 @@ function mixStock() {
   );
   box.innerHTML =
     keys
-      .map(
-        (k) =>
-          `<button class="${mix.some((m) => m.k === k) ? "used" : ""}" onclick="pourMix(${k})">${graphic(k)}<span>${displayItem(k)}</span></button>`,
+      .map((k) =>
+        view("components/mix-item", {
+          state: mix.some((m) => m.k === k) ? "used" : "",
+          id: k,
+          icon: graphic(k),
+          name: displayItem(k),
+        }),
       )
       .join("") || "<p>일치하는 재료가 없어.</p>";
 }
@@ -306,9 +317,15 @@ function refreshMix(drop) {
     sy = b.scrollTop;
   b.innerHTML =
     mix
-      .map(
-        ({ k, a }, i) =>
-          `<div class=mLine><span style="border-left:3px solid ${mixColor(k)}">${displayItem(k)}</span><button onclick="adjustMix(${i},-1)" ${a <= (mixUnits[k] ? 1 : 5) ? "disabled" : ""}>−</button><input type=number step=".1" min=".1" max="999" aria-label="${displayItem(k)} 분량" value="${a}" oninput="if(this.valueAsNumber>0){mix[${i}].a=Math.max(.1,Math.min(999,Math.round(this.valueAsNumber*10)/10));document.getElementById('mixView').innerHTML=mixGlass()}" onblur="this.value=mix[${i}]?.a||1" ><small>${mixUnits[k] || "ml"}</small><button onclick="adjustMix(${i},1)">＋</button><button aria-label="빼기" onclick="adjustMix(${i},null)">×</button></div>`,
+      .map(({ k, a }, i) =>
+        view("components/mix-line", {
+          color: mixColor(k),
+          name: displayItem(k),
+          index: i,
+          disabled: a <= (mixUnits[k] ? 1 : 5) ? "disabled" : "",
+          amount: a,
+          unit: mixUnits[k] || "ml",
+        }),
       )
       .join("") || "<p>홈바에서 재료를 눌러 잔에 담아봐.</p>";
   b.scrollTop = sy;
@@ -361,12 +378,25 @@ function replayMix(i) {
 }
 function mixBook() {
   return S.creations?.length
-    ? `<details class=mBook><summary>나의 레시피 · ${S.creations.length}잔</summary>${S.creations
-        .map((r, i) => {
-          const missing = r.recipe.filter((m) => !S.bag.includes(m.k));
-          return `<div class="box"><div class=row><b>${escPrice(r.title)}</b><button class=chip onclick="replayMix(${i})" ${missing.length ? "disabled" : ""}>불러오기</button></div><p>${mixModes[r.mode]} · ${r.ice ? "얼음 있음" : "얼음 없음"}<br>${mixSummary(r.recipe)}</p>${missing.length ? "부족한 재료 · " + missing.map((m) => items[m.k]).join(", ") : ""}<button onclick="if(confirm('이 레시피를 삭제할까?')){S.creations.splice(${i},1);save();render()}">삭제</button></div>`;
-        })
-        .join("")}</details>`
+    ? view("components/mix-book", {
+        count: S.creations.length,
+        entries: S.creations
+          .map((r, i) => {
+            const missing = r.recipe.filter((m) => !S.bag.includes(m.k));
+            return view("components/saved-mix", {
+              title: escPrice(r.title),
+              index: i,
+              disabled: missing.length ? "disabled" : "",
+              method: mixModes[r.mode],
+              ice: r.ice ? "얼음 있음" : "얼음 없음",
+              summary: mixSummary(r.recipe),
+              missing: missing.length
+                ? "부족한 재료 · " + missing.map((m) => items[m.k]).join(", ")
+                : "",
+            });
+          })
+          .join(""),
+      })
     : "";
 }
 function mixResult() {
@@ -378,34 +408,53 @@ function mixResult() {
     : h.full
       ? d.n + " 변주"
       : items[base.k] + " " + ["믹스", "블렌드", "클라우드"][mixMode];
-  return `<div class="mixBoard resultMix"><div class=mScene>${mixGlass(null, h)}</div><div class=mSide><b>${h.exact ? "도감 발견 · 재료와 계량 일치" : h.full ? "도감과 재료 구성 일치" : "나만의 창작 칵테일"}</b>
- <h2>${title}</h2><p>${mixModes[mixMode]} · ${mixIce ? "얼음 있음" : "얼음 없음"}<br>${mixSummary(mix)}</p>
- ${h.count ? `<button class=chip onclick="openD(${d.i})">${h.full ? "도감에서 확인" : "가장 가까운 레시피"} · ${d.n} ↗</button>` : ""}
- <p>${h.exact ? d.q : h.full ? "분량이나 대체 재료가 원본과 다를 수 있어." : h.count ? d.n + " 재료 " + d.k.length + "종 중 " + h.count + "종이 겹쳐." : "도감에 없는 조합이야."}</p>
- ${h.exact ? "" : mixNotes()}${mixSaved ? "<b>✓ 나의 레시피에 저장했어</b>" : `<div class=row><input id=mixName placeholder="${title}" maxlength=40 aria-label="한 잔의 이름"><button class=primary onclick="saveMix()">저장</button></div>`}
- <div class="row mixAgain"><button class=chip onclick="mixDone=false;render()">분량 조정</button><button class=primary onclick="newMix()">새 잔 만들기</button></div></div></div>${classic51(h)}`;
+  return view("views/mix-result", {
+    glass: mixGlass(null, h),
+    heading: h.exact
+      ? "도감 발견 · 재료와 계량 일치"
+      : h.full
+        ? "도감과 재료 구성 일치"
+        : "나만의 창작 칵테일",
+    title,
+    method: mixModes[mixMode],
+    ice: mixIce ? "얼음 있음" : "얼음 없음",
+    summary: mixSummary(mix),
+    link: h.count
+      ? `<button class=chip onclick="openD(${d.i})">${h.full ? "도감에서 확인" : "가장 가까운 레시피"} · ${d.n} ↗</button>`
+      : "",
+    description: h.exact
+      ? d.q
+      : h.full
+        ? "분량이나 대체 재료가 원본과 다를 수 있어."
+        : h.count
+          ? d.n + " 재료 " + d.k.length + "종 중 " + h.count + "종이 겹쳐."
+          : "도감에 없는 조합이야.",
+    notes: h.exact ? "" : mixNotes(),
+    save: mixSaved
+      ? "<b>✓ 나의 레시피에 저장했어</b>"
+      : view("components/save-mix", { title }),
+    classic: classic51(h),
+  });
 }
 function mixPage() {
-  const top =
-    '<div class=row><h1>한 잔 만들기</h1><button class=chip onclick="go(2)">내 홈바 ↗</button></div>';
-  if (S.bag.length < 2)
-    return (
-      top +
-      '<div class=box><p>내 홈바에 재료를 두 종류 이상 등록하면 시작할 수 있어.</p><button class=primary onclick="go(2);editBag()">재료 고르기</button></div>' +
-      mixBook()
-    );
-  return (
-    "<section class=mLab>" +
-    top +
-    (mixDone
-      ? mixResult()
-      : `<div class=mixBoard><div class=mSide><div class=mScene id=mixView></div>
- <div class=mMethods>${mixModes.map((n, i) => `<button class="${mixMode === i ? "lit" : ""}" aria-pressed="${mixMode === i}" onclick="labAction(${i})">${n}</button>`).join("")}<button class="${mixIce ? "lit" : ""}" aria-pressed="${mixIce}" onclick="labAction(3)">❄ 얼음</button></div>
- <p id=mixCaution hidden>탄산 재료는 셰이크가 끝난 뒤 잔에 따로 넣어.</p><div id=mixLines></div><div class=row><button class=chip onclick="newMix()">비우기</button><button class=primary id=mixGo onclick="mixFinish()"></button></div></div>
- <div class=mSide><div class=row><b>내 재료 · ${S.bag.length}종</b><input type=search aria-label="보유 재료 찾기" placeholder="재료 찾기" value="${escPrice(mixFilter)}" oninput="mixFilter=this.value;mixStock()"></div><div id=mixStock></div></div></div>`) +
-    mixBook() +
-    "<p>가상 제조라 보유 재료는 줄지 않아. 색과 장식은 연출이며 도감 비교는 재료와 ml 계량을 기준으로 해. 실제 제조법은 도감에서 확인해.</p></section>"
-  );
+  const heading = view("components/mix-heading");
+  const book = mixBook();
+  if (S.bag.length < 2) return view("views/mix-empty", { heading, book });
+  const board = mixDone
+    ? mixResult()
+    : view("views/mix", {
+        methods: mixModes
+          .map(
+            (n, i) =>
+              `<button class="${mixMode === i ? "lit" : ""}" aria-pressed="${mixMode === i}" onclick="labAction(${i})">${n}</button>`,
+          )
+          .join(""),
+        iceClass: mixIce ? "lit" : "",
+        ice: mixIce,
+        stockCount: S.bag.length,
+        search: escPrice(mixFilter),
+      });
+  return view("views/mix-lab", { heading, book, board });
 }
 function enterMix() {
   $(".added")?.remove();

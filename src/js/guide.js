@@ -136,7 +136,12 @@ function finishDrink() {
   }
   const modal = document.createElement("dialog");
   modal.className = "handoff";
-  modal.innerHTML = `<div class="ticket"><div class="serviceTitle">✦　AFTERGLOW　✦</div><h1>${d.n}</h1><div class=delivered>${d.e}</div></div><canvas id=service width=280 height=164 role=img aria-label="${d.n} 서빙"></canvas><div class="receipt"><b>주문하신 ${d.n} 나왔습니다.</b><p>${repeat ? "내 기록에 있는 메뉴" : "제작 기록에 추가했어"}　·　${won(sale(d))}</p><div class=row><button class=chip id=again>↻ 다시 서빙</button><button class=primary id=closeService>마치기</button></div></div>`;
+  modal.innerHTML = view("views/finish", {
+    name: d.n,
+    english: d.e,
+    message: repeat ? "내 기록에 있는 메뉴" : "제작 기록에 추가했어",
+    price: won(sale(d)),
+  });
   document.body.append(modal);
   modal.onclose = () => {
     cancelAnimationFrame(frameHandle);
@@ -861,11 +866,30 @@ function setStage(n) {
 }
 function guide(d) {
   const plan = plans[d.i];
-  return `<section class=workbench><div class=row><button class=backlink onclick="page=4;render();scrollTo(0,0)">‹ 상세 정보</button><small>STEP 0${step + 1} / 03</small></div>
- <h1>${d.n}</h1>
- <div class=stagebox><canvas id=bench width=220 height=126 role=img aria-label="${stageName(plan[step])}"></canvas><button class=replay onclick="playStep()" aria-label="동작 다시 보기">↻ 다시 보기</button></div>
- ${step === 2 && garnishes[d.i] ? '<button class="trimReplay" onclick="playStep(true)">✦　가니시만 다시 보기　↻</button>' : ""}<div class=timeline>${plan.map((a, n) => `<button class="${n === step ? "current" : n < step ? "done" : ""}" onclick="setStage(${n})" aria-current="${step === n ? "step" : "false"}"><span>${n < step ? "✓" : "0" + (n + 1)}</span>${stageName(a)}</button>`).join("")}</div>
- <div class=guidetext aria-live=polite>${d.g[step + 2]}</div>
- <div class="row stepnav"><button class=chip ${step ? "" : "disabled"} onclick="setStage(step-1)">← 이전</button><button class=primary onclick="if(step<2)setStage(step+1);else finishDrink()">${step < 2 ? "다음 단계 →" : S.log.includes(idx) ? "기록됨 · 서빙하기" : "기록하고 서빙하기"}</button></div>
- <p>${d.g[0]} · ${d.g[1]}</p><small>동작은 설명용이야. 시간과 분량은 제조법을 따라줘.</small>${ingredients(d)}</section>`;
+  return view("views/guide", {
+    step: step + 1,
+    name: d.n,
+    stage: stageName(plan[step]),
+    garnish:
+      step === 2 && garnishes[d.i]
+        ? '<button class="trimReplay" onclick="playStep(true)">✦　가니시만 다시 보기　↻</button>'
+        : "",
+    steps: plan
+      .map(
+        (a, n) =>
+          `<button class="${n === step ? "current" : n < step ? "done" : ""}" onclick="setStage(${n})" aria-current="${step === n ? "step" : "false"}"><span>${n < step ? "✓" : "0" + (n + 1)}</span>${stageName(a)}</button>`,
+      )
+      .join(""),
+    instruction: d.g[step + 2],
+    disabled: step ? "" : "disabled",
+    next:
+      step < 2
+        ? "다음 단계 →"
+        : S.log.includes(idx)
+          ? "기록됨 · 서빙하기"
+          : "기록하고 서빙하기",
+    glass: d.g[0],
+    ice: d.g[1],
+    ingredients: ingredients(d),
+  });
 }

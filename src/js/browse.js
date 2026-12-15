@@ -1,13 +1,9 @@
 function art(d) {
-  return (
-    `<div class="art" style="--glow:` +
-    d.c +
-    `45"><canvas width="110" height="92" data-art="` +
-    d.i +
-    `"></canvas><span class="num">N° ` +
-    String(d.i + 1).padStart(2, "0") +
-    `</span></div>`
-  );
+  return view("components/recipe-art", {
+    color: d.c,
+    id: d.i,
+    number: String(d.i + 1).padStart(2, "0"),
+  });
 }
 function paint(el) {
   let i = +el.dataset.art,
@@ -164,7 +160,16 @@ function city() {
     r(rnd(480), 90 + rnd(6), rnd(14), 1, "#cf65b855");
 }
 function card(d, note = "") {
-  return `<div class=card><button onclick="openD(${d.i})">${art(d)}<div class=info><small>${d.e}</small><h3>${d.n}</h3><p>${d.t.join(" · ")}</p>${statusText(d)}${note ? "<p>" + note + "</p>" : ""}</div></button><button class=heart aria-label="즐겨찾기" onclick="toggle(S.fav,${d.i})">${S.fav.includes(d.i) ? "♥" : "♡"}</button></div>`;
+  return view("components/recipe-card", {
+    id: d.i,
+    art: art(d),
+    english: d.e,
+    name: d.n,
+    tags: d.t.join(" · "),
+    status: statusText(d),
+    note: note ? "<p>" + note + "</p>" : "",
+    heart: S.fav.includes(d.i) ? "♥" : "♡",
+  });
 }
 function statusText(d) {
   return miss(d).length
@@ -338,7 +343,13 @@ function family(d) {
   return Object.keys(baseKeys).find((n) => baseKeys[n].includes(k)) || "기타";
 }
 function menuEntry(d) {
-  return `<div class=menurow><button class=entry onclick="openD(${d.i})"><canvas data-art="${d.i}" width=110 height=92></canvas><span class=entrytext><span class=entrytitle><strong class=kn>${d.n}</strong><i></i></span><span class=en>${d.e}</span><span class=taste>${d.t.join(" · ")}</span></span></button><button type=button class=sale id="sale${d.i}" aria-label="${d.n} 가격 편집" onclick="editSale(${d.i})">${won(sale(d))}</button></div>`;
+  return view("components/menu-entry", {
+    id: d.i,
+    name: d.n,
+    english: d.e,
+    tags: d.t.join(" · "),
+    price: won(sale(d)),
+  });
 }
 function menu() {
   menuIds =
@@ -353,11 +364,19 @@ function menu() {
   const data = menuIds.map((i) => D[i]).filter((d) => d && !miss(d).length),
     groupsHere = familyNames.filter((n) => data.some((d) => family(d) === n));
   const rows = menuBase ? data.filter((d) => family(d) === menuBase) : data;
-  return `<div class=menubar><button onclick="back()">‹　돌아가기</button><span>${menus[expanded][0]}　<b>${rows.length}종</b></span></div>
- <article class=book><div class=mast><div class=orn>✦　 A F T E R G L O W 　✦</div><div class=script>Cocktail Menu</div><div class=orn>◆</div></div>
- <p class=salehint>홈바 메뉴 · 한 잔 기준　/　가격을 눌러 수정</p><div class=genres>${["", ...groupsHere].map((n) => `<button aria-pressed="${menuBase === n}" onclick="pickBase('${n}')">${n || "전체"}</button>`).join("")}</div>
- ${rows.length ? `<div class=entries>${rows.map(menuEntry).join("")}</div>` : `<div class="menunone"><p>필수 재료가 모두 있는 칵테일만 여기에 표시돼.</p><button class=primary onclick="go(2);editBag()">＋ 재료 추가</button></div>`}
- <div class=orn>✦</div><button class=toplink onclick="window.scrollTo(0,0)">메뉴판 맨 위로 ↑</button></article>`;
+  return view("views/menu", {
+    title: menus[expanded][0],
+    count: rows.length,
+    filters: ["", ...groupsHere]
+      .map(
+        (n) =>
+          `<button aria-pressed="${menuBase === n}" onclick="pickBase('${n}')">${n || "전체"}</button>`,
+      )
+      .join(""),
+    entries: rows.length
+      ? `<div class=entries>${rows.map(menuEntry).join("")}</div>`
+      : view("components/empty-menu", {}),
+  });
 }
 function pickBase(n) {
   menuLeft = $(".genres").scrollLeft;
@@ -372,7 +391,23 @@ function pickBase(n) {
 function shelf(id, title, arr) {
   if (!arr.length || (expanded && expanded !== id)) return "";
   let all = expanded === id;
-  return `<section class=shelf id="s${id}"><div class=row><h2>${title} <small>${arr.length}</small></h2><div class=row><button class=chip onclick="expand('${id}')">${id === "almost" ? "도감 보기" : "전체 보기"}</button>${all ? "" : [-1, 1].map((x, j) => `<button class=move aria-label="${title} ${j ? "다음" : "이전"}" onclick="moveRail('${id}',${x})">${j ? "›" : "‹"}</button>`).join("")}</div></div><div id="${id}" class="${all ? "grid" : "rail"}" ${all ? "" : 'tabindex="0" onscroll="sync(this)"'}>${arr.map((d) => card(d, id === "ready" ? reason(d) : "")).join("")}</div></section>`;
+  return view("components/recipe-shelf", {
+    id,
+    title,
+    count: arr.length,
+    action: id === "almost" ? "도감 보기" : "전체 보기",
+    arrows: all
+      ? ""
+      : [-1, 1]
+          .map(
+            (x, j) =>
+              `<button class=move aria-label="${title} ${j ? "다음" : "이전"}" onclick="moveRail('${id}',${x})">${j ? "›" : "‹"}</button>`,
+          )
+          .join(""),
+    mode: all ? "grid" : "rail",
+    scroll: all ? "" : 'tabindex="0" onscroll="sync(this)"',
+    cards: arr.map((d) => card(d, id === "ready" ? reason(d) : "")).join(""),
+  });
 }
 function list() {
   let q = query.trim().toLowerCase().replaceAll(" ", ""),
@@ -485,13 +520,31 @@ let series = "";
 function library() {
   let count = D.filter((d) => !miss(d).length).length;
   if (page === 0)
-    return `<div class=hero><canvas id=sky width=480 height=96></canvas><span class=label>MY HOME BAR　/　01</span><h1>지금 만들 수 있는 칵테일 <b>${count}종</b></h1><button class=primary onclick="go(2)">내 재료 ${S.bag.length}개 관리　→</button></div><div class=homeSearch><input id=q placeholder="⌕　이름, 재료, 향으로 검색" oninput="expanded='';query=this.value;window.list()"><small>카드를 좌우로 드래그　/　별점과 하트로 맞춤 추천</small><button class=menuopen onclick="expand('all')">내 메뉴판 ${count}종</button></div><div id=list></div>`;
-  return (
-    (page === 1
-      ? "<h1>칵테일 도감 <b>" +
-        D.length +
-        '종</b></h1><select id=series class=chip onchange="series=this.value;list()"><option value="">IBA 전체 분류</option><option>The unforgettables</option><option>Contemporary Classics</option><option>New Era</option></select>'
-      : "<h1>내 기록</h1>") +
-    `<div class=tools><div class=chips>${(page === 1 ? ["전체", "제작 가능", "1개 부족", "탄산", "새콤한", "쌉쌀한"] : page === 3 ? ["즐겨찾기", "평가한 술", "만들어 본 술"] : []).map((t, i) => `<button class="chip ${tab === i ? "on" : ""}" onclick="tab=${i};render()">${t}</button>`).join("")}</div><input id=q placeholder="⌕　이름, 재료, 향으로 검색" oninput="query=this.value;window.list()"></div>${page === 0 ? "<p>재료가 갖춰진 순서로 보여줘. 같은 조건에선 별점과 하트를 반영해.</p>" : ""}${page === 1 ? `<div class=chips style="margin-bottom:18px">${["", ...Object.keys(baseKeys)].map((k) => `<button class="chip ${k === baseFilter ? "on" : ""}" onclick="baseFilter='${k}';render()">${k || "모든 기주"}</button>`).join("")}</div>` : ""}<div class=grid id=list></div>`
-  );
+    return view("views/recommend", { count, stockCount: S.bag.length });
+  const labels =
+    page === 1
+      ? ["전체", "제작 가능", "1개 부족", "탄산", "새콤한", "쌉쌀한"]
+      : ["즐겨찾기", "평가한 술", "만들어 본 술"];
+  const filters = view("components/filters", {
+    buttons: labels
+      .map((label, index) =>
+        view("components/filter-button", {
+          label,
+          index,
+          active: tab === index ? "on" : "",
+        }),
+      )
+      .join(""),
+  });
+  if (page === 3) return view("views/records", { filters });
+  const bases = ["", ...Object.keys(baseKeys)]
+    .map((key) =>
+      view("components/base-button", {
+        key,
+        label: key || "모든 기주",
+        active: key === baseFilter ? "on" : "",
+      }),
+    )
+    .join("");
+  return view("views/recipes", { filters, bases, count: D.length });
 }

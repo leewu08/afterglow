@@ -1,0 +1,17 @@
+<form>
+  <div class=row><span class=label>MY BAR　/　KRW</span>
+    <button type=button aria-label="닫기" onclick="this.closest('dialog').close()">✕</button>
+  </div>
+  <h2>{{name}}</h2>
+  <div class=estimate>{{label}}<br><b>{{{estimate}}}</b></div>
+  <p>{{hint}}</p>{{{link}}}
+  <label>구매 용량 또는 수량
+    <input name=unit required maxlength=26 pattern=".*\S.*" placeholder="예) 750 ml, 3개" value="{{{unit}}}">
+  </label>
+  <label>내 구매가 (원)
+    <input name=amount type=number min=0 max=999999999 required step=1 inputmode=numeric placeholder="예) 32000" value="{{amount}}">
+  </label>
+  <div class=row style="margin-top:20px">{{{reset}}}
+    <button class="primary" style="flex:1">구매가 저장</button>
+  </div>
+</form>

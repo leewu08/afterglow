@@ -1,0 +1,7 @@
+<div class="box">
+  <div class=row><b>{{{title}}}</b>
+    <button class=chip onclick="replayMix({{index}})" {{disabled}}>불러오기</button>
+  </div>
+  <p>{{method}} · {{ice}}<br>{{{summary}}}</p>{{{missing}}}
+  <button onclick="if(confirm('이 레시피를 삭제할까?')){S.creations.splice({{index}},1);save();render()}">삭제</button>
+</div>

@@ -21,11 +21,7 @@ function render() {
   $("nav").innerHTML = dock();
   $("main").innerHTML =
     currentView() +
-    "<footer>AFTERGLOW　/　LOCAL PROTOTYPE " +
-    APP_VERSION +
-    "　·　IBA 기반 " +
-    D.length +
-    "종<br>이 브라우저에만 저장돼. 재료 보유 여부 기준이며 장식과 도구는 별도로 확인해.</footer>";
+    view("components/footer", { version: APP_VERSION, count: D.length });
   if (inRoom() || (page === 2 && layout)) rack();
   else if (page === 2) {
     $("#bagq").value = bagSearch;

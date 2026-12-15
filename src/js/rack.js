@@ -1,19 +1,44 @@
 function cabinetContent(host) {
   if (inRoom()) {
     const r = S.room ? roomData() : defaultCase();
-    return `<div class=barScene><div class=barLogo><span>☾</span> AFTERGLOW</div><div class="room mood${r.theme} ${!S.room || r.parts.some((o) => o.zone === -2) ? "standard" : ""}" style="aspect-ratio:720/${r.height}">${r.parts.map((o, i) => roomPiece(o, r.height, i)).join("")}</div>${lowerBar()}</div>`;
+    return view("components/bar-scene", {
+      theme: r.theme,
+      variant: !S.room || r.parts.some((o) => o.zone === -2) ? "standard" : "",
+      height: r.height,
+      pieces: r.parts.map((o, i) => roomPiece(o, r.height, i)).join(""),
+      counter: lowerBar(),
+    });
   }
   const r = layout || roomData();
   if (layout) toolsRoom();
   const head = layout
     ? "<p class=hint>물건을 끌거나 선택한 뒤 빈 곳을 눌러봐. 선반은 물건과 따로 움직여.</p>"
-    : `<div class="row rackhead"><b>내 진열장 · ${storedIn("shelf").length}종</b><div><button class="chip tagSwitch" onclick="showTags=!showTags;rack()">${showTags ? "이름 숨기기" : "이름 표시"}</button> ${draft ? "" : '<button class="chip arrange" onclick="arrange()">배치 변경</button>'}</div></div>`;
-  const stage = `<div class="room mood${r.theme}" style="aspect-ratio:720/${r.height}" onclick="tapWall(event)">${r.parts.map((o, i) => roomPiece(o, r.height, i)).join("")}</div>`;
+    : view("components/rack-header", {
+        count: storedIn("shelf").length,
+        label: showTags ? "이름 숨기기" : "이름 표시",
+        edit: draft
+          ? ""
+          : '<button class="chip arrange" onclick="arrange()">배치 변경</button>',
+      });
+  const stage = view("components/room", {
+    theme: r.theme,
+    height: r.height,
+    pieces: r.parts.map((o, i) => roomPiece(o, r.height, i)).join(""),
+  });
   const foot = layout
-    ? `<div class=pTools><button onclick="roomCmd('extend')">공간 늘리기</button><button onclick="roomCmd('shorten')">빈 공간 줄이기</button><button onclick="roomCmd('reset')">자동 정렬</button></div>`
+    ? view("components/room-actions", {})
     : draft
       ? ""
-      : `<details class=stocklist ${roomList ? "open" : ""} ontoggle="if(this.isConnected)roomList=this.open"><summary>제품 목록 · ${S.bag.length}종</summary><div>${S.bag.map((k) => `<button onclick="locateItem(${k})">${graphic(k)}<span>${displayItem(k)}${S.nick[k] ? "<small>" + items[k] + "</small>" : ""}</span></button>`).join("")}</div></details>`;
+      : view("components/stock-list", {
+          open: roomList ? "open" : "",
+          count: S.bag.length,
+          products: S.bag
+            .map(
+              (k) =>
+                `<button onclick="locateItem(${k})">${graphic(k)}<span>${displayItem(k)}${S.nick[k] ? "<small>" + items[k] + "</small>" : ""}</span></button>`,
+            )
+            .join(""),
+        });
   const hint = draft
     ? ""
     : '<p class="moveHint">재료를 끌어 옮기거나 눌러서 보관할 곳을 선택해.</p>';
@@ -39,7 +64,10 @@ function locateItem(k) {
 function renameProduct(k) {
   const mod = document.createElement("dialog");
   mod.className = "pricebox";
-  mod.innerHTML = `<form><div class=row><b>${items[k]}</b><button type=button onclick="this.closest('dialog').close()">닫기</button></div><label>실제 제품명<input maxlength=45 name=titleText value="${escPrice(S.nick[k] || "")}" placeholder="예) 봄베이 사파이어"></label><p>비워두면 기본 재료명이 표시돼.</p><button class="primary wide">저장</button></form>`;
+  mod.innerHTML = view("components/rename-dialog", {
+    name: items[k],
+    value: escPrice(S.nick[k] || ""),
+  });
   document.body.append(mod);
   mod.onclose = () => mod.remove();
   mod.querySelector("form").onsubmit = (e) => {
@@ -169,7 +197,19 @@ function rack() {
     cabinetContent(host) +
     (layout || draft || bottleKey < 0
       ? ""
-      : `<div class="box related"><div class=row><b>${displayItem(bottleKey)} · ${choices.length}종</b><button class=chip onclick="renameProduct(${bottleKey})">제품명</button><button aria-label="닫기" onclick="bottleKey=-1;rack()">✕</button></div>${moveChoices(bottleKey)}<button class=rackcost onclick="moneyDialog(${bottleKey})">${costLine(bottleKey)}<span class=chip>구매가 편집</span></button>${choices.map((d) => `<button class="row line wide" onclick="openD(${d.i})">${d.n}${statusText(d)}</button>`).join("")}</div>`);
+      : view("components/related", {
+          name: displayItem(bottleKey),
+          count: choices.length,
+          id: bottleKey,
+          moves: moveChoices(bottleKey),
+          cost: costLine(bottleKey),
+          drinks: choices
+            .map(
+              (d) =>
+                `<button class="row line wide" onclick="openD(${d.i})">${d.n}${statusText(d)}</button>`,
+            )
+            .join(""),
+        }));
   if (bottleKey >= 0 && $(".related")) $(".barScene").after($(".related"));
   for (const item of host.querySelectorAll("[data-slot]"))
     if (!layout && waiting.has(+item.dataset.slot)) watchNew.observe(item);

@@ -1,0 +1,10 @@
+<h1>칵테일 도감 <b>{{count}}종</b></h1>
+<select id=series class=chip onchange="series=this.value;list()">
+  <option value="">IBA 전체 분류</option>
+  <option>The unforgettables</option>
+  <option>Contemporary Classics</option>
+  <option>New Era</option>
+</select>
+{{{filters}}}
+<div class=chips style="margin-bottom:18px">{{{bases}}}</div>
+<div class=grid id=list></div>

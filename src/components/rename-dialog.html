@@ -1,0 +1,10 @@
+<form>
+  <div class=row><b>{{name}}</b>
+    <button type=button onclick="this.closest('dialog').close()">닫기</button>
+  </div>
+  <label>실제 제품명
+    <input maxlength=45 name=titleText value="{{{value}}}" placeholder="예) 봄베이 사파이어">
+  </label>
+  <p>비워두면 기본 재료명이 표시돼.</p>
+  <button class="primary wide">저장</button>
+</form>

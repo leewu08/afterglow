@@ -2,7 +2,7 @@
 
 집에 있는 재료로 어떤 칵테일을 만들 수 있을까? Afterglow는 보유 재료로 만들 수 있는 메뉴를 보여주고, 직접 만든 배합을 저장해 다시 꺼내 볼 수 있는 개인용 홈바 앱이다.
 
-**v0.7.1** · 레시피 102종 · 재료 153개 · 단일 HTML
+**v0.7.2** · 레시피 102종 · 재료 153개 · 단일 HTML
 
 홈바와 레시피 상세, 자유 제조 화면에서 같은 재료는 같은 픽셀 그림으로 표시된다.
 
@@ -58,9 +58,33 @@
 | 추천, 도감, 메뉴판, 상세 | src/js/browse.js, details.js |
 | 제조 안내와 자유 제조 | src/js/guide.js, mix.js |
 | 화면 전환과 렌더링 | src/js/navigation.js, app.js |
+| 화면별 HTML | src/views/ |
+| 공통 부품과 팝업 HTML | src/components/ |
+| 템플릿에 값 채우기 | src/js/view.js |
 | HTML 골격 및 스타일 | src/template.html, src/styles/ |
 | 조립 순서와 데이터 검사 | build.mjs |
-| 회귀 테스트 | tests/core.test.mjs |
+| 회귀 테스트 | tests/core.test.mjs, tests/templates.test.mjs |
+
+### 화면 수정하기
+
+화면을 바꿀 때는 아래 표에서 해당 HTML을 찾는다. 예를 들어 냉장고 안의 선반은 `src/views/fridge.html`에서, 냉장고와 수납장이 공유하는 상단 제목과 닫기 버튼은 `src/components/storage-dialog.html`에서 수정한다. 브라우저에서는 빌드한 index.html을 연다.
+
+| 화면 | src/views/ 파일 | 관련 src/components/ 파일 |
+| --- | --- | --- |
+| 홈바, 배치 편집 | bar.html, layout.html | bar-scene.html, counter.html, room-piece.html, layout-tools.html |
+| 재료와 보관함 | inventory.html, fridge.html, pantry.html | inventory-group.html, ingredient-icon.html, storage-dialog.html |
+| 추천, 도감, 기록 | recommend.html, recipes.html, records.html | filters.html, recipe-card.html, recipe-shelf.html |
+| 메뉴판, 상세 | menu.html, detail.html | menu-entry.html, ingredient.html, rating-star.html |
+| 제조 안내와 완성 | guide.html, finish.html | ingredient.html |
+| 자유 제조 | mix-lab.html, mix-empty.html, mix.html, mix-result.html | mix-line.html, mix-book.html, saved-mix.html |
+| 하단 탐색과 버전 표시 | 모든 화면 | nav-button.html, footer.html |
+
+각 폴더 바로 아래에 있는 HTML은 빌드에 자동으로 포함된다. JS에서는 `view("views/bar", { stockCount: S.bag.length })`처럼 확장자를 제외한 경로와 값을 전달한다. 이 경로를 검색하면 호출 위치를 찾을 수 있다.
+
+- `{{stockCount}}`는 특수 문자를 이스케이프해 표시한다. 일반 문구와 따옴표로 감싼 속성에 사용한다.
+- `{{{items}}}`는 렌더링을 마친 부품이나 이미 이스케이프한 값을 그대로 넣는다. 사용자 입력을 직접 넣지 않는다.
+- 새 필드는 HTML과 호출하는 JS 양쪽에 추가한다. 조건과 목록 생성은 JS에서 처리한다. 동작에 쓰이는 id, class, data 속성을 바꾸면 관련 CSS와 이벤트 코드도 확인한다.
+- 서버 요청 없이 빌드 시 모든 템플릿을 포함한다. 개별 템플릿은 독립 실행 페이지가 아니다.
 
 재료와 레시피의 id는 0부터 연속으로 유지한다. 새 항목은 마지막 번호 다음에 추가하고 기존 번호나 slug를 재사용하지 않는다. amounts의 키는 재료 번호다. taste는 단맛·산미·쓴맛·술맛·탄산감 순으로 0~5를 입력한다. guide는 잔, 얼음, 제조 세 단계 순이다. 재료 추가 시 분류, 그림, 보관 위치를 점검한다. 레시피 추가 시 기주별 메뉴와 제조 동작도 확인한다. 예시 재료의 제작 가능 수가 의도적으로 바뀌면 테스트 기대값도 검토한다.
 

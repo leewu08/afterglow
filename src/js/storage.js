@@ -27,12 +27,14 @@ function otherStores(k) {
   return Object.keys(storageNames).filter((z) => z !== storeOf(k));
 }
 function moveChoices(k) {
-  return `<div class="moveChoices"><span>옮기기</span>${otherStores(k)
-    .map(
-      (z) =>
-        `<button class="chip" onclick="transfer(${k},'${z}')">${storageNames[z]} →</button>`,
-    )
-    .join("")}</div>`;
+  return view("components/move-choices", {
+    buttons: otherStores(k)
+      .map(
+        (z) =>
+          `<button class="chip" onclick="transfer(${k},'${z}')">${storageNames[z]} →</button>`,
+      )
+      .join(""),
+  });
 }
 function transfer(k, to, undo = false) {
   if (
@@ -106,11 +108,14 @@ function showCarry() {
   const layer = (d.layer = document.createElement("div"));
   layer.className = "carryLayer";
   layer.setAttribute("aria-hidden", "true");
-  layer.innerHTML = `<div class="carryTray ${d.y > innerHeight * 0.66 ? "high" : ""}"><small>${items[d.k]} · 옮길 곳에 놓기</small><div>${otherStores(
-    d.k,
-  )
-    .map((z) => `<span data-drop="${z}">${storageNames[z]}</span>`)
-    .join("")}</div></div><div class="carryGhost">${graphic(d.k)}</div>`;
+  layer.innerHTML = view("components/carry-tray", {
+    position: d.y > innerHeight * 0.66 ? "high" : "",
+    name: items[d.k],
+    targets: otherStores(d.k)
+      .map((z) => `<span data-drop="${z}">${storageNames[z]}</span>`)
+      .join(""),
+    icon: graphic(d.k),
+  });
   (d.modal || document.body).append(layer);
   d.el.classList.add("inTransit");
   d.ghost = layer.querySelector(".carryGhost");

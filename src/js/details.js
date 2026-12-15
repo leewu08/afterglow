@@ -16,7 +16,16 @@ function ingredients(d) {
           ok = owned !== undefined;
         const alt = opt.length > 1 && !ok,
           amt = d.r[k] + (typeof d.r[k] === "number" ? " ml" : "");
-        return `<button class="ingredient ${ok ? "have" : ""}" onclick="fromRecipe(${d.i},${k})">${graphic(ok ? owned : k)}<span class=iname>${recipeLabel(d, k)}<small>${amt}${ok && owned !== k ? " · " + items[owned] + " 보유" : ""}</small></span><span class=addmark>${ok ? "✓ 보유" : alt ? "＋ 선택" : "＋ 추가"}</span></button>`;
+        return view("components/ingredient", {
+          state: ok ? "have" : "",
+          recipeId: d.i,
+          itemId: k,
+          icon: graphic(ok ? owned : k),
+          label: recipeLabel(d, k),
+          amount: amt,
+          replacement: ok && owned !== k ? " · " + items[owned] + " 보유" : "",
+          action: ok ? "✓ 보유" : alt ? "＋ 선택" : "＋ 추가",
+        });
       })
       .join("") +
     "</div>"
@@ -28,7 +37,15 @@ function fromRecipe(i, k) {
   if (opt.length === 1 && held === undefined) return recipeUpdate(k, true);
   const mod = document.createElement("dialog");
   mod.className = "pricebox choose";
-  mod.innerHTML = `<div class=row><b>내 홈바</b><button onclick="this.closest('dialog').close()">닫기</button></div><h2>${items[k]}</h2><p>실제로 갖고 있는 재료를 선택해. 가격은 나중에 입력해도 돼.</p>${opt.map((x) => `<button class=ingredient data-key="${x}">${graphic(x)}<span class=iname>${items[x]}</span><span class=addmark>${S.bag.includes(x) ? "보유 해제" : "＋ 추가"}</span></button>`).join("")}`;
+  mod.innerHTML = view("components/add-dialog", {
+    name: items[k],
+    choices: opt
+      .map(
+        (x) =>
+          `<button class=ingredient data-key="${x}">${graphic(x)}<span class=iname>${items[x]}</span><span class=addmark>${S.bag.includes(x) ? "보유 해제" : "＋ 추가"}</span></button>`,
+      )
+      .join(""),
+  });
   document.body.append(mod);
   mod.onclose = () => mod.remove();
   mod.querySelectorAll("[data-key]").forEach(
@@ -75,7 +92,11 @@ function editSale(id) {
   const d = D[id],
     modal = document.createElement("dialog");
   modal.className = "pricebox";
-  modal.innerHTML = `<form><div class=row><span class=label>AFTERGLOW · MENU</span><button type=button onclick="this.closest('dialog').close()">닫기</button></div><h2>${d.n}</h2><p>홈바 놀이용 기본 가격은 ${won(house[id] * 1000)}이야. 원가와 별도로 저장돼.</p><label>한 잔 가격 (원)<input name=cost type=number min=0 max=9999999 required inputmode=numeric value="${sale(d)}"></label><div class="row line"><button type=button class=chip>기본값 복원</button><button class=primary>저장</button></div></form>`;
+  modal.innerHTML = view("components/sale-dialog", {
+    name: d.n,
+    estimate: won(house[id] * 1000),
+    price: sale(d),
+  });
   document.body.append(modal);
   modal.onclose = () => modal.remove();
   function done() {
@@ -95,19 +116,46 @@ function editSale(id) {
   modal.showModal();
 }
 function detail(d) {
-  return `<div class=row><button onclick="back()">← 이전</button><button class=chip onclick="toggle(S.fav,idx)">${S.fav.includes(idx) ? "♥ 저장됨" : "♡ 즐겨찾기"}</button></div><div class=detail><section>${art(d)}<div class=quote><span class=label>BARTENDER'S NOTE</span><br>${d.q}</div>
-<div class=box>내 취향 평가<div class=row><div>${[1, 2, 3, 4, 5].map((i) => `<button class="star ${S.ratings[idx] >= i ? "lit" : ""}" aria-label="${i}점" onclick="S.ratings[idx]=${i};save();render()">★</button>`).join("")}</div><button class=chip onclick="delete S.ratings[idx];save();render()">지우기</button></div><small>별점이 홈 추천에 바로 반영돼.</small></div></section>
-<section><div class=row><span class=label>${d.e.toUpperCase()}</span>${statusText(d)}</div><small>IBA · ${d.series}</small><h1>${d.n}</h1><p>#${d.t.join("　#")}</p>${names.map((n, j) => `<div class=row style="margin:6px 0;font-size:13px">${n}<div class=bar><div style="background:#74dece;width:${d.v[j] * 20}%"></div></div>${d.v[j]}/5</div>`).join("")}<h2>한 잔 분량</h2><small>재료를 누르면 내 홈바에 등록할 수 있어.</small>${ingredients(d)}<p>${d.g[0]} · ${d.g[1]}</p><button class="primary wide" onclick="page=5;step=0;render();scrollTo(0,0)">단계별 제조법 보기　→</button><p><a href="https://iba-world.com/iba-cocktail/${d.slug}/" target=_blank rel=noopener>IBA 원문 ↗</a>　풍미·얼음은 앱의 제안이야. 선택 재료는 생략할 수 있어.</p></section></div><h2>비슷한 칵테일</h2><div class=grid>${matches(
-    d,
-  )
-    .slice(0, 4)
-    .map((a) =>
-      card(
-        a,
-        (shared(d.t, a.t).join(" · ") || "비슷한 맛의 균형") +
-          " / " +
-          items[menuKeys[a.i]],
-      ),
-    )
-    .join("")}</div>`;
+  return view("views/detail", {
+    favorite: S.fav.includes(idx) ? "♥ 저장됨" : "♡ 즐겨찾기",
+    art: art(d),
+    description: d.q,
+    stars: [1, 2, 3, 4, 5]
+      .map((i) =>
+        view("components/rating-star", {
+          active: S.ratings[idx] >= i ? "lit" : "",
+          score: i,
+        }),
+      )
+      .join(""),
+    english: d.e.toUpperCase(),
+    status: statusText(d),
+    series: d.series,
+    name: d.n,
+    tags: d.t.join("　#"),
+    taste: names
+      .map((n, j) =>
+        view("components/taste-meter", {
+          label: n,
+          percent: d.v[j] * 20,
+          score: d.v[j],
+        }),
+      )
+      .join(""),
+    ingredients: ingredients(d),
+    glass: d.g[0],
+    ice: d.g[1],
+    slug: d.slug,
+    similar: matches(d)
+      .slice(0, 4)
+      .map((a) =>
+        card(
+          a,
+          (shared(d.t, a.t).join(" · ") || "비슷한 맛의 균형") +
+            " / " +
+            items[menuKeys[a.i]],
+        ),
+      )
+      .join(""),
+  });
 }

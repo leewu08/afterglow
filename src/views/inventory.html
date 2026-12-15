@@ -1,0 +1,15 @@
+<section class=stock>
+  <div class=row>
+    <h1>내 홈바</h1>{{{editAction}}}
+  </div>
+{{{mixAction}}}
+  <div class=stocktop>
+    <div class=row><span id=total aria-live=polite></span>{{{saveAction}}}</div>
+{{{tabs}}}
+    <input type=search id=bagq placeholder="{{placeholder}}" oninput="bagSearch=this.value;bagList()">
+  </div>
+{{{rack}}}
+  <p class=pricehelp>{{hint}}</p>
+  <div id=bags></div>
+{{{bulk}}}
+</section>

@@ -1,0 +1,20 @@
+<div class=mixBoard>
+  <div class=mSide>
+    <div class=mScene id=mixView></div>
+    <div class=mMethods>{{{methods}}}
+      <button class="{{iceClass}}" aria-pressed="{{ice}}" onclick="labAction(3)">❄ 얼음</button>
+    </div>
+    <p id=mixCaution hidden>탄산 재료는 셰이크가 끝난 뒤 잔에 따로 넣어.</p>
+    <div id=mixLines></div>
+    <div class=row>
+      <button class=chip onclick="newMix()">비우기</button>
+      <button class=primary id=mixGo onclick="mixFinish()"></button>
+    </div>
+  </div>
+  <div class=mSide>
+    <div class=row><b>내 재료 · {{stockCount}}종</b>
+      <input type=search aria-label="보유 재료 찾기" placeholder="재료 찾기" value="{{{search}}}" oninput="mixFilter=this.value;mixStock()">
+    </div>
+    <div id=mixStock></div>
+  </div>
+</div>

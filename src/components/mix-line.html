@@ -1,0 +1,6 @@
+<div class=mLine><span style="border-left:3px solid {{color}}">{{{name}}}</span>
+  <button onclick="adjustMix({{index}},-1)" {{disabled}}>−</button>
+  <input type=number step=".1" min=".1" max="999" aria-label="{{{name}}} 분량" value="{{amount}}" oninput="if(this.valueAsNumber>0){mix[{{index}}].a=Math.max(.1,Math.min(999,Math.round(this.valueAsNumber*10)/10));document.getElementById('mixView').innerHTML=mixGlass()}" onblur="this.value=mix[{{index}}]?.a||1" ><small>{{unit}}</small>
+  <button onclick="adjustMix({{index}},1)">＋</button>
+  <button aria-label="빼기" onclick="adjustMix({{index}},null)">×</button>
+</div>

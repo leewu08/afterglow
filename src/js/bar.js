@@ -1,7 +1,7 @@
 let barMode = true;
 const inRoom = () => page === 2 && barMode && !draft && !layout;
 function barHome() {
-  return `<div class="barActions"><button onclick="go(2)">☰　재료 ${S.bag.length}</button><button onclick="arrange()">배치 편집</button><button onclick="editBag()">＋ 재료 추가</button></div><div id="rack"></div>`;
+  return view("views/bar", { stockCount: S.bag.length });
 }
 function defaultCase() {
   const keys = fitted()
@@ -25,7 +25,20 @@ function cooler(keys) {
       ids.filter((k) => keys.includes(k)),
     ),
   ];
-  return `<div class="storeGrid coldRack">${order.map((k) => `<button data-item="${k}" title="${displayItem(k)}" aria-label="${displayItem(k)}" aria-pressed="false" onclick="inspectStored(this)">${graphic(k)}</button>`).join("")}${"<i></i>".repeat(Math.max(28, Math.ceil(keys.length / 7) * 7) - keys.length)}</div><div class="bins"><i></i><i></i></div>`;
+  return view("views/fridge", {
+    bottles: order
+      .map((k) =>
+        view("components/fridge-item", {
+          id: k,
+          label: displayItem(k),
+          icon: graphic(k),
+        }),
+      )
+      .join(""),
+    emptySlots: "<i></i>".repeat(
+      Math.max(28, Math.ceil(keys.length / 7) * 7) - keys.length,
+    ),
+  });
 }
 const dockIcons = [
   "M4 4h16L12 13zM12 13v7M7 20h10",
@@ -36,9 +49,13 @@ const dockIcons = [
 ];
 function dock() {
   return [2, 8, 0, 1, 3]
-    .map(
-      (id, i) =>
-        `<button class="${(inRoom() ? 8 : page) === id ? "on" : ""}" onclick="go(${id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${dockIcons[id === 8 ? 4 : id]}"/></svg>${["재료", "바", "추천", "도감", "기록"][i]}</button>`,
+    .map((id, i) =>
+      view("components/nav-button", {
+        active: (inRoom() ? 8 : page) === id ? "on" : "",
+        id,
+        icon: dockIcons[id === 8 ? 4 : id],
+        label: ["재료", "바", "추천", "도감", "기록"][i],
+      }),
     )
     .join("");
 }

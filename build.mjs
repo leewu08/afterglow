@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Script } from "node:vm";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -18,6 +18,7 @@ const styles = [
 ];
 // 기존 인라인 이벤트 핸들러가 참조하는 함수의 이름과 초기화 순서를 유지한다.
 const scripts = [
+  "view",
   "state",
   "groups",
   "matching",
@@ -92,6 +93,21 @@ export function compileData(ingredients, recipes) {
   );
   return { items, D };
 }
+export function loadTemplates() {
+  const templates = {};
+  for (const dir of ["views", "components"]) {
+    for (const name of readdirSync(file("src/" + dir)).sort()) {
+      if (!name.endsWith(".html")) continue;
+      const key = dir + "/" + name.slice(0, -5);
+      const html = read("src/" + key + ".html").trim();
+      const rest = html.replace(/\{\{\{\w+\}\}\}|\{\{\w+\}\}/g, "");
+      if (!html || rest.includes("{{") || rest.includes("}}"))
+        throw Error("템플릿 형식 오류 " + key);
+      templates[key] = html;
+    }
+  }
+  return templates;
+}
 export function build() {
   const version = JSON.parse(read("package.json")).version;
   const data = compileData(
@@ -108,12 +124,19 @@ export function build() {
   const css = styles
     .map((name) => read("src/styles/" + name + ".css"))
     .join("\n");
+  const templates = loadTemplates();
   const js = [
+    "const templates = " +
+      JSON.stringify(templates).replaceAll("<", "\\u003c") +
+      ";",
     boot,
     ...scripts.map(
       (name) => "// src/js/" + name + ".js\n" + read("src/js/" + name + ".js"),
     ),
   ].join("\n;\n");
+  for (const [, key] of js.matchAll(/\bview\(\s*["']([^"']+)["']/g)) {
+    if (!Object.hasOwn(templates, key)) throw Error("템플릿 없음 " + key);
+  }
   new Script(js);
   if (/<\/script/i.test(js) || /<\/style/i.test(css))
     throw Error("닫는 태그 확인 필요");
