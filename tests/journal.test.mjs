@@ -46,3 +46,20 @@ test("잔 수와 액량 온스, 소량 단위 환산", () => {
     "90 ml,1바스푼,6~8조각,2.03 oz",
   );
 });
+
+test("카메라 입력만 후면 촬영을 요청하고 앨범은 일반 파일 선택 유지",()=>{
+ const html=readFileSync(new URL("../src/components/tasting-editor.html",import.meta.url),"utf8");
+ assert.match(html,/<input[^>]*name=camera[^>]*capture=environment/);
+ assert.doesNotMatch(html.match(/<input[^>]*name=album[^>]*>/)[0],/capture/);
+});
+test("사진 저장소 사용 불가 시 브라우저 대체 저장과 삭제",async()=>{
+ const result=await run(`(async()=>{
+ const m=new Map();
+ localStorage.getItem=k=>m.get(k);localStorage.setItem=(k,v)=>m.set(k,v);localStorage.removeItem=k=>m.delete(k);
+ await photoStore("put","photo","jpeg");
+ const value=await photoStore("get","photo");
+ await photoStore("delete","photo").catch(()=>{});
+ return value==="jpeg" && m.size===0;
+ })()`);
+ assert.equal(result,true);
+});

@@ -52,7 +52,22 @@ function journal(i) {
 }
 // 사진은 localStorage 용량을 소모하지 않도록 별도 저장한다.
 let photoDB;
-function photoStore(method, key, value) {
+async function photoStore(method, key, value) {
+  const fallback = "afterglow-photo:" + key;
+  if (method === "get") {
+    const local = localStorage.getItem(fallback);
+    if (local) return local;
+  }
+  if (method === "delete") localStorage.removeItem(fallback);
+  try {
+    return await indexedPhoto(method, key, value);
+  } catch (error) {
+    photoDB = undefined;
+    if (method !== "put") throw error;
+    localStorage.setItem(fallback, value);
+  }
+}
+function indexedPhoto(method, key, value) {
   if (!photoDB)
     photoDB = new Promise((resolve, reject) => {
       const req = indexedDB.open("afterglow-photos", 1);
@@ -76,13 +91,25 @@ function photoStore(method, key, value) {
   );
 }
 async function resizePhoto(file) {
-  const bitmap = await createImageBitmap(file);
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    bitmap = new Image();
+    const url = URL.createObjectURL(file);
+    try {
+      bitmap.src = url;
+      await bitmap.decode();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
   const scale = Math.min(1, 1440 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));
   canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
+  bitmap.close?.();
   return canvas.toDataURL("image/jpeg", 0.85);
 }
 function hydratePhotos() {
@@ -95,8 +122,15 @@ function hydratePhotos() {
         img.alt = "시음 사진 확대";
         button.replaceChildren(img);
         button.disabled = false;
-        button.onclick = () =>
-          recipeDialog("시음 사진", "").append(img.cloneNode());
+        button.onclick = () => {
+          const box = recipeDialog("시음 사진", "");
+          const link = document.createElement("a");
+          link.className = "photoExport";
+          link.href = url;
+          link.download = "Afterglow-" + button.dataset.photo + ".jpg";
+          link.textContent = "기기에 사진 저장";
+          box.append(img.cloneNode(), link);
+        };
       })
       .catch(() => (button.textContent = "사진을 불러올 수 없어요."));
   }
@@ -111,7 +145,8 @@ function saveNotes(i, rows) {
 }
 function editTasting(id, source) {
   const i = idx;
-  const original = S.notes?.[i]?.find((n) => n.id === id);
+  let original = S.notes?.[i]?.find((n) => n.id === id);
+  id ||= journalId();
   const modal = recipeDialog(
     original ? "시음 노트 수정" : "시음 노트",
     view("components/tasting-editor"),
@@ -149,45 +184,60 @@ function editTasting(id, source) {
     generation++;
     photo = pending = "";
     show("");
-    submit.disabled = false;
-    status.textContent = "";
+    status.textContent =
+      "사진을 빼려면 메모와 함께 저장하거나 기록을 삭제해 주세요.";
   };
-  for (const input of [fields.album, fields.camera])
-    input.onchange = async () => {
+  let busy = false;
+  function lock(yes) {
+    busy = yes;
+    for (const el of modal.querySelectorAll("button,input,textarea"))
+      el.disabled = yes;
+  }
+  modal.oncancel = (e) => {
+    if (busy) e.preventDefault();
+  };
+  async function attach(file) {
+    if (!file || busy) return;
+    generation++;
+    lock(true);
+    status.textContent = "사진을 저장하고 있어요…";
+    try {
+      pending = await resizePhoto(file);
+      show(pending);
+      await commit(false, true);
+    } catch {
+      status.textContent =
+        "사진을 처리할 수 없어요. JPG 또는 PNG로 다시 시도해 주세요.";
+    } finally {
+      lock(false);
+    }
+  }
+  for (const input of [fields.album, fields.camera]) {
+    input.onchange = () => {
       const file = input.files[0];
-      if (!file) return;
       input.value = "";
-      const ticket = ++generation;
-      submit.disabled = true;
-      status.textContent = "사진을 준비하고 있어요…";
-      try {
-        const url = await resizePhoto(file);
-        if (ticket !== generation) return;
-        pending = url;
-        show(url);
-        status.textContent = "";
-      } catch {
-        if (ticket === generation)
-          status.textContent =
-            "사진을 읽지 못했어요. JPG나 PNG 파일을 선택해 주세요.";
-      } finally {
-        if (ticket === generation) submit.disabled = false;
-      }
+      attach(file);
     };
-  async function commit(deleting) {
+  }
+  const shoot = bindCamera(form, attach);
+  async function commit(deleting, auto = false) {
+    if (!deleting && !fields.day.value) {
+      status.textContent = "날짜를 입력한 뒤 노트 저장을 눌러 주세요.";
+      return;
+    }
     const text = fields.message.value.trim();
     if (!deleting && !text && !pending && !photo) {
       status.textContent = "메시지를 쓰거나 사진을 추가해 주세요.";
       return;
     }
-    submit.disabled = erase.disabled = true;
+    lock(true);
     const newKey = pending && !deleting ? journalId() : "";
     try {
       if (newKey) await photoStore("put", newKey, pending);
       const rows = (S.notes?.[i] || []).filter((n) => n.id !== id);
       if (!deleting)
         rows.unshift({
-          id: id || journalId(),
+          id,
           day: fields.day.value,
           text,
           photo: newKey || photo,
@@ -198,12 +248,18 @@ function editTasting(id, source) {
       if (newKey) photoStore("delete", newKey).catch(() => {});
       status.textContent =
         "저장하지 못했어요. 브라우저 저장 공간과 권한을 확인해 주세요.";
-      submit.disabled = erase.disabled = false;
+      lock(false);
       return;
     }
     if (original?.photo && (newKey || deleting || !photo))
       photoStore("delete", original.photo).catch(() => {});
-    modal.close();
+    if (auto) {
+      original = S.notes[i].find((n) => n.id === id);
+      photo = original.photo;
+      pending = "";
+      erase.hidden = false;
+      status.textContent = "사진 저장 완료 · 창을 닫아도 사진이 남아요.";
+    } else modal.close();
     if (page === 4 && idx === i) {
       const y = scrollY;
       render();
@@ -218,7 +274,8 @@ function editTasting(id, source) {
   erase.onclick = () => {
     if (confirm("이 시음 노트와 첨부 사진을 삭제할까요?")) commit(true);
   };
-  if (source) fields[source].click();
+  if (source === "camera") shoot();
+  else if (source === "album") fields.album.click();
   else fields.message.focus();
 }
 function journalId() {

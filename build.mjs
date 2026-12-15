@@ -39,6 +39,7 @@ const scripts = [
   "mix",
   "bar",
   "journal",
+  "camera",
   "recipe-tools",
   "app",
 ];

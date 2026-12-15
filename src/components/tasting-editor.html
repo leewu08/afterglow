@@ -4,12 +4,13 @@
   <input hidden type=file name=camera accept="image/*" capture=environment>
   <input hidden type=file name=album accept="image/*">
   <div class=photoTools>
-    <button type=button onclick="this.form.elements.camera.click()">＋ 촬영</button>
+    <button type=button id="takePhoto">＋ 촬영</button>
     <button type=button onclick="this.form.elements.album.click()">＋ 앨범</button>
     <button type=button hidden id=removePhoto>사진 빼기</button>
   </div>
+  <button type=button class=liveAlternative hidden>카메라 앱이 안 열리면 여기서 직접 촬영</button>
   <img hidden id=photoPreview alt="첨부할 사진">
-  <small>사진과 메모는 이 브라우저에만 저장돼요.</small>
+  <small>사진을 추가하면 이 브라우저에 자동 저장돼요. 메모 변경 후에는 노트 저장을 눌러 주세요.</small>
   <p class=notice role=status></p>
   <div class=row><button type=button id=eraseNote hidden>기록 삭제</button><button class=primary type=submit>노트 저장</button></div>
 </form>
