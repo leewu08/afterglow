@@ -2,5 +2,9 @@
   <button onclick="go(2)">{{barName}} · {{stockCount}} ▾</button>
   <button onclick="arrange()">바 꾸미기</button>
   <button onclick="editBag()">＋ 재료 추가</button>
+  <div class="storeNav" role="group" aria-label="보관함 바로가기">
+    <button onclick="openStorage('fridge')" aria-haspopup="dialog">냉장고 <b data-zone="fridge">{{cold}}</b></button>
+    <button onclick="openStorage('pantry')" aria-haspopup="dialog">수납장 <b data-zone="pantry">{{dry}}</b></button>
+  </div>
 </div>
 <div id="rack"></div>

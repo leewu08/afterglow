@@ -7,12 +7,8 @@ function lowerBar() {
   });
 }
 function workUnits() {
-  const cold = storedIn("fridge").length;
   return view("components/work-units", {
     lock: layout ? "disabled" : "",
-    cold,
-    coldDisplay: String(cold).padStart(2, "0"),
-    dry: storedIn("pantry").length,
     count: available(S.bag),
   });
 }

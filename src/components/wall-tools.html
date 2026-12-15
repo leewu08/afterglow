@@ -12,6 +12,7 @@
 </div>
 <div class="pTools decorActions">
   <button onclick="pickDecor()">＋ 장식 추가</button>
-  <button onclick="removeDecor()" {{remove}}>장식 삭제</button>
+  {{{extraAction}}}
+  <button onclick="shelfPicker()">{{shelfAction}}</button>
   <output id=pieceSize aria-label="가로 크기"></output>
 </div>

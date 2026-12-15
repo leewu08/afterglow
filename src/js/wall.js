@@ -30,7 +30,7 @@ function wallPreset(n) {
 }
 const workKeys = ["fridge", "pantry", "menu", "counter"];
 function fixedFunction(key) {
-  return key === "cabinet" || workKeys.includes(key);
+  return ["cabinet", "menu", "counter"].includes(key) || key.startsWith("out_");
 }
 function workDefaults(r) {
   const y = upperHeight(r);
@@ -44,6 +44,7 @@ function workDefaults(r) {
 }
 function prepareWall(r) {
   r.wall ??= wallPreset(0);
+  prepareLights(r);
   const defaults = workDefaults(r);
   for (const key of workKeys) r.wall[key] ??= defaults[key];
   return r;
@@ -56,7 +57,9 @@ function upperHeight(r) {
 }
 function fitWall(r, key) {
   const o = r.wall[key],
-    [, min, max] = wallItems[key] || ["장식", 65, 450],
+    [, min, max] =
+      wallItems[key] ||
+      (key.startsWith("pendant") ? ["펜던트", 85, 320] : ["장식", 65, 450]),
     height = wallHeight(r);
   o.w = clampRoom(
     o.w,
@@ -69,15 +72,15 @@ function fitWall(r, key) {
   const ratio =
     {
       cabinet: r.height / 720,
-      fridge: 0.78,
-      pantry: 0.78,
+      fridge: o.tall ? 1.48 : 0.78,
+      pantry: o.tall ? 1.48 : 0.78,
       menu: 0.78,
       counter: 0.165,
       window: 48 / 180,
       logo: 0.17,
       lamp: 1.2,
       plant: 1.2,
-    }[key] ?? 1;
+    }[key] ?? (key.startsWith("pendant") ? 0.6 : 1);
   o.x = clampRoom(Math.round(o.x), -wallOrigin, wallSpan - wallOrigin - o.w);
   o.y = clampRoom(Math.round(o.y), 0, Math.floor(height - o.w * ratio));
 }
@@ -94,6 +97,8 @@ function placeWall(r) {
       o = r.wall[key];
     fitWall(r, key);
     el.hidden = o.hidden || (key === "window" && !r.theme);
+    if (key.startsWith("pendant"))
+      el.style.setProperty("--cord", (100 * o.y) / o.w + "cqw");
     el.style.left = ((o.x + wallOrigin) * 100) / wallSpan + "%";
     el.style.top = (o.y / wallHeight(r)) * 100 + "%";
     el.style.width = (o.w * 100) / wallSpan + "%";
@@ -123,11 +128,15 @@ function wallScene(r) {
     span: wallSpan,
     decor: renderDecor(r),
     wings: view("components/back-bar"),
-    units: workUnits(),
+    units: displayCase("fridge", r) + displayCase("pantry", r) + workUnits(),
+    pendants: drawPendants(r),
+    loose: drawLoose(r),
     caseHeight: r.height,
     theme: r.theme,
     variant: r.parts.some((p) => p.zone === -2) ? "standard" : "",
-    pieces: r.parts.map((o, i) => roomPiece(o, r.height, i)).join(""),
+    pieces: insideParts(r)
+      .map((o, i) => roomPiece(o, r.height, i))
+      .join(""),
     lamp: pieceFace({ type: "lamp" }),
     plant: pieceFace({ type: "plant" }),
     counter: lowerBar(),
@@ -146,7 +155,11 @@ function switchEdit(wall) {
   scrollTo(0, 0);
 }
 function wallTools() {
-  if (!layout.wall[wallKey] || (wallKey === "window" && !layout.theme))
+  if (
+    !layout.wall[wallKey] ||
+    !lightVisible(layout, wallKey) ||
+    (wallKey === "window" && !layout.theme)
+  )
     wallKey = "cabinet";
   const options = (entries, key) =>
     entries
@@ -169,6 +182,17 @@ function wallTools() {
     objects: options(
       Object.entries(wallItems)
         .concat(
+          pendants
+            .filter((k) => lightVisible(layout, k))
+            .map((k) => [k, ["펜던트 " + k.slice(-1)]]),
+        )
+        .concat(
+          outsideParts(layout).map((p) => [
+            "out_" + p.id,
+            ["꺼냄 · " + partLabel(p)],
+          ]),
+        )
+        .concat(
           decorKeys(layout).map((k) => [
             k,
             [decorCatalog[layout.wall[k].kind][0] + " " + k.slice(5)],
@@ -181,7 +205,16 @@ function wallTools() {
         ]),
       wallKey,
     ),
-    remove: decorKeys(layout).includes(wallKey) ? "" : "disabled",
+    shelfAction: wallKey.startsWith("out_")
+      ? "진열장에 넣기"
+      : "진열장에서 꺼내기",
+    extraAction: ["fridge", "pantry"].includes(wallKey)
+      ? '<button onclick="wallChange(&quot;shape&quot;)">' +
+        (layout.wall[wallKey].tall ? "2단으로" : "4단으로") +
+        "</button>"
+      : '<button onclick="removeDecor()" ' +
+        (decorKeys(layout).includes(wallKey) ? "" : "disabled") +
+        ">장식 삭제</button>",
     disabled: fixedFunction(wallKey) ? "disabled" : "",
     toggle: layout.wall[wallKey].hidden ? "표시" : "숨김",
   });
@@ -196,6 +229,11 @@ function wallChange(action, value) {
   if (!layout || !editingWall) return;
   remember();
   const o = layout.wall[wallKey];
+  if (action === "shape" && ["fridge", "pantry"].includes(wallKey)) {
+    o.y += Math.round((o.tall ? 0.7 : -0.7) * o.w);
+    o.tall = !o.tall;
+    o.hidden = false;
+  }
   if (action === "theme") layout.theme = value;
   if (action === "preset") {
     Object.assign(layout.wall, wallPreset(value));

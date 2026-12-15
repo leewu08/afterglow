@@ -23,7 +23,9 @@ function cabinetContent(scene) {
   const stage = view("components/room", {
     theme: r.theme,
     height: r.height,
-    pieces: r.parts.map((o, i) => roomPiece(o, r.height, i)).join(""),
+    pieces: insideParts(r)
+      .map((o, i) => roomPiece(o, r.height, i))
+      .join(""),
   });
   const foot = layout
     ? view("components/room-actions", {})
@@ -186,6 +188,8 @@ for (const t of ["pointercancel", "lostpointercapture"])
 window.addEventListener("blur", resetDrag);
 function rack() {
   stopCarry();
+  for (const count of document.querySelectorAll(".storeNav [data-zone]"))
+    count.textContent = storedIn(count.dataset.zone).length;
   if (draft && storageFilter) return;
   let host = $("#rack");
   if (!host) return;

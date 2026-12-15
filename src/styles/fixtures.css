@@ -1,0 +1,274 @@
+.barActions .storeNav {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.barActions .storeNav button {
+  margin: 0;
+  font-size: 12px;
+  border: 1px solid #ffffff24;
+  padding: 7px 10px;
+}
+.storeNav b {
+  color: #80e5da;
+}
+@media (orientation: portrait) and (max-width: 590px) {
+  .atBar .barActions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 5px;
+    padding: 7px 0;
+  }
+  .atBar .barActions > button:first-child {
+    grid-column: 1/2;
+    width: 100%;
+    text-align: left;
+  }
+  .atBar .barActions .storeNav {
+    grid-column: 2/4;
+    grid-row: 1;
+    justify-content: end;
+  }
+  .atBar .barActions > button:nth-child(2) {
+    grid-column: 2;
+  }
+  .atBar .barActions > button {
+    padding: 6px 10px;
+  }
+}
+.backWall .displayCase {
+  aspect-ratio: 100/78;
+  isolation: isolate;
+}
+.caseBody {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 19% 70% 11%;
+  padding: 0 5%;
+  background: linear-gradient(105deg, #deefff, #8fa9b6 38%, #566e84 95%);
+  box-shadow:
+    inset 0 0 0 1cqw #263641,
+    0 2cqw 3cqw #0006;
+  pointer-events: auto;
+}
+.pantry .caseBody {
+  background: repeating-linear-gradient(
+    90deg,
+    #915332 0 3cqw,
+    #935b35 3cqw 7cqw
+  );
+  box-shadow:
+    inset 0 0 0 1.3cqw #422519,
+    0 2cqw 3cqw #0006;
+}
+.caseTrim {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9cqw;
+  font-weight: 800;
+  color: #172733;
+  line-height: 1;
+}
+.pantry .caseTrim {
+  color: #fff1cb;
+}
+.caseTrim b {
+  font: bold 9cqw monospace;
+  background: #15222e;
+  color: #80f9e1;
+  padding: 0 3cqw;
+}
+.pantry .caseTrim b {
+  background: #452216;
+  color: #ffd889;
+}
+.glassBay {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  min-height: 0;
+  position: relative;
+  background: linear-gradient(#99e1eb, #346889);
+  box-shadow: inset 0 0 0 1.5cqw #293346;
+}
+.pantry .glassBay {
+  background: linear-gradient(#321d1c, #6a3721);
+  box-shadow: inset 0 0 0 1.5cqw #381910;
+}
+.fridge .glassBay:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    114deg,
+    #beefff0a 19%,
+    #ffffff3d 19% 26%,
+    transparent 26% 32%,
+    #ffffff25 32% 35%,
+    transparent 35%
+  );
+  border-top: 1cqw solid #e5ffff;
+}
+.caseShelf {
+  display: flex;
+  align-items: end;
+  justify-content: start;
+  border-bottom: 2cqw solid #bee5ed;
+  min-height: 0;
+  padding: 0 3%;
+}
+.pantry .caseShelf {
+  border-color: #c3874a;
+}
+.caseShelf > span {
+  width: 20%;
+  height: 94%;
+}
+.caseShelf .miniArt,
+.backWall .caseShelf .miniArt svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+}
+.caseFoot {
+  margin: 2cqw auto;
+  width: 66%;
+  background: repeating-linear-gradient(
+    90deg,
+    #18202b 0 2cqw,
+    #c2d3dc 2cqw 3cqw
+  );
+}
+.pantry .caseFoot {
+  width: 28%;
+  background: #f6b363;
+}
+.wallPreview .backWall [data-piece] *:not(.sizeGrip) {
+  pointer-events: none !important;
+}
+.wallPreview .backWall [data-piece]:not([hidden]) {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.wallPreview .backWall .wallPicked > .sizeGrip {
+  width: clamp(17px, 26cqw, 30px);
+  height: clamp(17px, 26cqw, 30px);
+  font-size: 15px;
+}
+.ceilingLight {
+  aspect-ratio: 20/12;
+  color: var(--light, #ffda88);
+}
+.ceilingLight i {
+  position: absolute;
+  bottom: 98%;
+  height: var(--cord);
+  left: 49%;
+  width: 4%;
+  background: var(--frame, #775a36);
+  pointer-events: none;
+}
+.ceilingLight svg {
+  filter: drop-shadow(0 0 4cqw var(--edge, #ffc667));
+}
+.ceilingLight:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: 92%;
+  left: -110%;
+  width: 320%;
+  height: 560%;
+  clip-path: polygon(37% 0, 63% 0, 100% 100%, 0 100%);
+  background: linear-gradient(currentColor, transparent);
+  opacity: 0.15;
+}
+.shelfPicker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.shelfPicker button {
+  display: grid;
+  justify-items: center;
+  padding: 8px 3px;
+  border-radius: 6px;
+  background: #100e1e;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.shelfPicker i {
+  width: 42px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+}
+.shelfPicker svg,
+.shelfPicker .miniArt {
+  width: 100%;
+  height: 100%;
+}
+.looseItem {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  opacity: 1;
+}
+.looseItem.selectable {
+  pointer-events: auto;
+}
+.looseItem .miniArt,
+.looseItem .miniArt svg,
+.looseItem > svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
+.looseItem .neon,
+.shelfPicker .neon {
+  font-size: 12cqw !important;
+}
+.shelfPicker i {
+  container-type: inline-size;
+}
+.wallPreview .wallPicked {
+  z-index: 100;
+}
+.backWall .caseBody.dropReady {
+  outline: 2px dashed #7bfce7;
+}
+.backWall .caseBody.dropOver {
+  outline: 3px solid #fff19d;
+}
+.backWall .displayCase.tall {
+  aspect-ratio: 100/148;
+}
+.tall .caseBody {
+  grid-template-rows: 12% 79% 9%;
+}
+.tall .glassBay {
+  grid-template-rows: repeat(4, 1fr);
+}
+.tall .caseFoot {
+  margin: 4cqw auto;
+}
+.fridge .glassBay:before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 38%;
+  height: 24%;
+  width: 3cqw;
+  background: #cbe8f3;
+  box-shadow: -1cqw 1cqw #283346;
+}
+.wallPreview .wallPicked > .sizeGrip {
+  line-height: 1;
+}

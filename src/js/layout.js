@@ -301,7 +301,8 @@ function toolsRoom() {
     plant: button("plant", "화분"),
     lamp: button("lamp", "조명"),
     sign: button("sign", "간판"),
-    options: layout.parts
+    outside: o && o.type !== "board" ? "" : "disabled",
+    options: insideParts(layout)
       .map(
         (p, i) =>
           `<option value="${p.id}" ${p.id === held ? "selected" : ""}>${p.type === "stock" ? displayItem(p.k) : furniture[p.type] + " " + (i + 1)}</option>`,

@@ -35,15 +35,6 @@ function drawInterior() {
       rect(x + 2, 0, 1, 48, "#7e3530");
       rect(x + 5, 0, 1, 48, "#1a1017");
     }
-    for (const x of [20, 160]) {
-      rect(x - 1, 0, 2, 16, "#150f18");
-      for (let i = 0; i < 21; i++)
-        rect(x - 9 - i, 20 + i, 19 + 2 * i, 1, "#ff8f282e");
-      for (let i = 0; i < 7; i++)
-        rect(x - 3 - i, 13 + i, 7 + 2 * i, 1, i % 2 ? "#a24c27" : "#c77732");
-      rect(x - 10, 20, 21, 2, "#ffcb70");
-      rect(x - 5, 22, 11, 2, "#fff5b8");
-    }
     rect(47, 5, 86, 36, "#ab6539");
     rect(48, 6, 84, 34, "#27131b");
     for (const x of [67, 112]) {

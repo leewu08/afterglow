@@ -3,6 +3,8 @@ const inRoom = () => page === 2 && barMode && !draft && !layout;
 function barHome() {
   return view("views/bar", {
     stockCount: S.bag.length,
+    cold: storedIn("fridge").length,
+    dry: storedIn("pantry").length,
     barName: activeBar().name,
   });
 }

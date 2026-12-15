@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-const code = ["layout", "wall"]
+const code = ["layout", "wall", "fixtures"]
   .map((name) =>
     readFileSync(new URL("../src/js/" + name + ".js", import.meta.url), "utf8"),
   )
@@ -71,13 +71,13 @@ test("기존 방의 배치와 장식을 보존하고 작업 가구만 초기화"
     const saved=JSON.stringify(r.wall);
     prepareWall(r);
     const clone=JSON.parse(JSON.stringify(r.wall));
-    for(const k of workKeys) delete clone[k];
+    for(const k of [...workKeys,...pendants]) delete clone[k];
     const before=r.wall.pantry.x;
     r.wall.fridge.x=-700;
     r.wall.counter.w=2050;
     prepareWall(r);
     JSON.stringify(clone)===saved && r.wall.fridge.x===-700 && r.wall.pantry.x===before &&
-    r.wall.counter.w===2050 && workKeys.every(k=>fixedFunction(k))
+    r.wall.counter.w===2050 && fixedFunction("counter") && !fixedFunction("fridge")
   `),
   );
 });
@@ -91,6 +91,39 @@ test("작업 가구는 이동과 확대 후에도 방 안에 유지", () => {
       fitWall(r,k);
       return o.x+o.w===2000 && o.y+o.w*(k==="counter"?.165:.78)<=wallHeight(r);
     })
+  `),
+  );
+});
+test("펜던트별 좌표를 보존하고 월넛 테마 전용 조명을 구분", () => {
+  assert.ok(
+    run(`
+    const r=prepareWall({height:701,theme:1});
+    r.wall.pendant2.x=763;
+    prepareWall(r);
+    const jazz=pendants.filter(k=>lightVisible(r,k)).length;
+    r.theme=0;
+    r.wall.pendant2.x===763 && r.wall.pendant1.x!==763 && jazz===6 &&
+      pendants.filter(k=>lightVisible(r,k)).length===4
+  `),
+  );
+});
+test("꺼낸 병과 소품은 선반에 중복 표시하지 않고 제자리에 복원", () => {
+  assert.ok(
+    run(`
+    const r={parts:[{id:"i5",type:"stock",x:123},{id:"light",type:"lamp"},{id:"b",type:"board"}],wall:{out_i5:{x:-450},out_light:{x:75}}};
+    if(insideParts(r).length!==1 || outsideParts(r).length!==2)throw Error();
+    delete r.wall.out_i5;
+    insideParts(r)[0].x===123 && outsideParts(r).length===1
+  `),
+  );
+});
+test("4단 가구의 전체 높이가 벽에 들어오도록 조정", () => {
+  assert.ok(
+    run(`
+    const r=prepareWall({height:701});
+    const o=r.wall.fridge;
+    o.tall=true;o.y=1900;fitWall(r,"fridge");
+    o.y+o.w*1.48<=wallHeight(r)
   `),
   );
 });
