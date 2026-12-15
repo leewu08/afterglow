@@ -145,6 +145,7 @@ function updateTotals() {
     diff = n - available(draft && bagUndo ? bagUndo : S.bag);
   $("#total").innerHTML =
     `보유 <b>${bag.length}개</b>　·　제작 가능 <b>${n}종</b> ${diff ? "(" + (diff > 0 ? "+" : "") + diff + ")" : ""}`;
+  renderStockRecipes();
   if (draft)
     for (let i of order) {
       let el = $("#cnt" + i);
@@ -377,3 +378,29 @@ function bagList() {
 }
 let bottleKey = -1;
 const alcohol = new Set([0, 1, 5].flatMap((i) => groups[i][1]));
+
+// 기존 매칭 판정 그대로 사용: 허용 대체와 하위 분류를 별도로 재분류하지 않는다.
+function stockRecipeGroups(recipes = D) {
+  const ready = [], near = [];
+  for (const d of recipes) {
+    const missing = miss(d);
+    if (!missing.length) ready.push(d);
+    else if (missing.length === 1) near.push({ d, key: missing[0] });
+  }
+  return { ready, near };
+}
+let stockRecipeTab = 0;
+function setStockRecipeTab(tab) {
+  stockRecipeTab = tab;
+  renderStockRecipes();
+}
+function renderStockRecipes() {
+  const host = $("#stockRecipePanel");
+  if (!host) return;
+  const {ready, near} = stockRecipeGroups();
+  const rows = stockRecipeTab ? near : ready.map(d => ({d}));
+  const list = rows.map(({d,key}) => `<button class="stockRecipeRow" onclick="openD(${d.i})"><span class="stockRecipeName">${escapeText(d.n)}<small>${escapeText(key === undefined ? d.k.map(k => items[k]).join(" · ") : "부족: " + items[key])}</small></span><span aria-hidden="true">›</span></button>`).join("");
+  const scroll = host.querySelector(".stockRecipeList")?.scrollTop || 0;
+  host.innerHTML = `<header class="stockRecipeHead"><div><small>MY MENU</small><h2>지금 만들 수 있는 칵테일</h2></div><strong>${ready.length}<small>종</small></strong></header><div class="stockRecipeTabs"><button aria-pressed="${stockRecipeTab===0}" onclick="setStockRecipeTab(0)">제조 가능 <b>${ready.length}</b></button><button aria-pressed="${stockRecipeTab===1}" onclick="setStockRecipeTab(1)">하나만 더 <b>${near.length}</b></button></div><div class="stockRecipeList">${list || '<p class="stockRecipeEmpty">'+(stockRecipeTab ? '재료 하나만 부족한 칵테일이 없어요.' : '재료를 추가하면 제조 가능한 칵테일이 표시돼요.')+'</p>'}</div>`;
+  host.querySelector(".stockRecipeList").scrollTop = scroll;
+}

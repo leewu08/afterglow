@@ -1,5 +1,7 @@
 function bar() {
   return view("views/inventory", {
+    mode: draft ? "stockEditing" : "stockDashboard",
+    recommendations: draft ? "" : `<aside class="stockRecipes" aria-label="현재 재고로 만들 수 있는 칵테일"><div id="stockRecipePanel"></div></aside>`,
     heading: draft
       ? "<h1>재료 편집</h1>"
       : '<button class=barSelect onclick="openBars()"><small>STOCK　/　바 관리</small><strong>' +

@@ -1,8 +1,10 @@
-<section class=stock>
+<section class="stock {{{mode}}}">
   <div class="row stockHead">
     {{{heading}}}
     {{{editAction}}}
   </div>
+  <div class=stockWorkspace>
+  <div class=stockInventory>
   <div class=stocktop>
     <div class=row><span id=total aria-live=polite></span>{{{saveAction}}}</div>
     <input type=search id=bagq aria-label="재료 검색" placeholder="{{placeholder}}" oninput="bagSearch=this.value;bagList()">
@@ -13,4 +15,7 @@
   <div id=bags></div>
   {{{bulk}}}
   {{{mixAction}}}
+  </div>
+  {{{recommendations}}}
+  </div>
 </section>

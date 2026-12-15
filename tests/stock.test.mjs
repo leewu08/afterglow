@@ -76,3 +76,10 @@ test("기존 배경을 읽고 바별 인테리어를 독립 유지", () => {
   `),
   );
 });
+test('STOCK 메뉴는 기존 부족 재료 판정에 따라 제조 가능과 하나만 더를 분리', () => {
+  const source = readFileSync(new URL('../src/js/inventory.js', import.meta.url), 'utf8');
+  const fn = source.slice(source.indexOf('function stockRecipeGroups('), source.indexOf('let stockRecipeTab'));
+  assert.ok(runInNewContext(fn + `\nconst result=stockRecipeGroups(); result.ready.length===1 && result.ready[0].i===0 && result.near.length===1 && result.near[0].key===2`, {
+    D:[{i:0,k:[1]},{i:1,k:[1,2]},{i:2,k:[2,3]}], miss:d=>d.k.filter(k=>k!==1)
+  }));
+});

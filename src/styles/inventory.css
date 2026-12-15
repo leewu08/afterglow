@@ -328,3 +328,25 @@ body .box.bottlePopup { position: fixed; z-index: 1000; margin: 0; width: min(34
 
 #bags .flatStock { display: block; }
 #bags .flatStock.selecting > button { width: 100%; border-bottom: 1px solid #302943; }
+
+/* STOCK: 독립적인 재고 작업 영역과 실시간 메뉴 */
+.stockDashboard { max-width: 1120px; }
+.stockWorkspace { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 24px; align-items: start; }
+.stockInventory, .stockRecipes { min-width: 0; }
+.stockDashboard .stocktop { position: static; padding-top: 0; }
+.stockRecipes { position: sticky; top: 16px; border: 1px solid #39304f; background: #1a182d; border-radius: 14px; overflow: hidden; }
+.stockRecipeHead { width: auto; height: auto; margin: 0; padding: 20px 18px 16px; align-items: center; }
+.stockRecipeHead h2 { font-size: 18px; margin: 4px 0 0; line-height: 1.4; }
+.stockRecipeHead small { font-size: 11px; color: #b8accf; }
+.stockRecipeHead strong { color: #7af0d4; font-size: 30px; white-space: nowrap; }
+.stockRecipeTabs { display: flex; padding: 0 12px; gap: 6px; border-bottom: 1px solid #39304f; }
+.stockRecipeTabs button { flex: 1; padding: 12px 4px; color: #b8accf; border-bottom: 2px solid transparent; font-size: 13px; }
+.stockRecipeTabs button[aria-pressed=true] { color: #7af0d4; border-color: currentColor; }
+.stockRecipeList { max-height: min(62vh, 620px); overflow-y: auto; overscroll-behavior: contain; }
+.stockRecipeRow { display: flex; width: 100%; text-align: left; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #302943; }
+.stockRecipeRow:hover { background: #252039; }
+.stockRecipeName { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
+.stockRecipeName small { display: block; font-size: 12px; color: #b8accf; font-weight: 400; margin-top: 4px; }
+.stockRecipeEmpty { padding: 20px; color: #b8accf; font-size: 13px; }
+.stockEditing .stockWorkspace { display: block; }
+@media(max-width: 760px) { .stockWorkspace { grid-template-columns: minmax(0,1fr); gap: 16px; } .stockRecipes { position: static; } .stockRecipeList { max-height: 340px; } .stockDashboard #bags { max-height: 52vh; overflow-y: auto; } }
