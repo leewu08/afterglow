@@ -94,12 +94,14 @@ test("STOCK 추천은 기존 아트와 텍스트 없는 색상 칩을 렌더링�
   let painted = 0;
   runInNewContext(fn+'\nrenderStockRecipes(); setStockRecipeTab(1);', {
     $:()=>host, stockRecipeGroups:()=>({ready:[recipe],near:[{d:recipe,key:0}]}),
+    ingredientMatch:()=>67, matchColor:p=>`rgb(${p},0,0)`,
     art:()=>'<canvas data-art="0"></canvas>', escapeText:s=>s, items:['진'],
     paint:el=>{assert.equal(el,canvas); painted++;}
   });
   assert.match(host.innerHTML, /<canvas data-art="0">/);
   assert.match(host.innerHTML, /data-flavor="드라이" title="드라이" aria-label="드라이"><\/span>/);
   assert.match(host.innerHTML, /부족: 진/);
+  assert.match(host.innerHTML, /--recipe-match:rgb\(67,0,0\)/);
   assert.equal(painted,2);
   assert.equal(list.scrollTop,12);
 });

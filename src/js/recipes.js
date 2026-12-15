@@ -252,7 +252,7 @@ function renderRecipes() {
   $$(".rail").forEach(sync);
 }
 function applyRecipeFilters(next) {
-  S.recipeFilters = recipeFilters = { ...next };
+  S.recipeFilters = recipeFilters = { ...recipeDefaults, ...next };
   save();
   renderRecipes();
 }
@@ -315,7 +315,9 @@ function openRecipeFilters() {
   document.body.append(dialog);
   const form = dialog.querySelector("form"),
     fields = form.elements;
-  const readDraft = () => Object.fromEntries(new FormData(form));
+  const readDraft = () => Object.fromEntries(
+    Object.keys(recipeDefaults).map(key => [key, fields.namedItem(key).value])
+  );
   function preview() {
     const draft = readDraft();
     dialog.querySelector("#minRead").textContent = draft.minimum + "% 이상";
@@ -337,8 +339,10 @@ function openRecipeFilters() {
   form.onsubmit = (e) => {
     e.preventDefault();
     if (dialog.querySelector("#applyFilters").disabled) return;
-    applyRecipeFilters(readDraft());
+    const next = readDraft();
     dialog.close();
+    applyRecipeFilters(next);
+    scrollTo(0, 0);
   };
   dialog.querySelector("#resetFilters").onclick = () => fill(recipeDefaults);
   dialog.onclose = () => dialog.remove();
