@@ -1877,5 +1877,41 @@
       230
     ],
     "name": "제빙기"
+  },
+  {
+    "id": "tokyo",
+    "category": "counters",
+    "file": "counters/tokyo.svg",
+    "width": 600,
+    "height": 230,
+    "anchor": [
+      300.0,
+      230
+    ],
+    "surfaceY": 24,
+    "name": "도쿄 원목 카운터"
+  },
+  {
+    "id": "tokyo",
+    "category": "cabinets",
+    "file": "cabinets/tokyo.svg",
+    "width": 720,
+    "height": 360,
+    "anchor": [
+      360,
+      360
+    ],
+    "storage": {
+      "x": [
+        22,
+        698
+      ],
+      "shelfY": [
+        110,
+        220,
+        330
+      ]
+    },
+    "name": "도쿄 가로 진열장"
   }
 ]

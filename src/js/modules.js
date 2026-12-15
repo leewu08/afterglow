@@ -340,6 +340,7 @@ function paintModule(r, key, el) {
   el.hidden ||=
     !!p?.hidden || (o.product != null && !S.bag.includes(o.product));
   el.style.aspectRatio = "1/" + aspectOf(o);
+  el.classList.toggle("tokyoCounter", a?.id === "tokyo" && a.category === "counters");
   const selected = layout && (wallDrag?.moved || p) && wallKey === key;
   const z =
     layout &&
@@ -381,6 +382,14 @@ function paintModule(r, key, el) {
         ",transparent)",
     });
     el.classList.toggle("unlit", !l.on);
+    const tokyo = presets[r.space?.preset]?.name.startsWith("Tokyo");
+    if (tokyo && a.id === "pendant") {
+      glow.style.height = l.range * 1.65 + "%";
+      glow.style.transform = "translate(-50%, 0)";
+      glow.style.borderRadius = "0";
+      glow.style.clipPath = "polygon(43% 0,57% 0,100% 100%,0 100%)";
+      glow.style.background = `linear-gradient(${l.color}${Math.round(l.power * 2.55).toString(16).padStart(2,"0")}, transparent 85%)`;
+    }
     if (a.id === "light-glow") el.querySelector("img").style.opacity = 0;
   }
 }

@@ -853,5 +853,185 @@
         "u": 0.8
       }
     ]
+  },
+  {
+    "name": "Tokyo · 일본식 위스키 바",
+    "theme": 1,
+    "color": "#ffc17b",
+    "space": {
+      "walls": "walls/walnut.svg",
+      "floors": "floors/wood.svg",
+      "ceilings": "ceilings/timber.svg"
+    },
+    "objects": [
+      {
+        "asset": "cabinets/tokyo.svg",
+        "x": -520,
+        "y": 260,
+        "w": 2040
+      },
+      {
+        "asset": "fridges/fridge.svg",
+        "x": -800,
+        "y": 760,
+        "w": 250
+      },
+      {
+        "asset": "menus/menu-board.svg",
+        "x": 1550,
+        "y": 550,
+        "w": 300
+      },
+      {
+        "asset": "counters/tokyo.svg",
+        "x": -1000,
+        "y": 1087,
+        "w": 3000,
+        "seated": true
+      },
+      {
+        "asset": "lighting/pendant.svg",
+        "x": -650,
+        "y": 0,
+        "w": 180,
+        "light": {
+          "range": 550,
+          "power": 75,
+          "opacity": 65
+        }
+      },
+      {
+        "asset": "lighting/pendant.svg",
+        "x": 50,
+        "y": 0,
+        "w": 180,
+        "light": {
+          "range": 550,
+          "power": 75,
+          "opacity": 65
+        }
+      },
+      {
+        "asset": "lighting/pendant.svg",
+        "x": 750,
+        "y": 0,
+        "w": 180,
+        "light": {
+          "range": 550,
+          "power": 75,
+          "opacity": 65
+        }
+      },
+      {
+        "asset": "lighting/pendant.svg",
+        "x": 1450,
+        "y": 0,
+        "w": 180,
+        "light": {
+          "range": 550,
+          "power": 75,
+          "opacity": 65
+        }
+      },
+      {
+        "asset": "lighting/light-glow.svg",
+        "x": -430,
+        "y": 270,
+        "w": 150,
+        "light": {
+          "range": 550,
+          "power": 65,
+          "opacity": 55
+        }
+      },
+      {
+        "asset": "lighting/light-glow.svg",
+        "x": 240,
+        "y": 270,
+        "w": 150,
+        "light": {
+          "range": 550,
+          "power": 65,
+          "opacity": 55
+        }
+      },
+      {
+        "asset": "lighting/light-glow.svg",
+        "x": 910,
+        "y": 270,
+        "w": 150,
+        "light": {
+          "range": 550,
+          "power": 65,
+          "opacity": 55
+        }
+      },
+      {
+        "asset": "lighting/light-glow.svg",
+        "x": -430,
+        "y": 580,
+        "w": 150,
+        "light": {
+          "range": 550,
+          "power": 65,
+          "opacity": 55
+        }
+      },
+      {
+        "asset": "lighting/light-glow.svg",
+        "x": 240,
+        "y": 580,
+        "w": 150,
+        "light": {
+          "range": 550,
+          "power": 65,
+          "opacity": 55
+        }
+      },
+      {
+        "asset": "lighting/light-glow.svg",
+        "x": 910,
+        "y": 580,
+        "w": 150,
+        "light": {
+          "range": 550,
+          "power": 65,
+          "opacity": 55
+        }
+      },
+      {
+        "asset": "lighting/light-glow.svg",
+        "x": -430,
+        "y": 890,
+        "w": 150,
+        "light": {
+          "range": 550,
+          "power": 65,
+          "opacity": 55
+        }
+      },
+      {
+        "asset": "lighting/light-glow.svg",
+        "x": 240,
+        "y": 890,
+        "w": 150,
+        "light": {
+          "range": 550,
+          "power": 65,
+          "opacity": 55
+        }
+      },
+      {
+        "asset": "lighting/light-glow.svg",
+        "x": 910,
+        "y": 890,
+        "w": 150,
+        "light": {
+          "range": 550,
+          "power": 65,
+          "opacity": 55
+        }
+      }
+    ]
   }
 ]

@@ -2,7 +2,7 @@
 
 집에 있는 재료로 어떤 칵테일을 만들 수 있을까? Afterglow는 보유 재료로 만들 수 있는 메뉴를 보여주고, 직접 만든 배합을 저장해 다시 꺼내 볼 수 있는 개인용 홈바 앱이다.
 
-**v0.20.0** · 레시피 102종 · 재료 153개 · 단일 HTML
+**v0.21.0** · 레시피 102종 · 재료 153개 · 단일 HTML
 
 홈바와 레시피 상세, 자유 제조 화면에서 같은 재료는 같은 픽셀 그림으로 표시된다.
 
@@ -176,7 +176,7 @@
 
 src/assets 아래에 SVG를 넣고 manifest.json에 고유한 file 경로, id, category, name, width, height, anchor를 등록한다. 가구는 storage.x와 storage.shelfY, 필요하면 shelfOffset을 지정한다. 별도 유리문이 있으면 layers에 본체 경로, items, 전면 경로를 순서대로 등록한다. 카운터는 surfaceY, 광원은 lightAnchor를 쓴다. 기존 분류에 추가하면 선택 화면이 자동으로 갱신된다.
 
-src/data/interiors.json은 방 좌표 x −1000~2000, y 0~1610에서 왼쪽 위 위치와 너비 w로 프리셋을 정의한다. parentIndex는 objects 배열의 0부터 시작하는 인덱스이며 u는 부모 너비에 대한 가로 위치 비율이다. assets.mjs가 빌드 시 SVG를 묶고 src/js/modules.js가 배치와 렌더링, src/js/studio.js가 도구와 선택창을 담당한다. 변경 뒤 node build.mjs와 npm test를 실행한다.
+src/data/interiors.json은 방 좌표 x −1000.21.0, y 0~1610에서 왼쪽 위 위치와 너비 w로 프리셋을 정의한다. parentIndex는 objects 배열의 0부터 시작하는 인덱스이며 u는 부모 너비에 대한 가로 위치 비율이다. assets.mjs가 빌드 시 SVG를 묶고 src/js/modules.js가 배치와 렌더링, src/js/studio.js가 도구와 선택창을 담당한다. 변경 뒤 node build.mjs와 npm test를 실행한다.
 
 ## 손님 시점과 배치
 

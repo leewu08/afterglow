@@ -61,8 +61,8 @@ test("등록된 13개 분류와 그림, 유리 레이어", () => {
     ceilings: 5,
     windows: 6,
     fridges: 5,
-    cabinets: 10,
-    counters: 8,
+    cabinets: 11,
+    counters: 9,
     lighting: 15,
     tools: 15,
     electronics: 8,
@@ -71,9 +71,9 @@ test("등록된 13개 분류와 그림, 유리 레이어", () => {
     utility: 10,
   });
 });
-test("테마 7종을 번갈아 적용하고 광원과 재고를 독립 유지", () =>
+test("테마 8종을 번갈아 적용하고 광원과 재고를 독립 유지", () =>
   check(`
- assert.equal(presets.length,7);
+ assert.equal(presets.length,8);
  for(const i of presets.keys()){
  const key=applyStudioPreset(r,i,S.bag);
  assert.equal(r.space.preset,i);assert.equal(childrenOf(r,key).length,3);
