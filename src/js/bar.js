@@ -40,21 +40,20 @@ function cooler(keys) {
     ),
   });
 }
-const dockIcons = [
-  "M4 4h16L12 13zM12 13v7M7 20h10",
-  "M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15",
-  "M7 2h4v6l2 3v10H5V11l2-3zM16 10h5v11h-5z",
-  "M4 3h16v18H4zM8 8h8M8 12h8M8 16h5",
-  "M3 21V5h18v16M3 14h18M7 14V9h3v5M15 14V7h2v7M1 21h22",
+const dockItems = [
+  [8, "바", "M3 21V5h18v16M3 14h18M7 14V9h3v5M15 14V7h2v7M1 21h22"],
+  [0, "레시피", "M4 4h16L12 13zM12 13v7M7 20h10"],
+  [3, "기록", "M4 3h16v18H4zM8 8h8M8 12h8M8 16h5"],
 ];
 function dock() {
-  return [2, 8, 0, 3]
-    .map((id, i) =>
+  const activePage = page === 2 || page === 7 ? 8 : page === 3 ? 3 : 0;
+  return dockItems
+    .map(([id, label, icon]) =>
       view("components/nav-button", {
-        active: (inRoom() ? 8 : page) === id ? "on" : "",
+        active: activePage === id ? "on" : "",
         id,
-        icon: dockIcons[id === 8 ? 4 : id],
-        label: ["재료", "바", "레시피", "기록"][i],
+        label,
+        icon,
       }),
     )
     .join("");

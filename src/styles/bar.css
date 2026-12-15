@@ -41,7 +41,7 @@ body header nav button {
   font-size: 12px;
   padding: 9px 0 8px;
   color: #a19fa4;
-  width: min(25%, 150px);
+  width: min(33.3333%, 170px);
   border: 0;
 }
 body header nav button.on {

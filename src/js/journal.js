@@ -12,26 +12,60 @@ function recipeDialog(title, body) {
   dialog.showModal();
   return dialog;
 }
-function markRecipe(button) {
+function recipeMarks(id) {
+  return view("components/recipe-marks", {
+    id,
+    bookmark: !!S.bookmarks?.includes(id),
+    tasted: !!S.tasted?.includes(id),
+    favorite: S.fav.includes(id),
+  });
+}
+function markRecipe(button, id = idx) {
   const key = button.dataset.mark;
-  const list = (S[key] ??= []);
-  const on = !list.includes(idx);
-  if (on) list.push(idx);
-  else list.splice(list.indexOf(idx), 1);
+  const previous = S[key] || [];
+  const on = !previous.includes(id);
+  S[key] = on ? [...previous, id] : previous.filter((n) => n !== id);
   if (!save()) {
-    if (on) list.pop();
-    else list.push(idx);
+    S[key] = previous;
     alert("저장할 수 없어요. 브라우저 저장 공간을 확인해 주세요.");
     return;
   }
   button.setAttribute("aria-pressed", on);
+  // 필터에서 빠지거나 그룹·추천 순서가 달라질 때만 목록을 다시 그린다.
+  const f = page === 0 ? recipeFilters : null;
+  const refresh =
+    page === 3 ||
+    (f &&
+      (f.history === key ||
+        f.group === key ||
+        (key === "fav" && [f.first, f.second, f.third].includes("taste"))));
+  if (refresh) {
+    const pos = positions(),
+      y = scrollY;
+    const expandedRows = [...$$('.shelf [aria-expanded="true"]')].map(
+      (el) => el.closest(".shelf").lastElementChild.id,
+    );
+    list();
+    for (const row of expandedRows) {
+      const btn = document
+        .getElementById(row)
+        ?.closest(".shelf")
+        ?.querySelector("[aria-expanded]");
+      if (btn) expandRecipeRow(btn);
+    }
+    restore(pos);
+    scrollTo(0, y);
+    document
+      .querySelector(
+        '.cardMarks[data-recipe="' + id + '"] [data-mark="' + key + '"]',
+      )
+      ?.focus({ preventScroll: true });
+  }
 }
 function journal(i) {
   const entries = S.notes?.[i] || [];
   return view("components/journal", {
-    bookmark: !!S.bookmarks?.includes(i),
-    tasted: !!S.tasted?.includes(i),
-    favorite: S.fav.includes(i),
+    marks: recipeMarks(i),
     count: entries.length,
     entries:
       entries

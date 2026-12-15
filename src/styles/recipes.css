@@ -159,10 +159,6 @@
 .rows .num {
   display: none;
 }
-.rows .heart {
-  top: 6px;
-  right: 6px;
-}
 .emptyRecipes {
   padding: 22px;
 }

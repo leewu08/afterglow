@@ -172,7 +172,7 @@ function card(d, note = "") {
         ? view("components/match-meter", { percent: ingredientMatch(d) })
         : "",
     note: note ? "<p>" + escapeText(note) + "</p>" : "",
-    heart: S.fav.includes(d.i) ? "♥" : "♡",
+    marks: recipeMarks(d.i),
   });
 }
 function statusText(d) {

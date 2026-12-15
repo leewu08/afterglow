@@ -1,13 +1,5 @@
 <div class="marks" aria-label="나의 레시피 표시">
-  <button data-mark="bookmarks" aria-pressed="{{bookmark}}" onclick="markRecipe(this)">
-    <svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg>북마크
-  </button>
-  <button data-mark="tasted" aria-pressed="{{tasted}}" onclick="markRecipe(this)">
-    <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>마셔 봄
-  </button>
-  <button data-mark="fav" aria-pressed="{{favorite}}" onclick="markRecipe(this)">
-    <svg viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg>좋아요
-  </button>
+  {{{marks}}}
   <button aria-label="더보기" onclick="recipeMore()">•••</button>
 </div>
 <div class=journal>

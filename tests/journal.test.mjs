@@ -63,3 +63,10 @@ test("사진 저장소 사용 불가 시 브라우저 대체 저장과 삭제",a
  })()`);
  assert.equal(result,true);
 });
+test("목록에서 누른 카드의 번호를 상세 화면 번호와 구분해 저장", () => {
+  assert.equal(
+    run(`btn.dataset.mark="fav"; markRecipe(btn,7);
+      JSON.stringify(JSON.parse(localStorage.afterglow1).fav)`),
+    "[0,7]",
+  );
+});

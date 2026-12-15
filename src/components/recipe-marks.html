@@ -1,0 +1,9 @@
+  <button data-mark="bookmarks" title="북마크" aria-label="북마크" aria-pressed="{{bookmark}}" onclick="markRecipe(this,{{id}})">
+    <svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg><span>북마크</span>
+  </button>
+  <button data-mark="tasted" title="마셔 봄" aria-label="마셔 봄" aria-pressed="{{tasted}}" onclick="markRecipe(this,{{id}})">
+    <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span>마셔 봄</span>
+  </button>
+  <button data-mark="fav" title="좋아요" aria-label="좋아요" aria-pressed="{{favorite}}" onclick="markRecipe(this,{{id}})">
+    <svg viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg><span>좋아요</span>
+  </button>
