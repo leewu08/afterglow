@@ -136,6 +136,17 @@ function updateWidth() {
   if (out) out.hidden = wallKey === "counter";
   if (out) out.textContent = Math.round(layout.wall[wallKey].w / 10) + "%";
 }
+// 일반 바에서는 보관 가구와 그에 연결된 소품만 렌더링하지 않는다.
+function showBarPiece(r, key) {
+  if (layout) return true;
+  const seen = new Set();
+  while (key && !seen.has(key)) {
+    if (key === "fridge" || key === "pantry") return false;
+    seen.add(key);
+    key = r.wall[key]?.link?.parent;
+  }
+  return true;
+}
 function wallScene(r) {
   const fields = {
     height: wallHeight(r),
@@ -147,6 +158,7 @@ function wallScene(r) {
     wings: view("components/back-bar"),
     units:
       ["fridge", "pantry"]
+        .filter((k) => showBarPiece(r, k))
         .map((k) => (r.wall[k].asset ? "" : displayCase(k, r)))
         .join("") + (r.wall.menu.asset ? "" : workUnits()),
     pendants: drawPendants(r),

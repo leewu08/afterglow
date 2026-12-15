@@ -178,3 +178,16 @@ test("천장, 벽면 및 지지대 분류", () =>
  const key=createModule(r,{asset,x:0,y:1050,w:120});assert.equal(support(r,key),place);
  if(place==="천장"){settle(r,key);assert.ok(r.wall[key].y<600)}
  }`));
+
+test("일반 바에서는 보관 가구와 연결 소품만 숨긴다", () => {
+  check(`
+    r.wall.m999={link:{parent:"fridge"}};
+    assert.equal(showBarPiece(r,"fridge"),true);
+    layout=null;
+    assert.equal(showBarPiece(r,"fridge"),false);
+    assert.equal(showBarPiece(r,"pantry"),false);
+    assert.equal(showBarPiece(r,"m999"),false);
+    assert.equal(showBarPiece(r,"cabinet"),true);
+    assert.ok(r.wall.fridge);
+  `);
+});

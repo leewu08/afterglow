@@ -1,8 +1,29 @@
 .barActions .storeNav {
-  display: flex;
-  gap: 5px;
-  align-items: center;
+  position: relative;
   flex-shrink: 0;
+  z-index: 110;
+}
+.storeNav summary {
+  cursor: pointer;
+  padding: 7px 10px;
+  border-radius: 20px;
+  background: #252528;
+  color: #bfc6cc;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.storeNavItems {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  display: grid;
+  gap: 5px;
+  min-width: 125px;
+  padding: 8px;
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
+  background: #252528;
+  box-shadow: 0 5px 18px #0008;
 }
 .barActions .storeNav button {
   margin: 0;
@@ -28,7 +49,7 @@
   .atBar .barActions .storeNav {
     grid-column: 2/4;
     grid-row: 1;
-    justify-content: end;
+    justify-self: end;
   }
   .atBar .barActions > button:nth-child(2) {
     grid-column: 2;

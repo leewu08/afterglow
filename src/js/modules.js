@@ -247,6 +247,7 @@ function eraseModule(r, key) {
 }
 function moduleImages(r) {
   return renderKeys(r)
+    .filter((key) => showBarPiece(r, key))
     .map((key) => {
       const o = r.wall[key],
         a = assetOf(o);
