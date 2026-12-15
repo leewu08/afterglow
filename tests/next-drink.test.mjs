@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {compileData} from '../build.mjs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const data=compileData(JSON.parse(read('src/data/ingredients.json')),JSON.parse(read('src/data/recipes.json')));
+const run=expr=>runInNewContext(['state','groups','matching','next-drink'].map(n=>read('src/js/'+n+'.js')).join('\n')+'\n'+expr,{...structuredClone(data),localStorage:{},originalRecipes:data.D});
+test('다중 선택, 해제 및 반대 조건 제거',()=>assert.ok(run(`let s=nextChoice([],'bitter-low',D[3]);s=nextChoice(s,'fresh',D[3]);s=nextChoice(s,'bitter-high',D[3]);s=nextChoice(s,'fresh',D[3]);s.join(',')==='bitter-high'&&nextChoice(s,'different',null).join(',')==='bitter-high'&&nextChoice(['smooth'],'strong',null).join(',')==='strong'`)));
+test('직전 메뉴 제외, 실제 제작 가능 및 선택 충족 개수 우선 정렬',()=>assert.ok(run(`const ref=D[3],bag=items.map((_,k)=>k),r=recommendNext({reference:ref,bag,selected:['bitter-low','fresh']});r.full>0&&r.rows.length===3&&r.rows.every(x=>x.d.i!==ref.i&&x.count===2&&x.d.v[2]<ref.v[2]&&x.d.v[4]>=4)&&r.available===101`)));
+test('낮은 일반 매칭 기준과 무관하게 부족한 필수 재료 제외',()=>assert.ok(run(`S.matchThreshold=50;const r=recommendNext({bag:[],selected:['sweet-high']});r.available===0&&r.rows.length===0`)));
+test('기준 없는 절대 맛, 향 태그 및 결정적 순서',()=>assert.ok(run(`const o={bag:items.map((_,k)=>k),selected:['sweet-high','fruit']};const a=recommendNext(o),b=recommendNext(o);a.rows.length===3&&a.rows.every(x=>x.count===2&&x.d.v[0]>=4&&x.checks[1].ok)&&JSON.stringify(a)===JSON.stringify(b)`)));
+test('부분 충족 표시와 일치 없는 상태 및 선택 전에는 추천 없음',()=>assert.ok(run(`const r={i:1000,k:[5],v:[0,0,0,0,0],t:[]};const opts={recipes:[r],bag:[5]};const a=recommendNext({...opts,selected:['sweet-low','flower']});a.full===0&&a.rows[0].count===1&&!a.rows[0].checks[1].ok&&recommendNext({...opts,selected:['flower']}).rows.length===0&&recommendNext(opts).rows.length===0`)));
+test('역할 제외 설정과 대체 재료를 존중하며 상태 변경 없음',()=>assert.ok(run(`const r={i:1000,k:[5,6],v:[0,0,0,0,0],t:[],roles:{6:'optional'}};const before=JSON.stringify(S);const a=recommendNext({recipes:[r],bag:[63],prefs:{ignoreOptionalIngredients:true},selected:['sweet-low']});const b=recommendNext({recipes:[r],bag:[63],prefs:{},selected:['sweet-low']});a.rows.length===1&&b.available===0&&before===JSON.stringify(S)`)));
+test('유사도 범위와 기준 없는 변화 조건 처리',()=>assert.ok(run(`const a={...D[3],t:['a','b','c','d','e']};const b={...a,i:999};nextSimilarity(a,b)===1&&nextMeasure(b,nextCriteria.similar,a).ok&&!nextMeasure(b,nextCriteria.different,a).ok&&recommendNext({selected:['different']}).rows.length===0`)));

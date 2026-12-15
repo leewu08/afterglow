@@ -5,6 +5,7 @@
   <button class=primary onclick="expand('all')">내 메뉴판 · 제작 가능 {{count}}종　→</button>
   <button class=stockShortcut onclick="go(2)">재료 관리</button>
 </div>
+<button class="chip nextEntry" onclick="nextOpen()">Next Drink · 지금 원하는 메뉴　→</button>
 <div class=recipeTools>
   <input id=q type=search aria-label="레시피 검색" placeholder="이름, 재료, 향으로 검색" oninput="query=this.value;window.list()">
   <button class=filterLaunch onclick="openRecipeFilters()" aria-haspopup=dialog>

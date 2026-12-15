@@ -64,6 +64,7 @@ const scripts = [
   "studio",
   "settings",
   "maximizer",
+  "next-drink",
   "app",
 ];
 
