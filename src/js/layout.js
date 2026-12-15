@@ -180,7 +180,7 @@ function arrange() {
   document.querySelector(".added")?.remove();
   layout = inRoom() && !S.room ? defaultCase() : roomData();
   layout.theme = interiorOf();
-  layout.wall ??= wallPreset(0);
+  prepareWall(layout);
   editingWall = true;
   wallKey = "cabinet";
   held = -1;

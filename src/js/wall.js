@@ -7,6 +7,10 @@ let editingWall = false,
   wallDrag = null;
 const wallItems = {
   cabinet: ["진열장", 320, 1400],
+  fridge: ["냉장고", 230, 620],
+  pantry: ["수납장", 230, 620],
+  menu: ["메뉴판", 230, 620],
+  counter: ["바 카운터", 550, 2400],
   logo: ["간판", 290, 1000],
   window: ["풍경", 300, 1000],
   lamp: ["조명", 60, 280],
@@ -24,7 +28,30 @@ function wallPreset(n) {
     plant: piece(left ? 707 : 54, 744, 218, !side),
   };
 }
+const workKeys = ["fridge", "pantry", "menu", "counter"];
+function fixedFunction(key) {
+  return key === "cabinet" || workKeys.includes(key);
+}
+function workDefaults(r) {
+  const y = upperHeight(r);
+  const center = clampRoom(r.wall.cabinet.x + r.wall.cabinet.w / 2, -500, 1500);
+  return {
+    fridge: { x: center - 455, y, w: 292 },
+    pantry: { x: center - 150, y, w: 300 },
+    menu: { x: center + 163, y, w: 292 },
+    counter: { x: center - 500, y: y + 248, w: 1000 },
+  };
+}
+function prepareWall(r) {
+  r.wall ??= wallPreset(0);
+  const defaults = workDefaults(r);
+  for (const key of workKeys) r.wall[key] ??= defaults[key];
+  return r;
+}
 function wallHeight(r) {
+  return upperHeight(r) + 420;
+}
+function upperHeight(r) {
   return Math.max(1000, Math.ceil((r.height * 0.86) / 0.72) + 350);
 }
 function fitWall(r, key) {
@@ -42,6 +69,10 @@ function fitWall(r, key) {
   const ratio =
     {
       cabinet: r.height / 720,
+      fridge: 0.78,
+      pantry: 0.78,
+      menu: 0.78,
+      counter: 0.165,
       window: 48 / 180,
       logo: 0.17,
       lamp: 1.2,
@@ -91,7 +122,8 @@ function wallScene(r) {
     height: wallHeight(r),
     span: wallSpan,
     decor: renderDecor(r),
-    wings: view("components/lounge"),
+    wings: view("components/back-bar"),
+    units: workUnits(),
     caseHeight: r.height,
     theme: r.theme,
     variant: r.parts.some((p) => p.zone === -2) ? "standard" : "",
@@ -150,7 +182,7 @@ function wallTools() {
       wallKey,
     ),
     remove: decorKeys(layout).includes(wallKey) ? "" : "disabled",
-    disabled: wallKey === "cabinet" ? "disabled" : "",
+    disabled: fixedFunction(wallKey) ? "disabled" : "",
     toggle: layout.wall[wallKey].hidden ? "표시" : "숨김",
   });
   updateWidth();
@@ -174,7 +206,7 @@ function wallChange(action, value) {
     o.y += value[1];
     o.hidden = false;
   }
-  if (action === "toggle" && wallKey !== "cabinet") o.hidden = !o.hidden;
+  if (action === "toggle" && !fixedFunction(wallKey)) o.hidden = !o.hidden;
   if (action === "size") {
     const before = o.w;
     o.w += value;

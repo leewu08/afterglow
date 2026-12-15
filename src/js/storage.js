@@ -123,8 +123,18 @@ function showCarry() {
   if (!d.modal) {
     const tray = layer.querySelector(".carryTray"),
       r = tray.getBoundingClientRect();
-    const bar = $(".under").getBoundingClientRect();
-    if (bar.top < r.bottom && bar.bottom > r.top) tray.classList.add("high");
+    const overlaps = [...document.querySelectorAll(".under [data-drop]")].some(
+      (el) => {
+        const bar = el.getBoundingClientRect();
+        return (
+          bar.top < r.bottom &&
+          bar.bottom > r.top &&
+          bar.right > r.left &&
+          bar.left < r.right
+        );
+      },
+    );
+    if (overlaps) tray.classList.add("high");
     d.targets.push(...document.querySelectorAll(".under [data-drop]"));
   }
   for (const node of d.targets) node.classList.add("dropReady");

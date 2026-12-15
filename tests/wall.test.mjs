@@ -63,3 +63,34 @@ test("장식 여러 개의 위치와 크기는 독립이고 진열장 크기는 
  `),
   );
 });
+test("기존 방의 배치와 장식을 보존하고 작업 가구만 초기화", () => {
+  assert.ok(
+    run(`
+    const r={height:701,wall:wallPreset(1)};
+    r.wall.decor1={kind:"cat",x:400,y:30,w:150};
+    const saved=JSON.stringify(r.wall);
+    prepareWall(r);
+    const clone=JSON.parse(JSON.stringify(r.wall));
+    for(const k of workKeys) delete clone[k];
+    const before=r.wall.pantry.x;
+    r.wall.fridge.x=-700;
+    r.wall.counter.w=2050;
+    prepareWall(r);
+    JSON.stringify(clone)===saved && r.wall.fridge.x===-700 && r.wall.pantry.x===before &&
+    r.wall.counter.w===2050 && workKeys.every(k=>fixedFunction(k))
+  `),
+  );
+});
+test("작업 가구는 이동과 확대 후에도 방 안에 유지", () => {
+  assert.ok(
+    run(`
+    const r=prepareWall({height:701});
+    workKeys.every(k=>{
+      const o=r.wall[k];
+      Object.assign(o,{x:2000,y:2100,w:3000});
+      fitWall(r,k);
+      return o.x+o.w===2000 && o.y+o.w*(k==="counter"?.165:.78)<=wallHeight(r);
+    })
+  `),
+  );
+});

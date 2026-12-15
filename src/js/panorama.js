@@ -11,17 +11,14 @@ function sizePanorama(r) {
   const full = overview ?? wide;
   port.parentElement.classList.toggle("fullWall", full);
   const limit = wide
-    ? Math.max(
-        145,
-        innerHeight - (layout ? 55 : innerHeight <= 540 ? 132 : 255),
-      )
+    ? Math.max(145, innerHeight - (layout ? 55 : innerHeight <= 540 ? 45 : 135))
     : Infinity;
   const unit = full
-    ? Math.min(port.clientWidth / 3, limit / 1.19)
+    ? Math.min(port.clientWidth / 3, limit / 1.61)
     : Math.min(
         port.clientWidth,
         wide
-          ? Math.max(245, (limit / 1.19) * 1.5)
+          ? Math.max(245, (limit / 1.61) * 1.5)
           : Math.max(310, innerHeight * 0.68 - 145),
       );
   wall.style.width = unit * 3 + "px";
@@ -62,7 +59,7 @@ document.addEventListener("pointerdown", (e) => {
     !port ||
     e.pointerType !== "mouse" ||
     e.button !== 0 ||
-    e.target.closest(".wallPreview [data-piece],.thing[data-slot]")
+    e.target.closest(".wallPreview [data-piece],.thing[data-slot],button")
   )
     return;
   mousePan = { port, id: e.pointerId, x: e.clientX, left: port.scrollLeft };

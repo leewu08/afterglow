@@ -21,6 +21,7 @@ const styles = [
   "wall",
   "panorama",
   "decor",
+  "workstation",
   "journal",
 ];
 // 기존 인라인 이벤트 핸들러가 참조하는 함수의 이름과 초기화 순서를 유지한다.

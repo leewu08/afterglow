@@ -1,0 +1,79 @@
+.backWall .workUnit,
+.backWall .workCounter {
+  isolation: isolate;
+}
+.atBar .backWall .workUnit .under {
+  display: block;
+  width: 100%;
+  aspect-ratio: 100/78;
+  padding: 2cqw;
+  margin: 0;
+  box-shadow: 0 2px 6px #0008;
+  border-radius: 0;
+}
+.atBar .backWall .workUnit .under button {
+  width: 100%;
+  height: 100%;
+  font-size: min(15px, 12cqw);
+  gap: 2cqw;
+}
+.workUnit .slate small {
+  font-size: min(12px, 10cqw);
+}
+.backWall .workUnit .under .slate svg {
+  height: 32%;
+  width: auto;
+}
+.workUnit .iceUnit {
+  font-size: 13cqw;
+}
+.workUnit .woodDoor i:before {
+  height: 5cqw;
+}
+.atBar .backWall .workCounter .lowerBar {
+  display: block;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 100/16.5;
+  pointer-events: none;
+}
+.atBar .backWall .workCounter .barTop {
+  height: 74%;
+  width: 100%;
+}
+.atBar .backWall .workCounter .barTop:after {
+  display: none;
+}
+.atBar .backWall .workCounter .barTop svg {
+  width: 100%;
+  max-width: none;
+  left: 0;
+  transform: none;
+}
+.atBar .backWall .workCounter .barTop button {
+  font-size: min(17px, 3.8cqw);
+  padding: 1.1cqw 3.5cqw;
+  bottom: 35%;
+  white-space: nowrap;
+}
+.counterFront {
+  height: 26%;
+  background:
+    repeating-linear-gradient(90deg, #0004 0 2px, transparent 2px 8cqw),
+    linear-gradient(var(--frame, #57414a), var(--night, #271d25));
+  box-shadow: inset 0 -2px #09091288;
+}
+.wallPreview .backWall .workCounter .barTop button,
+.wallPreview .backWall .workUnit .under button {
+  pointer-events: none;
+  opacity: 1;
+}
+.backWall .wing {
+  top: 0;
+  bottom: auto;
+}
+@media (orientation: portrait) {
+  .atBar .panorama:not(.fullWall) .wallPort {
+    max-width: max(310px, 60dvh - 110px);
+  }
+}

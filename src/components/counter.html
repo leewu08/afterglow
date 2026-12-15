@@ -16,19 +16,5 @@
       <path fill="#73e6cd" d="M311 13h30v2h-30zM314 10h24v1h-24z"/>
     </svg>{{{mixAction}}}
   </div>
-  <div class="under">
-    <button class="iceDoor" data-drop="fridge" aria-haspopup="dialog" aria-label="냉장고 열기 · {{cold}}종" onclick="openStorage('fridge')">
- <i class="iceUnit">✳</i><span class="grip"></span><span class="iceRead">{{coldDisplay}}</span>
- <span class="unitLabel">냉장고</span><i class="vents"></i></button>
-    <button class="woodDoor" data-drop="pantry" aria-haspopup="dialog" aria-label="수납장 열기 · {{dry}}종" onclick="openStorage('pantry')">
- <i></i><i></i><span class="unitLabel">수납장 <b>{{dry}}</b></span></button>
-    <button class="slate" aria-label="내 메뉴판 · 제작 가능 {{count}}종" onclick="expand('all')">
-      <svg viewBox="0 0 44 22" shape-rendering="crispEdges" aria-hidden="true">
-        <path fill="#ff89be" d="M10 3h24v2H10zM12 5h20v2H12zM14 7h16v2H14zM16 9h12v2H16zM18 11h8v2h-8zM21 13h2v6h-2zM16 19h12v2H16z"/>
-        <path fill="#fff3d2" d="M10 3h24v1H10zM13 5h2v2h-2zM15 7h2v2h-2zM5 8h2v6H5zM3 10h6v2H3zM37 13h2v4h-2zM36 14h4v2h-4z"/>
-        <path fill="#96ecab" d="M29 0h6v2h-6zM27 2h10v3H27zM29 5h6v2h-6z"/>
-      </svg>
- <span>내 메뉴판</span><small>제작 가능 <b>{{count}}</b>종</small>
-    </button>
-  </div>
+  <div class="counterFront"></div>
 </div>

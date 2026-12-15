@@ -2,8 +2,7 @@ function sceneRoom() {
   if (layout) return layout;
   const room = S.room ? roomData() : defaultCase();
   room.theme = interiorOf();
-  room.wall ??= wallPreset(0);
-  return room;
+  return prepareWall(room);
 }
 function cabinetContent(scene) {
   if (scene) {
@@ -51,6 +50,7 @@ function cabinetContent(scene) {
         "<div class=barScene>" +
         stage +
         lowerBar() +
+        workUnits() +
         "</div>";
 }
 function findNode(id) {

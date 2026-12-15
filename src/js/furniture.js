@@ -1,17 +1,19 @@
 function lowerBar() {
-  if (draft)
-    return "<p class=pricehelp>편집을 완료하면 냉장고와 수납장이 다시 보여.</p>";
-  const cold = storedIn("fridge").length,
-    dry = storedIn("pantry").length,
-    count = available(S.bag);
   return view("components/counter", {
-    mixAction: inRoom()
-      ? '<button onclick="enterMix()">자유 제조</button>'
-      : "",
+    mixAction:
+      "<button " +
+      (layout ? "disabled" : 'onclick="enterMix()"') +
+      ">자유 제조</button>",
+  });
+}
+function workUnits() {
+  const cold = storedIn("fridge").length;
+  return view("components/work-units", {
+    lock: layout ? "disabled" : "",
     cold,
     coldDisplay: String(cold).padStart(2, "0"),
-    dry,
-    count,
+    dry: storedIn("pantry").length,
+    count: available(S.bag),
   });
 }
 function openStorage(zone, focusKey) {
