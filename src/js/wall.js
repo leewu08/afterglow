@@ -101,6 +101,7 @@ function placeWall(r) {
       updateWidth();
     }
   }
+  placeBartender(r,wall);
 }
 function updateWidth() {
   const out = $("#pieceSize");

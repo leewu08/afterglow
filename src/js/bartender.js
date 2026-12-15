@@ -9,8 +9,45 @@ function bartenderOptions(p=readBartenderLocal(bartenderSettingsKey)){return {vi
 let bartenderArt=readBartenderLocal(bartenderArtKey), bartenderConfig=bartenderOptions();
 if(!validBartenderPack(bartenderArt))bartenderArt=bartenderArt===false?null:validBartenderPack(BARTENDER_DEFAULT_ART)?BARTENDER_DEFAULT_ART:null;
 function bartenderPortrait(mood='neutral',cls='bartenderPortrait'){const src=bartenderArt?.frames[bartenderMoods.includes(mood)?mood:'neutral'];return src?`<img class="${cls}" src="${src}" alt="" draggable="false">`:'';}
-function bartenderGeometry(r,p=bartenderConfig){const c=r.wall.counter;if(!c||c.hidden||!Number.isFinite(c.y)||c.y<=0)return null;const H=wallHeight(r),w=Math.min(c.w*.86,H*.27*p.scale/100),center=Math.max(c.x+w/2,Math.min(c.x+c.w-w/2,c.x+c.w*p.x/100));return {left:100*(wallOrigin+center-w/2)/wallSpan,width:100*w/wallSpan,height:Math.max(0,Math.min(100,c.y/H*100))};}
-function bartenderScene(r){if(!bartenderConfig.visible||!bartenderArt)return '';const g=bartenderGeometry(r);if(!g)return '';return `<div class="bartenderStage" style="left:${g.left}%;width:${g.width}%;height:${g.height}%">${layout?`<div class="bartenderSprite">${bartenderPortrait()}</div>`:`<button type="button" class="bartenderSprite" aria-label="바텐더와 대화" onclick="bartenderTalk()">${bartenderPortrait()}</button>`}</div>`;}
+function bartenderCounter(r,wall=null){
+  const entries=Object.entries(r.wall).filter(([key,c])=>{
+    if(!c||c.hidden||!Number.isFinite(c.x)||!Number.isFinite(c.y)||c.y<=0||!Number.isFinite(c.w)||c.w<=0)return false;
+    if(key!=='counter'&&assetOf(c)?.category!=='counters')return false;
+    if(wall){const el=[...wall.querySelectorAll('[data-piece]')].find(el=>el.dataset.piece===key);if(!el||el.hidden)return false;}
+    return true;
+  });
+  return entries.find(([key])=>key==='counter')||entries[0]||null;
+}
+function bartenderGeometry(r,p=bartenderConfig,c=bartenderCounter(r)?.[1]){
+  if(!c)return null;
+  const H=wallHeight(r);
+  if(!Number.isFinite(H)||H<=0)return null;
+  const w=Math.min(c.w*.86,H*.27*p.scale/100,wallSpan);
+  const desired=Math.max(c.x+w/2,Math.min(c.x+c.w-w/2,c.x+c.w*p.x/100));
+  const center=Math.max(-wallOrigin+w/2,Math.min(wallSpan-wallOrigin-w/2,desired));
+  return {left:100*(wallOrigin+center-w/2)/wallSpan,width:100*w/wallSpan,height:Math.max(0,Math.min(100,c.y/H*100))};
+}
+function bartenderScene(r){
+  if(!bartenderConfig.visible||!bartenderArt)return '';
+  return `<div class="bartenderStage" hidden>${layout?`<div class="bartenderSprite">${bartenderPortrait()}</div>`:`<button type="button" class="bartenderSprite" aria-label="바텐더와 대화" onclick="bartenderTalk()">${bartenderPortrait()}</button>`}</div>`;
+}
+function placeBartender(r,wall){
+  const stage=wall.querySelector('.bartenderStage');
+  if(!stage)return;
+  const active=bartenderCounter(r,wall);
+  const H=wallHeight(r);
+  const fallback={x:160,y:H*.68,w:600};
+  const g=bartenderGeometry(r,bartenderConfig,active?.[1]||fallback);
+  if(!g){stage.hidden=true;return;}
+  Object.assign(stage.style,{left:g.left+'%',width:g.width+'%',height:g.height+'%'});
+  stage.hidden=false;
+  if(active){
+    const front=[...wall.querySelectorAll('[data-piece]')].find(el=>el.dataset.piece===active[0]);
+    if(front)front.style.zIndex=String(Math.max(60000000,Number(front.style.zIndex)||0));
+    const glass=[...wall.querySelectorAll('[data-glass]')].find(el=>el.dataset.glass===active[0]);
+    if(glass)glass.style.zIndex=String(Math.max(60009999,Number(glass.style.zIndex)||0));
+  }
+}
 function bartenderStoreConfig(p){const next=bartenderOptions(p);try{localStorage.setItem(bartenderSettingsKey,JSON.stringify(next));bartenderConfig=next;return true;}catch{alert('바텐더 설정을 저장하지 못했어요.');return false;}}
 function bartenderUpdate(key,value){if(!Object.hasOwn(bartenderDefaults,key))return;if(bartenderStoreConfig({...bartenderConfig,[key]:value})){render();const d=$('dialog.bartenderSetup');if(d){d.querySelector('[data-bartender-x]').textContent=Math.round(bartenderConfig.x)+'%';d.querySelector('[data-bartender-scale]').textContent=Math.round(bartenderConfig.scale)+'%';}}}
 function bartenderDialog(cls,html){const d=document.createElement('dialog');d.className=cls;d.innerHTML=html;document.body.append(d);d.onclose=()=>d.remove();d.showModal();return d;}
