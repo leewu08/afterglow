@@ -350,3 +350,12 @@ body .box.bottlePopup { position: fixed; z-index: 1000; margin: 0; width: min(34
 .stockRecipeEmpty { padding: 20px; color: #b8accf; font-size: 13px; }
 .stockEditing .stockWorkspace { display: block; }
 @media(max-width: 760px) { .stockWorkspace { grid-template-columns: minmax(0,1fr); gap: 16px; } .stockRecipes { position: static; } .stockRecipeList { max-height: 340px; } .stockDashboard #bags { max-height: 52vh; overflow-y: auto; } }
+
+/* STOCK recipe previews reuse the recipe artwork and flavor palette. */
+.stockRecipeThumb { flex: 0 0 64px; width: 64px; overflow: hidden; border-radius: 8px; }
+.stockRecipeThumb .art { height: 58px; }
+.stockRecipeThumb .art canvas { width: 100%; height: 58px; image-rendering: pixelated; }
+.stockRecipeThumb .num { display: none; }
+.stockRecipeName { flex: 1; }
+.stockFlavorChips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.stockFlavorChips > span { width: 16px; height: 8px; border-radius: 3px; background: var(--tag-bg, #433959); box-shadow: inset 0 0 0 1px #ffffff26; }

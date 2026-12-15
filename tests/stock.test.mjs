@@ -83,3 +83,23 @@ test('STOCK 메뉴는 기존 부족 재료 판정에 따라 제조 가능과 하
     D:[{i:0,k:[1]},{i:1,k:[1,2]},{i:2,k:[2,3]}], miss:d=>d.k.filter(k=>k!==1)
   }));
 });
+
+test("STOCK 추천은 기존 아트와 텍스트 없는 색상 칩을 렌더링하고 캔버스를 그린다", () => {
+  const source = readFileSync(new URL('../src/js/inventory.js', import.meta.url), 'utf8');
+  const fn = source.slice(source.indexOf('let stockRecipeTab'));
+  const recipe = {i:0,n:'김렛',t:['드라이','허브'],k:[0]};
+  const canvas = {};
+  const list = {scrollTop:12};
+  const host = {innerHTML:'',querySelector:()=>list,querySelectorAll:()=>[canvas]};
+  let painted = 0;
+  runInNewContext(fn+'\nrenderStockRecipes(); setStockRecipeTab(1);', {
+    $:()=>host, stockRecipeGroups:()=>({ready:[recipe],near:[{d:recipe,key:0}]}),
+    art:()=>'<canvas data-art="0"></canvas>', escapeText:s=>s, items:['진'],
+    paint:el=>{assert.equal(el,canvas); painted++;}
+  });
+  assert.match(host.innerHTML, /<canvas data-art="0">/);
+  assert.match(host.innerHTML, /data-flavor="드라이" title="드라이" aria-label="드라이"><\/span>/);
+  assert.match(host.innerHTML, /부족: 진/);
+  assert.equal(painted,2);
+  assert.equal(list.scrollTop,12);
+});
