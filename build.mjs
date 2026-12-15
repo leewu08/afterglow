@@ -63,6 +63,7 @@ const scripts = [
   "placement",
   "studio",
   "settings",
+  "maximizer",
   "app",
 ];
 
