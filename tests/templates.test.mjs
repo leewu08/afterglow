@@ -36,3 +36,16 @@ test("사용자 표시명에 포함된 따옴표가 속성을 벗어나지 않�
   assert.ok(!html.includes('placeholder="" autofocus'));
   assert.ok(html.includes("&quot;"));
 });
+
+test("레시피 키워드마다 배경색과 글자색을 지정하고 글자는 안전하게 표시", () => {
+  const read = path => readFileSync(new URL("../src/" + path, import.meta.url), "utf8");
+  const css = read("styles/recipes.css");
+  const tags = new Set(JSON.parse(read("data/recipes.json")).flatMap(d => d.tags));
+  for (const label of tags) {
+    const selector = '[data-flavor="' + label + '"]';
+    const rule = css.split("}").find(part => part.includes(selector));
+    assert.ok(rule?.includes("--tag-bg:") && rule.includes("--tag-ink:"), label);
+    assert.ok(view("components/flavor-tag", { label }).includes(">" + label + "</span>"));
+  }
+  assert.ok(!view("components/flavor-tag", { label: "<b>" }).includes("<b>"));
+});

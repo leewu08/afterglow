@@ -352,3 +352,43 @@ body:has(.recipeDialog[open]) {
     padding: 10px;
   }
 }
+
+/* 레시피 키워드. 새 태그는 기본 보라색을 사용한다. */
+.flavorTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 7px 0 10px;
+}
+.flavorTags span {
+  background: var(--tag-bg, #433959);
+  color: var(--tag-ink, #ece3ff);
+  border-radius: 5px;
+  padding: 4px 7px;
+  font: 700 12px/1.2 system-ui, sans-serif;
+  letter-spacing: -.025em;
+  box-shadow: inset 0 0 0 1px #ffffff16;
+}
+@media (max-width: 680px) {
+  .flavorTags { gap: 4px; }
+  .flavorTags span { padding: 4px 5px; font-size: 11px; }
+}
+[data-flavor="레몬"] { --tag-bg: #ffe878; --tag-ink: #503800; }
+[data-flavor="오렌지향"] { --tag-bg: #ffab60; --tag-ink: #512104; }
+[data-flavor="쌉쌀한"] { --tag-bg: #623c32; --tag-ink: #ffdbb2; }
+[data-flavor="라임"], [data-flavor="사과"] { --tag-bg: #bde98c; --tag-ink: #203d10; }
+[data-flavor="시트러스"], [data-flavor="산뜻한"] { --tag-bg: #465126; --tag-ink: #e4f89b; }
+[data-flavor="민트"], [data-flavor="아가베"] { --tag-bg: #88e8ca; --tag-ink: #103f36; }
+[data-flavor="허브"] { --tag-bg: #214c3c; --tag-ink: #aaf2b9; }
+[data-flavor="청량한"], [data-flavor="깔끔한"] { --tag-bg: #215068; --tag-ink: #acf0ff; }
+[data-flavor="드라이"], [data-flavor="짭짤한"] { --tag-bg: #364863; --tag-ink: #d2e7ff; }
+[data-flavor="클래식"], [data-flavor="아몬드"], [data-flavor="너티"] { --tag-bg: #52402d; --tag-ink: #ffdfa5; }
+[data-flavor="꿀"], [data-flavor="생강"] { --tag-bg: #f5c369; --tag-ink: #502904; }
+[data-flavor="우디"], [data-flavor="콜라"], [data-flavor="초콜릿"], [data-flavor="커피"] { --tag-bg: #4b3030; --tag-ink: #efc6a3; }
+[data-flavor="묵직한"], [data-flavor="스모키"] { --tag-bg: #403e50; --tag-ink: #e5e1ef; }
+[data-flavor="스파이시"], [data-flavor="토마토"], [data-flavor="감칠맛"] { --tag-bg: #652f35; --tag-ink: #ffb5a2; }
+[data-flavor="와인"], [data-flavor="체리"], [data-flavor="베리"] { --tag-bg: #622440; --tag-ink: #ffb6d4; }
+[data-flavor="플로럴"], [data-flavor="디저트"] { --tag-bg: #50366b; --tag-ink: #ebc9ff; }
+[data-flavor="복숭아"], [data-flavor="자몽"], [data-flavor="달콤한"] { --tag-bg: #ffb7ae; --tag-ink: #602231; }
+[data-flavor="과일"], [data-flavor="살구"], [data-flavor="트로피컬"] { --tag-bg: #6b3b24; --tag-ink: #ffd098; }
+[data-flavor="크리미한"], [data-flavor="바닐라"], [data-flavor="코코넛"] { --tag-bg: #ffebcc; --tag-ink: #52392b; }

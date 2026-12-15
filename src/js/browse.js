@@ -165,7 +165,7 @@ function card(d, note = "") {
     art: art(d),
     english: d.e,
     name: d.n,
-    tags: d.t.join(" · "),
+    tags: d.t.map((label) => view("components/flavor-tag", { label })).join(""),
     status: statusText(d),
     meter:
       page === 0
