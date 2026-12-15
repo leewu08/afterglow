@@ -168,6 +168,7 @@ function groupedRecipes(rows, group) {
 function recipePage() {
   const mode = recipeMode();
   return view("views/recipes", {
+    barName: activeBar().name,
     total: D.length,
     count: available(S.bag),
     rail: mode === "rail",

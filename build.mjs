@@ -7,6 +7,7 @@ const file = (path) => new URL(path, import.meta.url);
 const read = (path) => readFileSync(file(path), "utf8");
 const styles = [
   "base",
+  "stock",
   "inventory",
   "menu",
   "details",
@@ -34,6 +35,7 @@ const scripts = [
   "furniture",
   "rack",
   "inventory-page",
+  "stock",
   "details",
   "guide",
   "mix",

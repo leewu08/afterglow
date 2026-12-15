@@ -1,3 +1,4 @@
+const recipeSpirits = groups[0][1].slice();
 const K = (n) => items.indexOf(n);
 const oldOptions = (d, k) =>
   k === 19 &&
@@ -33,11 +34,11 @@ function compute(d, k) {
   )
     keys.push(K("브랜디"));
   if (items[k] === "럼")
-    keys.push(...groups[0][1].filter((x) => items[x].endsWith("럼")));
+    keys.push(...recipeSpirits.filter((x) => items[x].endsWith("럼")));
   const children = {
     "화이트 럼": [3, K("자메이카 오버프루프 화이트 럼")],
     "쿠바 럼": [3],
-    "자메이카 럼": groups[0][1].filter((x) => items[x].startsWith("자메이카")),
+    "자메이카 럼": recipeSpirits.filter((x) => items[x].startsWith("자메이카")),
     브랜디: [7],
     데킬라: [0],
     퀴라소: [K("오렌지 퀴라소")],

@@ -54,7 +54,7 @@ function addedNow(added) {
   toast.innerHTML =
     graphic(k) +
     "<span>" +
-    (added.length > 1 ? added.length + "개 재료" : items[k]) +
+    (added.length > 1 ? added.length + "개 재료" : escapeText(items[k])) +
     " 추가됨<small>" +
     (added.length === 1 ? storageNames[storeOf(k)] + " · " : "") +
     "보유 " +
@@ -90,13 +90,20 @@ function applyBag(next) {
   const added = next.filter((k) => !S.bag.includes(k));
   for (const k of waiting) if (!next.includes(k)) waiting.delete(k);
 
+  const previous = { bag: S.bag, layout: S.layout, room: S.room };
   S.bag = [...new Set(next)];
   S.layout = fitted();
   if (S.room) S.room = keepPositions(roomData());
-  save();
+  if (!save()) {
+    Object.assign(S, previous);
+    if (draft) draft = S.bag.slice();
+    alert("저장하지 못했어요. 저장 공간을 확인해 주세요.");
+    return false;
+  }
   bottleKey = -1;
   if (draft) draft = S.bag.slice();
   addedNow(added);
+  return true;
 }
 function bulkBag(next) {
   applyBag(next);
@@ -127,7 +134,7 @@ function changeBag(k, el) {
   const pos = draft.indexOf(k);
   if (pos < 0) draft.push(k);
   else draft.splice(pos, 1);
-  applyBag(draft);
+  if (!applyBag(draft)) return;
   el.setAttribute("aria-pressed", pos < 0);
   updateTotals();
 }
@@ -315,9 +322,14 @@ function moneyDialog(k) {
 
 function bagList() {
   $(".stock").classList.toggle("searching", !!bagSearch.trim());
-  const term = bagSearch.trim().replaceAll(" ", "");
+  const q = stockQuery(bagSearch, bagTab),
+    term = bagSearch.trim();
+  if (draft && !/\/(owned|missing)\b/i.test(term)) q.tab = 2;
+  document
+    .querySelectorAll(".stock .sections button")
+    .forEach((b, i) => b.classList.toggle("chosen", i === q.tab));
   let html = "";
-  if (bagTab === 1) {
+  if (q.tab === 3) {
     const picks = items
       .map((n, k) => [
         k,
@@ -325,12 +337,9 @@ function bagList() {
           (d) => miss(d).length === 1 && options(d, miss(d)[0]).includes(k),
         ),
       ])
-      .filter(
-        ([k, a]) =>
-          a.length &&
-          (items[k] + (S.nick[k] || "")).replaceAll(" ", "").includes(term),
-      )
+      .filter(([k, a]) => a.length && stockMatch(k, q))
       .sort((a, b) => b[1].length - a[1].length);
+    if (q.reverse) picks.reverse();
     html = picks
       .map(([k, a]) =>
         view("components/missing-item", {
@@ -344,17 +353,22 @@ function bagList() {
       )
       .join("");
   } else
-    for (let i of order) {
+    for (let i of q.reverse ? [...order].reverse() : order) {
       const [name, keys] = groups[i],
         owned = keys.filter((k) => S.bag.includes(k));
-      const visible = (draft || term ? keys : owned).filter(
+      const visible = keys.filter(
         (k) =>
+          (q.tab === 2 || S.bag.includes(k) === (q.tab === 0)) &&
           (!draft || !storageFilter || storeOf(k) === storageFilter) &&
-          (items[k] + (S.nick[k] || "")).replaceAll(" ", "").includes(term),
+          stockMatch(k, q),
       );
+      if (q.reverse) visible.reverse();
       if (!visible.length) continue;
       html += view("components/inventory-group", {
-        open: term || opened.has(i) ? "open" : "",
+        open:
+          term || opened.has(i) || (!draft && q.tab === 0 && S.bag.length <= 12)
+            ? "open"
+            : "",
         index: i,
         icon: icon(i),
         name,
@@ -364,7 +378,9 @@ function bagList() {
         count:
           draft && storageFilter
             ? owned.filter((k) => storeOf(k) === storageFilter).length
-            : owned.length,
+            : draft
+              ? owned.length
+              : visible.length,
         mode: draft ? "selecting" : "inventoryRows",
         items: visible
           .map((k) =>
@@ -395,7 +411,7 @@ function bagList() {
     }
   $("#bags").innerHTML =
     html ||
-    `<p class=box>${term ? "일치하는 재료가 없어." : bagTab ? "재료 한 개만 부족한 레시피가 없어." : "아직 등록된 재료가 없어."}</p>`;
+    `<p class=box>${q.tab === 3 ? "재료 한 개만 부족한 레시피가 없어." : q.tab === 0 ? "보유 목록에 없어. <button class=chip onclick=showAllStock()>전체에서 찾기 →</button>" : "일치하는 재료가 없어."}</p>`;
   updateTotals();
 }
 let bottleKey = -1;

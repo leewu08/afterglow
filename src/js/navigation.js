@@ -9,7 +9,7 @@ function go(p) {
   bottleKey = -1;
   draft = null;
   bagSearch = "";
-  bagTab = 0;
+  bagTab = S.bag.length ? 0 : 2;
   opened.clear();
   expanded = "";
   page = p;

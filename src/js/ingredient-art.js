@@ -747,6 +747,8 @@ function pantryArt(k) {
 }
 const artCache = new Map();
 function graphic(k) {
+  if (k >= baseItemCount)
+    k = customIcons[S.customItems[k - baseItemCount].group];
   if (!artCache.has(k))
     artCache.set(
       k,

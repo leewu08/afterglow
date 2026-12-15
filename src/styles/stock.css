@@ -1,0 +1,108 @@
+.stockHead {
+  gap: 12px;
+  padding: 8px 0;
+}
+.barSelect {
+  text-align: left;
+  min-width: 0;
+  color: #f7eeff;
+}
+.barSelect small {
+  display: block;
+  color: #fe8cc3;
+  letter-spacing: 1.6px;
+  font: bold 11px monospace;
+}
+.barSelect strong {
+  display: block;
+  font-size: 23px;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.stockHead .primary,
+.newBar button {
+  flex-shrink: 0;
+}
+.stock .sections {
+  justify-content: space-between;
+  gap: 4px;
+}
+.stock .sections button {
+  flex: 1;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.stockTools {
+  padding: 2px 0 16px;
+  color: #82dafa;
+  font-size: 13px;
+}
+.stockTools button {
+  padding: 7px 0;
+}
+.stockModal .row {
+  gap: 10px;
+}
+.stockModal .newBar input {
+  min-width: 0;
+}
+.stockModal select,
+.stockModal textarea {
+  width: 100%;
+  padding: 10px;
+  color: inherit;
+  background: #131024;
+  border: 1px solid #494061;
+  border-radius: 8px;
+  margin: 8px 0;
+  font: inherit;
+}
+.stockModal .chip {
+  margin: 5px 6px 5px 0;
+}
+.barChoice {
+  padding: 14px 0;
+  border-top: 1px solid #443655;
+  font-size: 14px;
+}
+.barChoice button:first-child {
+  text-align: left;
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.barChoice small {
+  display: block;
+  color: #afa5c9;
+  margin-top: 4px;
+}
+.barChoice [aria-pressed="true"] {
+  color: #64f2cb;
+}
+.barChoice [aria-pressed="true"]::before {
+  content: "◉　";
+}
+.rename,
+.share {
+  color: #81d9ff;
+  padding: 8px 3px;
+}
+.barActions button:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.barActions button:not(:first-child) {
+  flex-shrink: 0;
+}
+.recipeHero .label {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90%;
+}
+.stock.searching .mixLink {
+  order: 6;
+}

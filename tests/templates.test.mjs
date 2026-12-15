@@ -19,7 +19,7 @@ test("모든 화면과 부품이 배포본의 호출 경로에 연결됨", () =>
 });
 test("누락된 화면과 필드에 해당 경로 표시", () => {
   assert.throws(() => view("views/unknown"), /views\/unknown/);
-  assert.throws(() => view("views/bar"), /views\/bar.*stockCount/);
+  assert.throws(() => view("views/bar", {barName:"홈바"}), /views\/bar.*stockCount/);
 });
 test("텍스트는 이스케이프하고 HTML 슬롯은 한 번만 삽입", () => {
   const html = view("views/pantry", {

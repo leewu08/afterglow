@@ -1,7 +1,10 @@
 let barMode = true;
 const inRoom = () => page === 2 && barMode && !draft && !layout;
 function barHome() {
-  return view("views/bar", { stockCount: S.bag.length });
+  return view("views/bar", {
+    stockCount: S.bag.length,
+    barName: activeBar().name,
+  });
 }
 function defaultCase() {
   const keys = fitted()
@@ -41,12 +44,20 @@ function cooler(keys) {
   });
 }
 const dockItems = [
+  [2, "스톡", "M3 7h18v14H3zM2 3h20v4H2zM9 11h6"],
   [8, "바", "M3 21V5h18v16M3 14h18M7 14V9h3v5M15 14V7h2v7M1 21h22"],
   [0, "레시피", "M4 4h16L12 13zM12 13v7M7 20h10"],
   [3, "기록", "M4 3h16v18H4zM8 8h8M8 12h8M8 16h5"],
 ];
 function dock() {
-  const activePage = page === 2 || page === 7 ? 8 : page === 3 ? 3 : 0;
+  const activePage =
+    page === 2 && !barMode
+      ? 2
+      : page === 2 || page === 7
+        ? 8
+        : page === 3
+          ? 3
+          : 0;
   return dockItems
     .map(([id, label, icon]) =>
       view("components/nav-button", {
