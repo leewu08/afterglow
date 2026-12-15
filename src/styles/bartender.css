@@ -1,0 +1,14 @@
+/* Personal portrait stays in the wall plane behind the counter, never in stock data. */
+.bartenderStage{position:absolute;top:0;z-index:59000000;overflow:hidden;pointer-events:none}
+.bartenderSprite{position:absolute;bottom:0;left:0;width:100%;padding:0;border:0;background:none;line-height:0;pointer-events:auto;cursor:pointer}
+.wallPreview .bartenderSprite{pointer-events:none;cursor:default}
+.bartenderSprite img{display:block;width:100%;height:auto;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 #110d1d66)}
+.bartenderSprite:focus-visible{outline:2px dashed #e9a3d1;outline-offset:-3px}
+.bartenderSetup,.bartenderTalk{box-sizing:border-box;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--ui-panel);color:var(--ui-text);border:1px solid var(--ui-border);border-radius:12px;padding:14px}
+.bartenderHeader{display:flex;justify-content:space-between;align-items:center;gap:8px}.bartenderHeader h2{margin:0;font-size:1.15em}
+.bartenderSetupPreview,.bartenderTalkArt{text-align:center;background:linear-gradient(180deg,#20152f,#352440);border-radius:7px;overflow:hidden;margin:12px 0 0}
+.bartenderSetupPreview img,.bartenderTalkArt img{display:block;margin:auto;height:clamp(96px,26dvh,200px);width:auto;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.bartenderSetupPreview:empty{display:none}.bartenderBubble{background:#21152c;color:#f4e4ef;border:1px solid #956385;padding:12px;border-radius:0 0 7px 7px}.bartenderBubble strong{color:#f3a3d3;font-size:.8em;letter-spacing:.15em}.bartenderBubble p{margin:5px 0;line-height:1.5}
+.bartenderChoices{display:grid;gap:8px;margin-top:12px}.bartenderChoices .chip{min-height:44px;white-space:normal}.bartenderSetup p{font-size:.85em;color:var(--ui-muted);line-height:1.5}.bartenderSetup .row{flex-wrap:wrap}
+.bartenderQuestionArt{display:block;margin:12px auto 0;max-width:100%;width:auto;height:clamp(76px,15dvh,132px);object-fit:contain;image-rendering:pixelated}
+.bartenderSetup [data-bartender-x],.bartenderSetup [data-bartender-scale]{white-space:nowrap}.barActions:has(.bartenderAccess){flex-wrap:wrap}

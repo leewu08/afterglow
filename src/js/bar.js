@@ -6,6 +6,7 @@ function barHome() {
     cold: storedIn("fridge").length,
     dry: storedIn("pantry").length,
     barName: activeBar().name,
+    bartenderAccess: bartenderArt&&bartenderConfig.visible?"":'<button class="bartenderAccess" onclick="bartenderSetup()">바텐더</button>',
     shortcut: typeof menuShortcutHTML==="function" ? menuShortcutHTML():"",
   });
 }

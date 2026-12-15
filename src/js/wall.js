@@ -143,6 +143,7 @@ function wallScene(r) {
     lamp: pieceFace({ type: "lamp" }),
     plant: pieceFace({ type: "plant" }),
     counter: lowerBar(),
+    bartender: bartenderScene(r),
   };
   fields.lampFace = r.wall.lamp.asset
     ? ""
@@ -196,7 +197,7 @@ function wallTools() {
     studioBar: view("components/studio-panel", {
       current: presets[layout.space?.preset]?.name || interiors[layout.theme],
     }),
-    counterTools: "",
+    counterTools: '<button class="chip" onclick="bartenderSetup()">바텐더 설정</button>',
     mode: layout.freePlace ? "자유 배치" : support(layout, wallKey),
     grid: String(!!layout.grid),
     snap: String(!layout.noSnap),
