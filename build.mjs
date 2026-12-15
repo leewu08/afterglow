@@ -45,6 +45,7 @@ const scripts = [
   "rack",
   "inventory-page",
   "stock",
+  "products",
   "details",
   "guide",
   "mix",

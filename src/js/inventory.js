@@ -86,6 +86,7 @@ const watchNew = new IntersectionObserver(
 );
 
 function applyBag(next) {
+  if((S.products||[]).some(p=>!next.includes(p.ingredientId))){if(draft)draft=S.bag.slice();alert("등록된 제품이 있는 재료입니다. 제품 관리에서 먼저 제품을 삭제해 주세요.");return false;}
   $(".moveNote")?.remove();
   const added = next.filter((k) => !S.bag.includes(k));
   for (const k of waiting) if (!next.includes(k)) waiting.delete(k);
@@ -367,7 +368,7 @@ function bagList() {
       (q.reverse ? -1 : 1)*items[a].localeCompare(items[b], "ko"));
     html = `<div class="contents flatStock ${draft ? "selecting" : "inventoryRows"}">` + visible.map(k =>
       draft ? view("components/select-item", {selected:draft.includes(k),id:k,icon:graphic(k),name:items[k]}) :
-      S.bag.includes(k) ? view("components/owned-item", {icon:graphic(k),name:displayItem(k),original:S.nick[k] ? " · "+escapeText(items[k]):"",cost:costLine(k),id:k,label:items[k]}) :
+      S.bag.includes(k) ? view("components/owned-item", {icon:graphic(k),name:displayItem(k),original:S.nick[k] ? " · "+escapeText(items[k]):"",cost:costLine(k),id:k,label:items[k],productSummary:productSummary(k)}) :
       view("components/quick-add", {id:k,icon:graphic(k),name:items[k]})).join("") + "</div>";
     if (!visible.length) html = "";
   }

@@ -1,5 +1,6 @@
 // 활성 바의 필드는 기존 저장 형식을 유지하고 나머지 바만 별도로 보관한다.
 const barFields = [
+  "products",
   "shoppingList",
   "bag",
   "layout",
@@ -124,7 +125,7 @@ function shareStock(i) {
     data = b.data || S;
   const text = [
     b.name + " · 보유 " + data.bag.length + "종",
-    ...data.bag.map((k) => data.nick?.[k] || items[k]),
+    ...data.bag.map((k) => [data.nick?.[k] || items[k], ...(data.products||[]).filter(p=>p.ingredientId===k).map(p=>"  · "+p.name)].join("\n")),
   ].join("\n");
   const modal = stockDialog(
     "재고 목록 공유",
@@ -210,7 +211,7 @@ function stockQuery(search, tab) {
 function ingredientSearchNames(k) {
   const row = typeof ingredientCatalog !== "undefined" ? ingredientCatalog[k] : null;
   const type = row && typeof ingredientTypes !== "undefined" ? ingredientTypes[row.typeId] : null;
-  return [items[k], S.nick?.[k] || "", ...(row?.aliases || []), ...(type ? [type.name] : [])];
+  return [items[k], S.nick?.[k] || "", ...(S.products||[]).filter(p=>p.ingredientId===k).flatMap(p=>[p.name,p.brand,p.barcode]), ...(row?.aliases || []), ...(type ? [type.name] : [])];
 }
 function stockMatch(k, q) {
   const names = (q.term ? ingredientSearchNames(k) : [items[k], S.nick?.[k] || ""]).map(stockKey);
