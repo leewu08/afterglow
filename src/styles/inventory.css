@@ -325,3 +325,6 @@
 }
 
 body .box.bottlePopup { position: fixed; z-index: 1000; margin: 0; width: min(340px, calc(100vw - 16px)); max-height: min(360px, calc(100dvh - 16px)); overflow: auto; box-sizing: border-box; background: #1c192f; color: #f5ead5; box-shadow: 0 8px 28px #0008; overscroll-behavior: contain; }
+
+#bags .flatStock { display: block; }
+#bags .flatStock.selecting > button { width: 100%; border-bottom: 1px solid #302943; }

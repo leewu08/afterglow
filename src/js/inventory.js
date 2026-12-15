@@ -302,14 +302,20 @@ function moneyDialog(k) {
   document.body.append(modal);
   modal.onclose = () => modal.remove();
   function commit() {
-    save();
+    if (!save()) {
+      if (mine) S.prices[k] = mine; else delete S.prices[k];
+      alert("구매가를 저장하지 못했어요.");
+      return;
+    }
     modal.close();
     if (inRoom()) rack(); else bagList();
   }
   modal.querySelector("form").onsubmit = (e) => {
     e.preventDefault();
     const f = e.target.elements;
-    S.prices[k] = { unit: f.unit.value.trim(), value: f.amount.valueAsNumber };
+    const value = f.amount.valueAsNumber;
+    if (!Number.isInteger(value) || value < 0 || !f.unit.value.trim()) return;
+    S.prices[k] = { unit: f.unit.value.trim(), value };
     commit();
   };
   if (mine)
@@ -322,7 +328,7 @@ function moneyDialog(k) {
 
 function bagList() {
   $(".stock").classList.toggle("searching", !!bagSearch.trim());
-  const q = stockQuery(bagSearch, bagTab),
+  const q = stockQuery(bagSearch, bagSearch.trim() ? 2 : 0),
     term = bagSearch.trim();
   if (draft && !/\/(owned|missing)\b/i.test(term)) q.tab = 2;
   document
@@ -352,66 +358,21 @@ function bagList() {
         }),
       )
       .join("");
-  } else
-    for (let i of q.reverse ? [...order].reverse() : order) {
-      const [name, keys] = groups[i],
-        owned = keys.filter((k) => S.bag.includes(k));
-      const visible = keys.filter(
-        (k) =>
-          (q.tab === 2 || S.bag.includes(k) === (q.tab === 0)) &&
-          (!draft || !storageFilter || storeOf(k) === storageFilter) &&
-          stockMatch(k, q),
-      );
-      if (q.reverse) visible.reverse();
-      if (!visible.length) continue;
-      html += view("components/inventory-group", {
-        open:
-          term || opened.has(i) || (!draft && q.tab === 0 && S.bag.length <= 12)
-            ? "open"
-            : "",
-        index: i,
-        icon: icon(i),
-        name,
-        summary: draft
-          ? "전체 " + visible.length + "개"
-          : visible.map((k) => items[k]).join(" · "),
-        count:
-          draft && storageFilter
-            ? owned.filter((k) => storeOf(k) === storageFilter).length
-            : draft
-              ? owned.length
-              : visible.length,
-        mode: draft ? "selecting" : "inventoryRows",
-        items: visible
-          .map((k) =>
-            draft
-              ? view("components/select-item", {
-                  selected: draft.includes(k),
-                  id: k,
-                  icon: graphic(k),
-                  name: items[k],
-                })
-              : S.bag.includes(k)
-                ? view("components/owned-item", {
-                    icon: graphic(k),
-                    name: displayItem(k),
-                    original: S.nick[k] ? " · " + items[k] : "",
-                    cost: costLine(k),
-                    id: k,
-                    label: items[k],
-                  })
-                : view("components/quick-add", {
-                    id: k,
-                    icon: graphic(k),
-                    name: items[k],
-                  }),
-          )
-          .join(""),
-      });
-    }
+  } else {
+    const visible = items.map((_, k) => k).filter(k =>
+      (q.tab === 2 || S.bag.includes(k) === (q.tab === 0)) &&
+      (!draft || !storageFilter || storeOf(k) === storageFilter) && stockMatch(k, q));
+    visible.sort((a,b) => (!draft && term ? Number(S.bag.includes(a))-Number(S.bag.includes(b)) : 0) ||
+      (q.reverse ? -1 : 1)*items[a].localeCompare(items[b], "ko"));
+    html = `<div class="contents flatStock ${draft ? "selecting" : "inventoryRows"}">` + visible.map(k =>
+      draft ? view("components/select-item", {selected:draft.includes(k),id:k,icon:graphic(k),name:items[k]}) :
+      S.bag.includes(k) ? view("components/owned-item", {icon:graphic(k),name:displayItem(k),original:S.nick[k] ? " · "+escapeText(items[k]):"",cost:costLine(k),id:k,label:items[k]}) :
+      view("components/quick-add", {id:k,icon:graphic(k),name:items[k]})).join("") + "</div>";
+    if (!visible.length) html = "";
+  }
   $("#bags").innerHTML =
     html ||
-    `<p class=box>${q.tab === 3 ? "재료 한 개만 부족한 레시피가 없어." : q.tab === 0 ? "보유 목록에 없어. <button class=chip onclick=showAllStock()>전체에서 찾기 →</button>" : "일치하는 재료가 없어."}</p>`;
+    `<p class=box>${q.tab === 3 ? "재료 한 개만 부족한 레시피가 없어." : q.tab === 0 ? "보유 재료가 없어. 검색해서 추가해 봐." : "일치하는 재료가 없어."}</p>`;
   updateTotals();
 }
 let bottleKey = -1;

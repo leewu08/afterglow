@@ -17,16 +17,7 @@ function bar() {
     saveAction: draft
       ? '<button class=primary onclick="doneBag(true)">완료</button>'
       : '<button class=showall onclick="expand(&quot;all&quot;)">내 메뉴판 →</button>',
-    tabs: draft
-      ? ""
-      : view("components/inventory-tabs", {
-          buttons: ["보유", "미보유", "전체", "하나만 더"]
-            .map(
-              (s, i) =>
-                `<button class="${i === bagTab ? "chosen" : ""}" onclick="setBagTab(${i})">${s}</button>`,
-            )
-            .join(""),
-        }),
+    tabs: "",
     placeholder: draft
       ? storageFilter
         ? storageNames[storageFilter] + " 재료 검색"
@@ -41,6 +32,6 @@ function bar() {
     bulk:
       draft && !storageFilter
         ? view("components/bulk-actions", {})
-        : "<p>과일은 생즙으로 쓸 수 있다고 봐. 얼음·도구·장식과 남은 용량은 제외해.</p>",
+        : "",
   });
 }
