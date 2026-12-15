@@ -153,6 +153,30 @@ body:has(.storeView[open]){overflow:hidden}
 .vacant{text-align:center;margin:30px 0 16px;padding:16px;border-bottom:6px solid var(--rim)}
 .vacant p{margin:8px 0;font-size:13px;color:var(--lit)}
 #bags{scroll-margin-top:185px}
+.barScene .thing[data-slot],.storeGrid [data-item]{cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.moveHint{font-size:12px;color:#b6adce;margin:5px 0}
+.moveChoices{display:flex;align-items:center;gap:7px;margin:8px 0;flex-wrap:wrap}
+.moveChoices span{font-size:12px;color:#bdb4d7}
+.moveChoices .chip{color:#9ff6e2;background:#153039;border:1px solid #416967;min-height:38px}
+.moveNote,.carryTray{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));width:min(93vw,400px);background:#201832;color:white;border:1px solid #ad749e;border-radius:14px;box-shadow:0 8px 28px #090617b0;padding:10px 13px;z-index:10500}
+.moveNote{display:flex;align-items:center;gap:12px;font-weight:700}
+.moveNote>span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moveNote small{display:block;color:#99ecd9;font-size:12px}
+.moveNote button{flex:none;min-height:38px}
+.inTransit{opacity:.4}
+.carryLayer{position:fixed;inset:0;z-index:11000;pointer-events:none}
+.carryTray{width:min(88vw,365px);padding:10px;text-align:center}
+.carryTray.high{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
+.carryTray small{display:block;color:#f6dced;font-weight:600;font-size:13px;margin-bottom:9px}
+.carryTray>div{display:flex;gap:10px}
+.carryTray span{flex:1;padding:14px 0;background:#282641;color:#b3f7ed;font-size:15px;font-weight:700;border-radius:8px}
+.carryLayer .dropReady,.under .dropReady{outline:2px dashed #80f8ec;outline-offset:-2px}
+.carryLayer .dropOver,.under .dropOver{outline:3px solid #a2ffdc;outline-offset:-3px;box-shadow:inset 0 0 24px #4afbbe99,0 0 12px #53efcc88;filter:brightness(1.3)}
+.carryGhost{position:absolute;left:0;top:0;z-index:11001;filter:drop-shadow(0 3px 6px #040316);will-change:transform}
+.carryGhost .miniArt,.carryGhost .miniArt svg[viewBox]{width:56px;height:65px}
+.stock .rackhead button.tagSwitch{width:auto;font-size:13px;height:35px;padding:4px 9px}
+.stock .rackhead{flex-wrap:wrap;gap:6px}
+.storeView:has(.carryLayer){animation:none}
 </style><header><button onclick="go(0)"><strong>AFTER<span>GLOW</span></strong></button><nav></nav><small id="local">● OFFLINE</small></header><main></main>
 <script>
 const names='단맛 산미 쓴맛 술맛 탄산감'.split(' '),items='아가베100%데킬라 트리플섹 라임 쿠바산화이트럼 고운설탕 진 레몬 코냑 캄파리 스위트레드베르무트 탄산수 민트 백사탕수수설탕 콜라 프로세코 아페롤 오렌지 심플시럽'.split(' ')
@@ -292,8 +316,8 @@ function matches(d){return D.filter(a=>a!==d).sort((a,b)=>sim(d,b)-sim(d,a))}
 function weight(d){return ((S.ratings[d.i]||3)-3)+(S.fav.includes(d.i)?.6:0)}
 function score(d){return D.reduce((s,a)=>s+weight(a)*(sim(d,a)-.48),0)}
 function reason(d){let a=D.filter(a=>a!==d&&weight(a)>0).sort((a,b)=>sim(d,b)-sim(d,a))[0];if(a&&sim(a,d)>.56)return a.n+'와 비슷한 '+(shared(a.t,d.t)[0]||'맛의 균형')+(shared(a.t,d.t).length?' 풍미':'');return S.ratings[d.i]?'내 평점 ★ '+S.ratings[d.i]:''}
-function go(p){resetDrag();layout=null;held=-1;bottleKey=-1;series="";draft=null;bagSearch="";bagTab=0;opened.clear();baseFilter="";expanded="";page=p;stack=[];tab=0;query='';render();scrollTo(0,0)}
-function openD(i){if(page===6)menuLeft=$('.genres').scrollLeft;stack.push([page,idx,scrollY,positions()]);S.recent=[i,...(S.recent||[]).filter(x=>x!==i)].slice(0,8);save();page=4;idx=i;render();scrollTo(0,0)}
+function go(p){stopCarry();$('.moveNote')?.remove();resetDrag();layout=null;held=-1;bottleKey=-1;series="";draft=null;bagSearch="";bagTab=0;opened.clear();baseFilter="";expanded="";page=p;stack=[];tab=0;query='';render();scrollTo(0,0)}
+function openD(i){$('.moveNote')?.remove();if(page===6)menuLeft=$('.genres').scrollLeft;stack.push([page,idx,scrollY,positions()]);S.recent=[i,...(S.recent||[]).filter(x=>x!==i)].slice(0,8);save();page=4;idx=i;render();scrollTo(0,0)}
 function back(){if(page===6)expanded='';let a=stack.pop();if(!a)return go(0);[page,idx]=a;render();restore(a[3]);scrollTo(0,a[2])}
 function art(d){return `<div class="art" style="--glow:`+d.c+`45"><canvas width="110" height="92" data-art="`+d.i+`"></canvas><span class="num">N° `+String(d.i+1).padStart(2,'0')+`</span></div>`}
 function paint(el){
@@ -374,6 +398,7 @@ const menus={
  all:['내 홈바 메뉴',d=>true],ready:['지금 만들 수 있어요',d=>!miss(d).length],almost:['재료 하나만 더',d=>miss(d).length===1],spark:['탄산이 있는 칵테일',d=>d.v[4]>=3],lime:['새콤한 시트러스',d=>d.v[1]>=4],dessert:['커피와 크림',d=>d.t.includes('커피')||d.t.includes('크리미한')],recent:['최근 본 칵테일',d=>S.recent?.includes(d.i)]}
 let menuBase='',menuIds=[],menuLeft=0
 function expand(id){
+ $('.moveNote')?.remove()
  if(id==='almost'){go(1);tab=2;render();return}
  stack.push([page,idx,scrollY,positions()])
  menuBase='';menuLeft=0;expanded=id;page=6
@@ -449,7 +474,7 @@ return `<svg aria-hidden="true" viewBox="0 0 24 32" width="25" height="32" style
 }
 function setBagTab(n){bottleKey=-1;bagTab=n;bagSearch='';opened.clear();render();scrollTo(0,0)}
 let storageFilter=''
-function editBag(zone=''){storageFilter=zone;bottleKey=-1;bagUndo=S.bag.slice();undoZones=fitted();undoRoomData=S.room;draft=S.bag.slice();setBagTab(0)}
+function editBag(zone=''){$('.moveNote')?.remove();storageFilter=zone;bottleKey=-1;bagUndo=S.bag.slice();undoZones=fitted();undoRoomData=S.room;draft=S.bag.slice();setBagTab(0)}
 let waiting=new Set()
 function addedNow(added){
  if(!added.length)return
@@ -474,6 +499,7 @@ const watchNew=new IntersectionObserver(list=>{
 },{threshold:.2})
 
 function applyBag(next){
+ $('.moveNote')?.remove()
  const added=next.filter(k=>!S.bag.includes(k))
  for(const k of waiting)if(!next.includes(k))waiting.delete(k)
 
@@ -993,7 +1019,7 @@ function roomPiece(o,h,order){
  const tag=stock&&showTags?'<span class=nametag>'+text+'</span>':''
  return `<button class="thing ${o.type} ${selected?'chosenThing':''}" data-id="${o.id}" ${stock?'data-slot="'+o.k+'"':''} style="${geom(o,h)};z-index:${o.type==='board'?1:10+order}" title="${text}" aria-label="${text}" ${!layout&&(!stock||draft)?'disabled':''} onclick="tapThing('${o.id}',${o.k??-1})">${pieceFace(o)}${tag}</button>`
 }
-function arrange(){document.querySelector('.added')?.remove();layout=roomData();held=-1;undoRoom=[];redoRoom=[];bottleKey=-1;bagSearch='';render();scrollTo(0,0)}
+function arrange(){$('.moveNote')?.remove();document.querySelector('.added')?.remove();layout=roomData();held=-1;undoRoom=[];redoRoom=[];bottleKey=-1;bagSearch='';render();scrollTo(0,0)}
 function endArrange(commit){
  resetDrag()
  if(commit){S.room=keepPositions(layout);save()}
@@ -1055,7 +1081,162 @@ const storageMap=new Map()
 for(const [zone,sections] of Object.entries(storageSections)){
  for(const [,keys] of sections)for(const k of keys)storageMap.set(k,zone)
 }
-function storeOf(k){return storageMap.get(k)||'shelf'}
+// 개인별 위치만 저장하고, 보유 여부와 레시피 판정은 기존 S.bag를 사용한다.
+function storeOf(k){
+ const zone=S.storage?.[k]
+ return ['shelf','fridge','pantry'].includes(zone)?zone:defaultStore(k)
+}
+function otherStores(k){return Object.keys(storageNames).filter(z=>z!==storeOf(k))}
+function moveChoices(k){
+ return `<div class="moveChoices"><span>옮기기</span>${otherStores(k).map(z=>`<button class="chip" onclick="transfer(${k},'${z}')">${storageNames[z]} →</button>`).join('')}</div>`
+}
+function transfer(k,to,undo=false){
+ if(page!==2||layout||draft||!S.bag.includes(k)||!otherStores(k).includes(to))return
+ const from=storeOf(k)
+ $('.storeView[open]')?.close()
+ S.storage??={}
+ if(to===defaultStore(k))delete S.storage[k]
+ else S.storage[k]=to
+ if(S.room){
+  // 이전 자리를 다른 물건이 차지했거나 선반 높이를 줄였다면 빈 자리로 복귀.
+  if(to==='shelf'){
+   const old=S.room.parts.find(p=>p.type==='stock'&&p.k===k)
+   if(old&&(old.y+old.h>S.room.height||S.room.parts.some(o=>
+    o!==old&&o.type!=='board'&&(o.type!=='stock'||storeOf(o.k)==='shelf')&&
+    o.x<old.x+old.w&&o.x+o.w>old.x&&o.y<old.y+old.h&&o.y+o.h>old.y
+   )))S.room.parts=S.room.parts.filter(p=>p!==old)
+  }
+  S.room=keepPositions(roomData())
+ }
+ bottleKey=-1
+ waiting.delete(k)
+ save()
+ rack()
+ document.querySelectorAll('.moveNote,.added').forEach(n=>n.remove())
+ const note=document.createElement('div')
+ note.className='moveNote'
+ note.setAttribute('role','status')
+ note.innerHTML=`${graphic(k)}<span>${displayItem(k)}<small>${storageNames[from]} → ${storageNames[to]}</small></span>${undo?'':'<button class=chip>실행 취소</button>'}`
+ const button=note.querySelector('button')
+ if(button)button.onclick=()=>{note.remove();if(storeOf(k)===to)transfer(k,from,true)}
+ document.body.append(note)
+ setTimeout(()=>note.remove(),undo?2000:5500)
+}
+
+// 마우스는 이동 거리, 터치는 길게 누르기로 일반 탭 및 스크롤과 구별한다.
+let carry=null
+function startCarry(el,x,y,id,touch){
+ if(carry||page!==2||layout||draft||!el)return
+ const k=Number(el.dataset.slot??el.dataset.item)
+ if(!S.bag.includes(k))return
+ carry={k,el,x,y,id,touch,modal:el.closest('.storeView')}
+ if(touch)carry.timer=setTimeout(showCarry,330)
+}
+function showCarry(){
+ const d=carry
+ if(!d||d.layer)return
+ if(!d.el.isConnected||page!==2||draft||layout)return stopCarry()
+ $('.moveNote')?.remove()
+ const layer=d.layer=document.createElement('div')
+ layer.className='carryLayer'
+ layer.setAttribute('aria-hidden','true')
+ layer.innerHTML=`<div class="carryTray ${d.y>innerHeight*.66?'high':''}"><small>${items[d.k]} · 옮길 곳에 놓기</small><div>${otherStores(d.k).map(z=>`<span data-drop="${z}">${storageNames[z]}</span>`).join('')}</div></div><div class="carryGhost">${graphic(d.k)}</div>`
+ ;(d.modal||document.body).append(layer)
+ d.el.classList.add('inTransit')
+ d.ghost=layer.querySelector('.carryGhost')
+ d.targets=[...layer.querySelectorAll('[data-drop]')]
+ if(!d.modal){
+  const tray=layer.querySelector('.carryTray'),r=tray.getBoundingClientRect()
+  const bar=$('.under').getBoundingClientRect()
+  if(bar.top<r.bottom&&bar.bottom>r.top)tray.classList.add('high')
+  d.targets.push(...document.querySelectorAll('.under [data-drop]'))
+ }
+ for(const node of d.targets)node.classList.add('dropReady')
+ positionCarry(d.x,d.y)
+}
+function positionCarry(x,y){
+ const d=carry
+ if(!d.layer){
+  if(Math.hypot(x-d.x,y-d.y)<7)return
+  if(d.touch)return stopCarry()
+  d.el.setPointerCapture(d.id)
+  showCarry()
+  if(!carry)return
+ }
+ d.ghost.style.transform='translate('+Math.round(x-28)+'px,'+Math.round(y<72?y+9:y-69)+'px)'
+ d.to=null
+ for(const node of d.targets){
+  const r=node.getBoundingClientRect()
+  if(x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom){
+   if(node.closest('.under')&&!node.contains(document.elementFromPoint(x,y)))continue
+   d.to=node.dataset.drop
+   break
+  }
+ }
+ for(const node of d.targets)node.classList.toggle('dropOver',d.to===node.dataset.drop)
+}
+function stopCarry(){
+ const d=carry
+ if(!d)return
+ carry=null
+ clearTimeout(d.timer)
+ d.layer?.remove()
+ d.el.classList.remove('inTransit')
+ for(const node of d.targets||[])node.classList.remove('dropReady','dropOver')
+ if(d.layer){
+  // 취소하거나 같은 곳에 놓았을 때 기존 상세 화면이 열리지 않도록 한다.
+  const block=e=>{if(e.detail&&d.el.contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}}
+  document.addEventListener('click',block,true)
+  setTimeout(()=>document.removeEventListener('click',block,true),420)
+ }
+}
+function finishCarry(x,y){
+ const d=carry
+ if(d.layer)positionCarry(x,y)
+ stopCarry()
+ if(d.to)transfer(d.k,d.to)
+}
+function carrySource(e){return e.target.closest('.barScene .thing[data-slot],.storeGrid [data-item]')}
+document.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'&&e.isPrimary&&e.button===0)
+  startCarry(carrySource(e),e.clientX,e.clientY,e.pointerId,false)
+})
+document.addEventListener('pointermove',e=>{
+ if(carry&&!carry.touch&&carry.id===e.pointerId)positionCarry(e.clientX,e.clientY)
+})
+document.addEventListener('pointerup',e=>{
+ if(carry&&!carry.touch&&carry.id===e.pointerId)finishCarry(e.clientX,e.clientY)
+})
+for(const type of ['pointercancel','lostpointercapture'])document.addEventListener(type,e=>{
+ if(carry&&!carry.touch&&carry.id===e.pointerId)stopCarry()
+})
+document.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1)return stopCarry()
+ const t=e.touches[0]
+ startCarry(carrySource(e),t.clientX,t.clientY,t.identifier,true)
+},{passive:true})
+document.addEventListener('touchmove',e=>{
+ if(!carry?.touch)return
+ const t=e.touches[0]
+ if(!t||e.touches.length!==1||t.identifier!==carry.id)return stopCarry()
+ if(carry.layer&&e.cancelable)e.preventDefault()
+ positionCarry(t.clientX,t.clientY)
+},{passive:false})
+document.addEventListener('touchend',e=>{
+ if(!carry?.touch)return
+ const t=e.changedTouches[0]
+ if(carry.layer&&e.cancelable)e.preventDefault()
+ finishCarry(t.clientX,t.clientY)
+},{passive:false})
+document.addEventListener('touchcancel',stopCarry)
+document.addEventListener('contextmenu',e=>{if(carry?.touch)e.preventDefault()})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&carry){e.preventDefault();stopCarry()}
+})
+window.addEventListener('blur',stopCarry)
+window.addEventListener('resize',stopCarry)
+document.addEventListener('visibilitychange',stopCarry)
+function defaultStore(k){return storageMap.get(k)||'shelf'}
 function storedIn(zone){return S.bag.filter(k=>storeOf(k)===zone)}
 function lowerBar(){
  if(draft)return '<p class=pricehelp>편집을 완료하면 냉장고와 수납장이 다시 보여.</p>'
@@ -1074,10 +1255,10 @@ function lowerBar(){
  <path fill="#73e6cd" d="M311 13h30v2h-30zM314 10h24v1h-24z"/>
  </svg></div>
  <div class="under">
- <button class="iceDoor" aria-haspopup="dialog" aria-label="냉장고 열기 · ${cold}종" onclick="openStorage('fridge')">
+ <button class="iceDoor" data-drop="fridge" aria-haspopup="dialog" aria-label="냉장고 열기 · ${cold}종" onclick="openStorage('fridge')">
  <i class="iceUnit">✳</i><span class="grip"></span><span class="iceRead">${String(cold).padStart(2,'0')}</span>
  <span class="unitLabel">냉장고</span><i class="vents"></i></button>
- <button class="woodDoor" aria-haspopup="dialog" aria-label="수납장 열기 · ${dry}종" onclick="openStorage('pantry')">
+ <button class="woodDoor" data-drop="pantry" aria-haspopup="dialog" aria-label="수납장 열기 · ${dry}종" onclick="openStorage('pantry')">
  <i></i><i></i><span class="unitLabel">수납장 <b>${dry}</b></span></button>
  <button class="slate" aria-label="내 메뉴판 · 제작 가능 ${count}종" onclick="expand('all')">
  <svg viewBox="0 0 44 22" shape-rendering="crispEdges" aria-hidden="true">
@@ -1088,10 +1269,12 @@ function lowerBar(){
  </div></div>`
 }
 function openStorage(zone,focusKey){
+ $('.moveNote')?.remove()
  const modal=document.createElement('dialog'),title=storageNames[zone],keys=storedIn(zone)
  modal.className='storeView '+zone
  modal.setAttribute('aria-label',title)
- const sections=storageSections[zone].map(([name,ids])=>{
+ const extra=keys.filter(k=>defaultStore(k)!==zone)
+ const sections=[['직접 옮긴 재료',extra],...storageSections[zone]].map(([name,ids])=>{
   const owned=ids.filter(k=>keys.includes(k))
   if(!owned.length)return ''
   return `<section><h3>${name}</h3><div class="storeGrid">${owned.map(k=>
@@ -1099,8 +1282,8 @@ function openStorage(zone,focusKey){
  }).join('')
  modal.innerHTML=`<div class="storeHead"><b>${title} <em>${keys.length}종</em></b><button aria-label="닫기" class="chip" autofocus onclick="this.closest('dialog').close()">닫기 ✕</button></div>
  <div class="storeBody"><div class="storeLight"></div>${sections||`<div class="vacant"><b>${title}${zone==='fridge'?'가':'이'} 비어 있어.</b><p>${zone==='fridge'?'과일, 주스, 크림':'설탕, 소금, 향신료'} 등을 추가하면 여기에 보여.</p></div>`}</div>
- <div class="storeFoot"><span>${zone==='fridge'?'과일 · 음료 · 유제품':'당류 · 향신료 · 소스'}</span><button class="chip" onclick="this.closest('dialog').close();editStorage('${zone}')">＋ 재료 추가</button></div>`
- modal.onclose=()=>modal.remove()
+ <div class="storeFoot"><span>길게 눌러 옮기기</span><button class="chip" onclick="this.closest('dialog').close();editStorage('${zone}')">＋ 재료 추가</button></div>`
+ modal.onclose=()=>{if(carry?.modal===modal)stopCarry();modal.remove()}
  modal.onclick=e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}}
  document.body.append(modal);modal.showModal()
  if(focusKey!==undefined){
@@ -1117,7 +1300,7 @@ function inspectStored(btn){
  const info=document.createElement('div')
  info.className='storeInfo'
  info.innerHTML=`<div class=row><b>${displayItem(k)}${S.nick[k]?' · '+items[k]:''}</b><button class=chip onclick="this.closest('dialog').close();renameProduct(${k})">제품명</button></div>
- <button class=rackcost onclick="this.closest('dialog').close();moneyDialog(${k})">${costLine(k)}<span class=chip>구매가 편집</span></button>
+ ${moveChoices(k)}<button class=rackcost onclick="this.closest('dialog').close();moneyDialog(${k})">${costLine(k)}<span class=chip>구매가 편집</span></button>
  ${relatedDrinks(k).map(d=>`<button class="row line wide" onclick="this.closest('dialog').close();openD(${d.i})">${d.n}${statusText(d)}</button>`).join('')||'<p>관련 레시피가 없어.</p>'}`
  const peers=[...btn.parentElement.querySelectorAll('[data-item]')]
  const cols=getComputedStyle(btn.parentElement).gridTemplateColumns.split(' ').length
@@ -1142,7 +1325,8 @@ function cabinetContent(host){
  const stage=`<div class="room mood${r.theme}" style="aspect-ratio:720/${r.height}" onclick="tapWall(event)">${r.parts.map((o,i)=>roomPiece(o,r.height,i)).join('')}</div>`
  const foot=layout?`<div class=pTools><button onclick="roomCmd('extend')">공간 늘리기</button><button onclick="roomCmd('shorten')">빈 공간 줄이기</button><button onclick="roomCmd('reset')">자동 정렬</button></div>`:
  draft?'':`<details class=stocklist ${roomList?'open':''} ontoggle="if(this.isConnected)roomList=this.open"><summary>제품 목록 · ${S.bag.length}종</summary><div>${S.bag.map(k=>`<button onclick="locateItem(${k})">${graphic(k)}<span>${displayItem(k)}${S.nick[k]?'<small>'+items[k]+'</small>':''}</span></button>`).join('')}</div></details>`
- return layout?head+stage+foot:head+foot+'<div class=barScene>'+stage+lowerBar()+'</div>'
+ const hint=draft?'':'<p class="moveHint">재료를 끌어 옮기거나 눌러서 보관할 곳을 선택해.</p>'
+ return layout?head+stage+foot:head+foot+hint+'<div class=barScene>'+stage+lowerBar()+'</div>'
 }
 function findNode(id){return document.querySelector('.thing[data-id="'+id+'"]')}
 function locateItem(k){if(storeOf(k)!=='shelf')return openStorage(storeOf(k),k);bottleKey=k;rack();findNode('i'+k)?.scrollIntoView({block:'center',behavior:'smooth'})}
@@ -1203,12 +1387,13 @@ document.addEventListener('pointerup',e=>{
 for(const t of ['pointercancel','lostpointercapture'])document.addEventListener(t,e=>{if(dragItem?.id===e.pointerId){resetDrag();if(layout)toolsRoom()}})
 window.addEventListener('blur',resetDrag)
 function rack(){
+ stopCarry()
  if(draft&&storageFilter)return
  let host=$('#rack');if(!host)return
  const bottles=S.bag,shown=bottles,liquor=bottles.filter(k=>alcohol.has(k)).length;watchNew.disconnect()
  if(!bottles.includes(bottleKey))bottleKey=-1
  const choices=bottleKey<0?[]:relatedDrinks(bottleKey)
- host.innerHTML=cabinetContent(host)+(layout||draft||bottleKey<0?'':`<div class="box related"><div class=row><b>${displayItem(bottleKey)} · ${choices.length}종</b><button class=chip onclick="renameProduct(${bottleKey})">제품명</button><button aria-label="닫기" onclick="bottleKey=-1;rack()">✕</button></div><button class=rackcost onclick="moneyDialog(${bottleKey})">${costLine(bottleKey)}<span class=chip>구매가 편집</span></button>${choices.map(d=>`<button class="row line wide" onclick="openD(${d.i})">${d.n}${statusText(d)}</button>`).join('')}</div>`)
+ host.innerHTML=cabinetContent(host)+(layout||draft||bottleKey<0?'':`<div class="box related"><div class=row><b>${displayItem(bottleKey)} · ${choices.length}종</b><button class=chip onclick="renameProduct(${bottleKey})">제품명</button><button aria-label="닫기" onclick="bottleKey=-1;rack()">✕</button></div>${moveChoices(bottleKey)}<button class=rackcost onclick="moneyDialog(${bottleKey})">${costLine(bottleKey)}<span class=chip>구매가 편집</span></button>${choices.map(d=>`<button class="row line wide" onclick="openD(${d.i})">${d.n}${statusText(d)}</button>`).join('')}</div>`)
  if(bottleKey>=0&&$('.related'))$('.barScene').after($('.related'))
  for(const item of host.querySelectorAll('[data-slot]'))if(!layout&&waiting.has(+item.dataset.slot))watchNew.observe(item)
 }
@@ -1770,8 +1955,9 @@ function mixNotes(){
 }
 
 function render(){
+ stopCarry()
 $('nav').innerHTML=['추천','도감','내 홈바','내 기록'].map((n,i)=>`<button class="${page===i||page===7&&i===2||page===6&&i===0?'on':''}" onclick="go(${i})">${n}</button>`).join('')
-$('main').innerHTML=(page===7?mixPage():page===2?(layout?layoutPage():bar()):page===4?detail(D[idx]):page===5?guide(D[idx]):page===6?menu():library())+'<footer>AFTERGLOW　/　LOCAL PROTOTYPE 0.6.2　·　IBA 기반 102종<br>이 브라우저에만 저장돼. 재료 보유 여부 기준이며 장식과 도구는 별도로 확인해.</footer>'
+$('main').innerHTML=(page===7?mixPage():page===2?(layout?layoutPage():bar()):page===4?detail(D[idx]):page===5?guide(D[idx]):page===6?menu():library())+'<footer>AFTERGLOW　/　LOCAL PROTOTYPE 0.6.3　·　IBA 기반 102종<br>이 브라우저에만 저장돼. 재료 보유 여부 기준이며 장식과 도구는 별도로 확인해.</footer>'
 if(page===2&&layout)rack();else if(page===2){$('#bagq').value=bagSearch;bagList()}if($('#sky'))city()
 if(page===6)$('.genres').scrollLeft=menuLeft;if($('#series'))$('#series').value=series;if($('#list')){$('#q').value=query;list()}else draw()
 if(page===5)playStep();if($("#mixLines"))refreshMix()
