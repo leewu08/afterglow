@@ -1,10 +1,23 @@
-<h1>칵테일 도감 <b>{{count}}종</b></h1>
-<select id=series class=chip onchange="series=this.value;list()">
-  <option value="">IBA 전체 분류</option>
-  <option>The unforgettables</option>
-  <option>Contemporary Classics</option>
-  <option>New Era</option>
-</select>
-{{{filters}}}
-<div class=chips style="margin-bottom:18px">{{{bases}}}</div>
-<div class=grid id=list></div>
+<div class="hero recipeHero">
+  <canvas id=sky width=480 height=96></canvas>
+  <span class=label>AFTERGLOW　/　RECIPES</span>
+  <h1>레시피 <b>{{total}}종</b></h1>
+  <button class=primary onclick="expand('all')">내 메뉴판 · 제작 가능 {{count}}종　→</button>
+  <button class=stockShortcut onclick="go(2)">재료 관리</button>
+</div>
+<div class=recipeTools>
+  <input id=q type=search aria-label="레시피 검색" placeholder="이름, 재료, 향으로 검색" oninput="query=this.value;window.list()">
+  <button class=filterLaunch onclick="openRecipeFilters()" aria-haspopup=dialog>
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 5h5m4 0h9M1 15h9m4 0h5"/><circle cx="8" cy="5" r="2"/><circle cx="12" cy="15" r="2"/></svg>필터 및 정렬
+  </button>
+</div>
+<div class=recipeLine>
+  <strong id=resultCount aria-live=polite></strong>
+  <div class=recipesMode role=group aria-label="레시피 보기 방식">
+    <button data-mode=rail onclick="changeRecipeMode(this)" aria-pressed="{{rail}}"><i></i>가로</button>
+    <button data-mode=rows onclick="changeRecipeMode(this)" aria-pressed="{{rows}}"><i></i>목록</button>
+    <button data-mode=grid onclick="changeRecipeMode(this)" aria-pressed="{{grid}}"><i></i>격자</button>
+  </div>
+</div>
+<div class=recipeSummary><span id=recipeConditions></span><button id=clearRecipe onclick="clearRecipes()">초기화</button></div>
+<div id=list></div>

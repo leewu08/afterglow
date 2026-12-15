@@ -7,12 +7,10 @@ function go(p) {
   layout = null;
   held = -1;
   bottleKey = -1;
-  series = "";
   draft = null;
   bagSearch = "";
   bagTab = 0;
   opened.clear();
-  baseFilter = "";
   expanded = "";
   page = p;
   stack = [];

@@ -29,7 +29,6 @@ function render() {
   }
   if ($("#sky")) city();
   if (page === 6) $(".genres").scrollLeft = menuLeft;
-  if ($("#series")) $("#series").value = series;
   if ($("#list")) {
     $("#q").value = query;
     list();

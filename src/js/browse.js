@@ -167,6 +167,10 @@ function card(d, note = "") {
     name: d.n,
     tags: d.t.join(" · "),
     status: statusText(d),
+    meter:
+      page === 0
+        ? view("components/match-meter", { percent: ingredientMatch(d) })
+        : "",
     note: note ? "<p>" + note + "</p>" : "",
     heart: S.fav.includes(d.i) ? "♥" : "♡",
   });
@@ -186,8 +190,7 @@ function draw() {
   $$("canvas[data-art]").forEach(paint);
 }
 const $$ = (s) => document.querySelectorAll(s);
-let baseFilter = "",
-  expanded = "";
+let expanded = "";
 function positions() {
   return Object.fromEntries([...$$(".rail")].map((r) => [r.id, r.scrollLeft]));
 }
@@ -297,12 +300,6 @@ let menuBase = "",
   menuLeft = 0;
 function expand(id) {
   $(".moveNote")?.remove();
-  if (id === "almost") {
-    go(1);
-    tab = 2;
-    render();
-    return;
-  }
   stack.push([page, idx, scrollY, positions()]);
   menuBase = "";
   menuLeft = 0;
@@ -388,117 +385,6 @@ function pickBase(n) {
     inline: "nearest",
   });
 }
-function shelf(id, title, arr) {
-  if (!arr.length || (expanded && expanded !== id)) return "";
-  let all = expanded === id;
-  return view("components/recipe-shelf", {
-    id,
-    title,
-    count: arr.length,
-    action: id === "almost" ? "도감 보기" : "전체 보기",
-    arrows: all
-      ? ""
-      : [-1, 1]
-          .map(
-            (x, j) =>
-              `<button class=move aria-label="${title} ${j ? "다음" : "이전"}" onclick="moveRail('${id}',${x})">${j ? "›" : "‹"}</button>`,
-          )
-          .join(""),
-    mode: all ? "grid" : "rail",
-    scroll: all ? "" : 'tabindex="0" onscroll="sync(this)"',
-    cards: arr.map((d) => card(d, id === "ready" ? reason(d) : "")).join(""),
-  });
-}
-function list() {
-  let q = query.trim().toLowerCase().replaceAll(" ", ""),
-    arr = D.filter((d) =>
-      [
-        d.n,
-        d.e,
-        d.slug.replaceAll("-", ""),
-        ...d.t,
-        ...d.k.map((k) => items[k]),
-      ]
-        .join("")
-        .toLowerCase()
-        .replaceAll(" ", "")
-        .includes(q),
-    );
-  if (page === 0)
-    arr = arr.sort(
-      (a, b) => miss(a).length - miss(b).length || score(b) - score(a),
-    );
-  if (page === 1)
-    arr = arr
-      .filter((d) => !series || d.series === series)
-      .filter(
-        (d) => !baseFilter || baseKeys[baseFilter].some((k) => d.k.includes(k)),
-      )
-      .filter(
-        (d) =>
-          [
-            true,
-            !miss(d).length,
-            miss(d).length === 1,
-            d.v[4] >= 3,
-            d.v[1] >= 4,
-            d.v[2] >= 3,
-          ][tab],
-      );
-  if (page === 3)
-    arr = arr.filter(
-      (d) => [S.fav.includes(d.i), !!S.ratings[d.i], S.log.includes(d.i)][tab],
-    );
-  if (page === 0 && !q) {
-    const home = $("#list");
-    home.className = "";
-    const ready = arr.filter((d) => !miss(d).length);
-    home.innerHTML =
-      shelf(
-        "ready",
-        "지금 만들 수 있어요",
-        arr.filter((d) => !miss(d).length),
-      ) +
-      shelf(
-        "almost",
-        "재료 하나만 더",
-        arr.filter((d) => miss(d).length === 1),
-      ) +
-      shelf(
-        "spark",
-        "탄산이 있는 칵테일",
-        ready.filter((d) => d.v[4] >= 3),
-      ) +
-      shelf(
-        "lime",
-        "새콤한 시트러스",
-        ready.filter((d) => d.v[1] >= 4),
-      ) +
-      shelf(
-        "dessert",
-        "커피와 크림",
-        ready.filter((d) => d.t.includes("커피") || d.t.includes("크리미한")),
-      ) +
-      shelf(
-        "recent",
-        "최근 본 칵테일",
-        (S.recent || []).map((i) => D[i]).filter((d) => d && !miss(d).length),
-      );
-    if (!arr.some((d) => !miss(d).length) && !expanded)
-      home.insertAdjacentHTML(
-        "afterbegin",
-        '<div class=box><b>내 홈바를 채워봐.</b><p>재료만 고르면 만들 수 있는 칵테일이 메뉴판에 나타나. 가격은 나중에 입력해도 돼.</p><button class=chip onclick="go(2);editBag()">＋ 재료 추가</button></div>',
-      );
-    draw();
-    $$(".rail").forEach(sync);
-    return;
-  }
-  $("#list").className = "grid";
-  $("#list").innerHTML =
-    arr.map((d) => card(d, page === 0 ? reason(d) : "")).join("") ||
-    "<p>해당하는 칵테일이 없어.</p>";
-  draw();
-}
 const baseKeys = {
   진: [5, 63, 65, 67],
   럼: [3],
@@ -516,15 +402,9 @@ for (let k = 69; k < items.length; k++) {
   if (/메스칼|데킬라/.test(n)) baseKeys["데킬라 · 메스칼"].push(k);
   if (/와인|셰리|친자노|릴레/.test(n)) baseKeys["와인 · 샴페인"].push(k);
 }
-let series = "";
 function library() {
-  let count = D.filter((d) => !miss(d).length).length;
-  if (page === 0)
-    return view("views/recommend", { count, stockCount: S.bag.length });
-  const labels =
-    page === 1
-      ? ["전체", "제작 가능", "1개 부족", "탄산", "새콤한", "쌉쌀한"]
-      : ["즐겨찾기", "평가한 술", "만들어 본 술"];
+  if (page === 0) return recipePage();
+  const labels = ["즐겨찾기", "평가한 술", "만들어 본 술"];
   const filters = view("components/filters", {
     buttons: labels
       .map((label, index) =>
@@ -536,15 +416,17 @@ function library() {
       )
       .join(""),
   });
-  if (page === 3) return view("views/records", { filters });
-  const bases = ["", ...Object.keys(baseKeys)]
-    .map((key) =>
-      view("components/base-button", {
-        key,
-        label: key || "모든 기주",
-        active: key === baseFilter ? "on" : "",
-      }),
-    )
-    .join("");
-  return view("views/recipes", { filters, bases, count: D.length });
+  return view("views/records", { filters });
+}
+function list() {
+  if (page === 0) return renderRecipes();
+  const records = D.filter(
+    (d) =>
+      [S.fav.includes(d.i), !!S.ratings[d.i], S.log.includes(d.i)][tab] &&
+      recipeSearch(d, query),
+  );
+  $("#list").className = "grid";
+  $("#list").innerHTML =
+    records.map((d) => card(d)).join("") || "<p>해당하는 칵테일이 없어.</p>";
+  draw();
 }

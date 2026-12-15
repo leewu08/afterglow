@@ -2,7 +2,7 @@
 
 집에 있는 재료로 어떤 칵테일을 만들 수 있을까? Afterglow는 보유 재료로 만들 수 있는 메뉴를 보여주고, 직접 만든 배합을 저장해 다시 꺼내 볼 수 있는 개인용 홈바 앱이다.
 
-**v0.7.2** · 레시피 102종 · 재료 153개 · 단일 HTML
+**v0.8.0** · 레시피 102종 · 재료 153개 · 단일 HTML
 
 홈바와 레시피 상세, 자유 제조 화면에서 같은 재료는 같은 픽셀 그림으로 표시된다.
 
@@ -10,9 +10,18 @@
 
 1. `index.html`을 내려받아 브라우저로 연다. 별도 설치나 서버 설정은 필요 없다.
 2. **바 → ＋ 재료 추가**에서 재료를 등록하고 완료를 누른다. 빈 선반에 보유한 재료만 표시된다. **재료** 탭에서 검색과 가격 편집을 할 수 있다.
-3. **바 → 오른쪽 아래 내 메뉴판**에서 만들 수 있는 칵테일을 고른다. 메뉴가 적다면 **도감**에서 재료가 하나만 부족한 레시피를 확인한다.
+3. **바 → 오른쪽 아래 내 메뉴판**에서 만들 수 있는 칵테일을 고른다. 메뉴가 적다면 **레시피 → 필터 및 정렬 → 재료 1개 부족**에서 재료가 하나만 부족한 레시피를 확인한다.
 4. 레시피 상세 화면에서 분량을 확인하고 세 단계의 제조 안내를 따라간다.
 5. **내 기록**에서 만들어 본 칵테일을 확인한다. 별점과 즐겨찾기를 남기면 취향 추천에 반영된다.
+
+## 레시피 탐색
+
+- **레시피**에서 가로·목록·격자 보기를 전환한다. 가로 보기의 펼치기 버튼은 한 그룹을 격자로 펼친다. 기본값은 기주별 가로 보기와 재료 일치율 순이다.
+- **필터 및 정렬**에서 전체·제작 가능·재료 1개 부족 중 하나를 선택한다. 내 기록, 기주, 맛과 향, 태그, 재료명, 재료 수, 잔, IBA 분류와 최소 일치율을 함께 지정할 수 있다.
+- 정렬 기준은 최대 3개다. 앞 순위가 같을 때만 다음 기준을 적용한다. 전체를 한 번에 정렬하려면 그룹 없음을 고른다. 취향 추천순에는 내 별점과 즐겨찾기를 반영한다.
+- 일치율은 대체 가능 재료를 포함해 충족한 필수 항목 수를 전체 필수 항목 수로 나눈 백분율이다. 반올림한 표시값을 최소 일치율 조건에도 사용한다.
+- 적용 버튼의 수치는 검색어까지 반영한다. 왼쪽 위 화살표로 닫으면 변경을 취소한다. 필터 창 안의 초기화는 검색어를 유지하고 레시피 화면의 초기화는 검색어까지 지운다. 보기 방식과 적용한 조건은 이 브라우저에 저장한다.
+- 레시피 탭은 기본 레시피 102종이 대상이다. 직접 저장한 배합은 자유 제조에서 확인한다.
 
 ## 진열장 아래 가구 사용하기
 
@@ -55,7 +64,7 @@
 | 첫 화면, 진열장, 가구 | src/js/bar.js, rack.js, furniture.js |
 | 배치 편집과 보관 장소 이동 | src/js/layout.js, storage.js |
 | 재료 목록과 그림 | src/js/inventory.js, inventory-page.js, ingredient-art.js |
-| 추천, 도감, 메뉴판, 상세 | src/js/browse.js, details.js |
+| 레시피 탐색, 메뉴판, 상세 | src/js/recipes.js, browse.js, details.js |
 | 제조 안내와 자유 제조 | src/js/guide.js, mix.js |
 | 화면 전환과 렌더링 | src/js/navigation.js, app.js |
 | 화면별 HTML | src/views/ |
@@ -63,7 +72,7 @@
 | 템플릿에 값 채우기 | src/js/view.js |
 | HTML 골격 및 스타일 | src/template.html, src/styles/ |
 | 조립 순서와 데이터 검사 | build.mjs |
-| 회귀 테스트 | tests/core.test.mjs, tests/templates.test.mjs |
+| 회귀 테스트 | tests/core.test.mjs, tests/templates.test.mjs, tests/recipes.test.mjs |
 
 ### 화면 수정하기
 
@@ -73,7 +82,7 @@
 | --- | --- | --- |
 | 홈바, 배치 편집 | bar.html, layout.html | bar-scene.html, counter.html, room-piece.html, layout-tools.html |
 | 재료와 보관함 | inventory.html, fridge.html, pantry.html | inventory-group.html, ingredient-icon.html, storage-dialog.html |
-| 추천, 도감, 기록 | recommend.html, recipes.html, records.html | filters.html, recipe-card.html, recipe-shelf.html |
+| 레시피, 필터, 기록 | recipes.html, recipe-filters.html, records.html | filters.html, recipe-card.html, recipe-shelf.html |
 | 메뉴판, 상세 | menu.html, detail.html | menu-entry.html, ingredient.html, rating-star.html |
 | 제조 안내와 완성 | guide.html, finish.html | ingredient.html |
 | 자유 제조 | mix-lab.html, mix-empty.html, mix.html, mix-result.html | mix-line.html, mix-book.html, saved-mix.html |

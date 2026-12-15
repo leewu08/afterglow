@@ -1,0 +1,354 @@
+.recipeHero {
+  padding: 22px 26px;
+}
+.recipeHero h1 {
+  margin: 4px 0 14px;
+}
+.recipeHero .stockShortcut {
+  margin-left: 12px;
+  color: #dcc8ed;
+  font-size: 13px;
+}
+.recipeTools,
+.recipeLine,
+.recipeSummary,
+.filterLaunch,
+.recipesMode,
+.matchMeter,
+.filterTitle,
+.filterFoot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.recipeTools {
+  margin: 16px 0;
+}
+.recipeTools input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+}
+.filterLaunch,
+.recipesMode {
+  border: 1px solid #433b60;
+  border-radius: 9px;
+  background: #1b182d;
+}
+.filterLaunch {
+  height: 44px;
+  color: #82d9fc;
+  padding: 0 15px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.recipeLine,
+.recipeSummary,
+.filterFoot {
+  justify-content: space-between;
+}
+.recipeLine strong {
+  font: 700 19px system-ui;
+  letter-spacing: 0;
+  text-shadow: none;
+  color: #f9f4ff;
+}
+.recipesMode {
+  padding: 3px;
+  gap: 2px;
+}
+.recipesMode button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #b6afcc;
+}
+.recipesMode button[aria-pressed="true"] {
+  color: #85eaff;
+  background: #244260;
+  box-shadow: inset 0 0 0 1px #426c91;
+}
+.recipesMode i {
+  width: 14px;
+  height: 12px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 3px,
+    transparent 3px 5px
+  );
+}
+.recipesMode [data-mode="rows"] i {
+  background: repeating-linear-gradient(
+    currentColor 0 2px,
+    transparent 2px 5px
+  );
+}
+.recipesMode [data-mode="grid"] i {
+  background: currentColor;
+  width: 6px;
+  height: 5px;
+  box-shadow:
+    8px 0,
+    0 7px,
+    8px 7px;
+  margin: 0 8px 7px 0;
+}
+.recipeSummary {
+  font-size: 13px;
+  color: #b2acc9;
+  margin: 10px 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #302b47;
+}
+.recipeSummary span {
+  overflow-wrap: anywhere;
+}
+.recipeSummary button {
+  flex: none;
+  color: #72d2ff;
+}
+.matchMeter {
+  margin-top: 8px;
+  gap: 8px;
+}
+.matchMeter i {
+  height: 5px;
+  flex: 1;
+  background: #393350;
+  border-radius: 5px;
+  overflow: hidden;
+  max-width: 170px;
+}
+.matchMeter span {
+  height: 100%;
+  display: block;
+  background: linear-gradient(90deg, #6783ec, #56ebd0);
+  border-radius: 5px;
+}
+.info .matchMeter small {
+  color: #97e3de;
+  font: 600 12px system-ui;
+  letter-spacing: 0;
+}
+.rows {
+  display: grid;
+  gap: 10px;
+}
+.rows .card > button:first-child {
+  display: grid;
+  grid-template-columns: clamp(88px, 22vw, 165px) 1fr;
+  align-items: stretch;
+}
+.rows .art canvas {
+  height: 116px;
+}
+.rows .info {
+  padding: 12px 42px 12px 16px;
+  overflow-wrap: anywhere;
+}
+.rows .info h3 {
+  margin: 3px 0;
+}
+.rows .info p {
+  margin: 3px 0;
+}
+.rows .num {
+  display: none;
+}
+.rows .heart {
+  top: 6px;
+  right: 6px;
+}
+.emptyRecipes {
+  padding: 22px;
+}
+body:has(.recipeDialog[open]) {
+  overflow: hidden;
+}
+.recipeDialog {
+  background: #11111d;
+  color: #f4f1ff;
+  border: 1px solid #393656;
+  width: min(560px, 96vw);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border-radius: 16px;
+  box-shadow: 0 18px 65px #07061499;
+}
+.recipeDialog::backdrop {
+  background: #060610b8;
+  backdrop-filter: blur(4px);
+}
+#recipeForm {
+  display: flex;
+  flex-direction: column;
+  height: min(90dvh, 850px);
+}
+.filterTitle,
+.filterFoot {
+  background: #201e31;
+  padding: 13px 18px;
+  flex-shrink: 0;
+}
+.filterTitle {
+  position: relative;
+  justify-content: center;
+}
+.filterTitle button {
+  position: absolute;
+  left: 10px;
+  font-size: 24px;
+  width: 42px;
+  height: 42px;
+  color: #83cff8;
+}
+.filterTitle h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.filterBody {
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+.filterBody fieldset {
+  background: #201e31;
+  border: 0;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0 0 14px;
+  min-width: 0;
+}
+.filterBody legend {
+  float: left;
+  width: 100%;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.filterBody legend + * {
+  clear: both;
+}
+.filterBody p {
+  font-size: 13px;
+  margin: 6px 0;
+  color: #ada9c5;
+}
+.filterBody label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  color: #e6e3f2;
+  font-size: 14px;
+}
+.filterBody label:has(:checked) {
+  color: #6ee9d6;
+}
+.filterBody small,
+.filterBody output {
+  margin-left: auto;
+  color: #84cefc;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+.filterBody input[type="radio"] {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: #48ddd1;
+}
+.filterBody select,
+.filterBody input[type="search"] {
+  background: #151524;
+  color: #9ed9ff;
+  border: 1px solid #413c57;
+  border-radius: 6px;
+  padding: 8px;
+  width: 62%;
+  font: inherit;
+  margin-left: auto;
+}
+.filterBody input[type="range"] {
+  width: auto;
+  min-width: 0;
+  flex: 1;
+  accent-color: #6edbc5;
+  padding: 0;
+}
+.groupChoices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 5px;
+}
+.filterFoot {
+  padding-bottom: calc(13px + env(safe-area-inset-bottom));
+}
+.filterFoot button {
+  color: #85cff9;
+  padding: 10px 16px;
+}
+.filterFoot .primary {
+  background: #83d2ff;
+  color: #11162a;
+}
+.filterFoot .primary:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 680px) {
+  .recipeHero {
+    padding: 15px;
+  }
+  .recipeHero .primary {
+    font-size: 13px;
+    padding: 9px 10px;
+  }
+  .recipeTools {
+    gap: 7px;
+    margin: 12px 0;
+  }
+  .recipeTools input {
+    font-size: 14px;
+    padding: 9px;
+  }
+  .filterLaunch {
+    padding: 0 9px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .recipesMode button {
+    padding: 8px 9px;
+  }
+  .rows .info {
+    padding: 10px 36px 10px 10px;
+  }
+  .rows .info small {
+    font-size: 10px;
+  }
+  .rows .info h3 {
+    font-size: 16px;
+  }
+  .rows .info p {
+    font-size: 12px;
+  }
+  .recipeDialog {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+  #recipeForm {
+    height: 100dvh;
+  }
+  .filterBody fieldset {
+    padding: 14px;
+  }
+  .filterBody {
+    padding: 10px;
+  }
+}

@@ -48,13 +48,13 @@ const dockIcons = [
   "M3 21V5h18v16M3 14h18M7 14V9h3v5M15 14V7h2v7M1 21h22",
 ];
 function dock() {
-  return [2, 8, 0, 1, 3]
+  return [2, 8, 0, 3]
     .map((id, i) =>
       view("components/nav-button", {
         active: (inRoom() ? 8 : page) === id ? "on" : "",
         id,
         icon: dockIcons[id === 8 ? 4 : id],
-        label: ["재료", "바", "추천", "도감", "기록"][i],
+        label: ["재료", "바", "레시피", "기록"][i],
       }),
     )
     .join("");

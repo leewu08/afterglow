@@ -1,0 +1,32 @@
+<form id=recipeForm>
+  <div class=filterTitle><button type=button aria-label="적용하지 않고 닫기" onclick="this.closest('dialog').close()">←</button><h2 id=filterTitle>필터 및 정렬</h2></div>
+  <div class=filterBody>
+    <fieldset><legend>레시피 범위</legend>
+      <label><input type=radio name=scope value=all>전체 레시피 <small>{{total}}종</small></label>
+      <label><input type=radio name=scope value=ready>제작 가능 <small>{{ready}}종</small></label>
+      <label><input type=radio name=scope value=almost>재료 1개 부족 <small>{{almost}}종</small></label>
+    </fieldset>
+    <fieldset><legend>정렬 순서</legend>
+      <p>앞 순위가 같을 때 다음 기준을 적용해요.</p>
+      <label>1순위<select name=first>{{{sort}}}</select></label>
+      <label>2순위<select name=second><option value="">없음</option>{{{sort}}}</select></label>
+      <label>보조 정렬<select name=third><option value="">없음</option>{{{sort}}}</select></label>
+    </fieldset>
+    <fieldset><legend>그룹화</legend>
+      <div class=groupChoices>{{{groups}}}</div>
+    </fieldset>
+    <fieldset><legend>상세 필터</legend>
+      <label>내 기록<select name=history>{{{history}}}</select></label>
+      <label>기주<select name=base>{{{bases}}}</select></label>
+      <label>맛과 향<select name=taste>{{{taste}}}</select></label>
+      <label>태그<select name=tag>{{{tags}}}</select></label>
+      <label>재료명<input type=search name=ingredient placeholder="예) 라임"></label>
+      <label>재료 수<select name=size>{{{sizes}}}</select></label>
+      <label>잔 종류<select name=glass>{{{glasses}}}</select></label>
+      <label>IBA 분류<select name=series>{{{series}}}</select></label>
+      <label>재료 일치율<input type=range name=minimum min=0 max=100 step=1><output id=minRead></output></label>
+      <p>대체 재료를 포함해 보유한 필수 재료의 비율이에요.</p>
+    </fieldset>
+  </div>
+  <div class=filterFoot><button type=button id=resetFilters>↺ 초기화</button><button class=primary type=submit id=applyFilters></button></div>
+</form>
