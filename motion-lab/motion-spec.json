@@ -1,5 +1,5 @@
 {
-  "version": "lab-0.1",
+  "version": "lab-0.2",
   "base": "Afterglow v0.40.18",
   "frameWidth": 32,
   "frameHeight": 64,
@@ -2149,5 +2149,12 @@
     "requiresActualStock": true,
     "consumeStock": false,
     "note": "테스트룸에서는 동작 확인을 위해 대기 8~14초를 2~4초로 단축. 본체 반영 시 기존 범위 유지 권장."
+  },
+  "reviewPlayback": {
+    "autoAdvanceDefault": true,
+    "loopDefault": true,
+    "order": "motions array order (all categories, independent of search filter)",
+    "transitionDelayMs": 0,
+    "scope": "single-motion review only; sequence and autonomous modes retain their own rules"
   }
 }
