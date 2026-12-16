@@ -1,5 +1,5 @@
 {
-  "version": "lab-0.2",
+  "version": "lab-0.3",
   "base": "Afterglow v0.40.18",
   "frameWidth": 32,
   "frameHeight": 64,
@@ -154,7 +154,7 @@
       "id": "walkRight",
       "category": "이동",
       "name": "오른쪽 걷기",
-      "description": "실제 우측 보행 프레임. 일정 속도로 이동.",
+      "description": "방향 입력을 일정 시간 유지하고 해제한다. 이동 중 보행, 입력 해제 시 현재 위치에서 해당 방향의 서 있는 자세로 즉시 전환.",
       "status": "existing",
       "scene": "empty",
       "requires": null,
@@ -162,128 +162,125 @@
         {
           "frame": 7,
           "ms": 300,
-          "x": -35
+          "direction": 0
         },
         {
           "frame": 16,
           "ms": 95,
-          "x": -31.11,
-          "fromX": -35
+          "direction": 1
         },
         {
           "frame": 17,
           "ms": 95,
-          "x": -27.22,
-          "fromX": -31.11
+          "direction": 1
         },
         {
           "frame": 18,
           "ms": 95,
-          "x": -23.33,
-          "fromX": -27.22
+          "direction": 1
         },
         {
           "frame": 19,
           "ms": 95,
-          "x": -19.44,
-          "fromX": -23.33
+          "direction": 1
         },
         {
           "frame": 20,
           "ms": 95,
-          "x": -15.56,
-          "fromX": -19.44
+          "direction": 1
         },
         {
           "frame": 21,
           "ms": 95,
-          "x": -11.67,
-          "fromX": -15.56
+          "direction": 1
         },
         {
           "frame": 22,
           "ms": 95,
-          "x": -7.78,
-          "fromX": -11.67
+          "direction": 1
         },
         {
           "frame": 23,
           "ms": 95,
-          "x": -3.89,
-          "fromX": -7.78
+          "direction": 1
         },
         {
           "frame": 16,
           "ms": 95,
-          "x": 0,
-          "fromX": -3.89
+          "direction": 1
         },
         {
           "frame": 17,
           "ms": 95,
-          "x": 3.89,
-          "fromX": 0
+          "direction": 1
         },
         {
           "frame": 18,
           "ms": 95,
-          "x": 7.78,
-          "fromX": 3.89
+          "direction": 1
         },
         {
           "frame": 19,
           "ms": 95,
-          "x": 11.67,
-          "fromX": 7.78
+          "direction": 1
         },
         {
           "frame": 20,
           "ms": 95,
-          "x": 15.56,
-          "fromX": 11.67
+          "direction": 1
         },
         {
           "frame": 21,
           "ms": 95,
-          "x": 19.44,
-          "fromX": 15.56
+          "direction": 1
         },
         {
           "frame": 22,
           "ms": 95,
-          "x": 23.33,
-          "fromX": 19.44
+          "direction": 1
         },
         {
           "frame": 23,
           "ms": 95,
-          "x": 27.22,
-          "fromX": 23.33
+          "direction": 1
         },
         {
           "frame": 16,
           "ms": 95,
-          "x": 31.11,
-          "fromX": 27.22
+          "direction": 1
         },
         {
           "frame": 17,
-          "ms": 95,
-          "x": 35,
-          "fromX": 31.11
+          "ms": 85,
+          "direction": 1
         },
         {
           "frame": 7,
           "ms": 450,
-          "x": 35
+          "direction": 0
         }
-      ]
+      ],
+      "commands": [
+        {
+          "direction": 0,
+          "ms": 300
+        },
+        {
+          "direction": 1,
+          "ms": 1700
+        },
+        {
+          "direction": 0,
+          "ms": 450
+        }
+      ],
+      "movement": "directionTime"
     },
     {
       "id": "walkLeft",
       "category": "이동",
       "name": "왼쪽 걷기",
-      "description": "실제 좌측 보행 프레임. 일정 속도로 이동.",
+      "description": "방향 입력을 일정 시간 유지하고 해제한다. 이동 중 보행, 입력 해제 시 현재 위치에서 해당 방향의 서 있는 자세로 즉시 전환.",
       "status": "existing",
       "scene": "empty",
       "requires": null,
@@ -291,474 +288,439 @@
         {
           "frame": 6,
           "ms": 300,
-          "x": 35
+          "direction": 0
         },
         {
           "frame": 8,
           "ms": 95,
-          "x": 31.11,
-          "fromX": 35
+          "direction": -1
         },
         {
           "frame": 9,
           "ms": 95,
-          "x": 27.22,
-          "fromX": 31.11
+          "direction": -1
         },
         {
           "frame": 10,
           "ms": 95,
-          "x": 23.33,
-          "fromX": 27.22
+          "direction": -1
         },
         {
           "frame": 11,
           "ms": 95,
-          "x": 19.44,
-          "fromX": 23.33
+          "direction": -1
         },
         {
           "frame": 12,
           "ms": 95,
-          "x": 15.56,
-          "fromX": 19.44
+          "direction": -1
         },
         {
           "frame": 13,
           "ms": 95,
-          "x": 11.67,
-          "fromX": 15.56
+          "direction": -1
         },
         {
           "frame": 14,
           "ms": 95,
-          "x": 7.78,
-          "fromX": 11.67
+          "direction": -1
         },
         {
           "frame": 15,
           "ms": 95,
-          "x": 3.89,
-          "fromX": 7.78
+          "direction": -1
         },
         {
           "frame": 8,
           "ms": 95,
-          "x": 0,
-          "fromX": 3.89
+          "direction": -1
         },
         {
           "frame": 9,
           "ms": 95,
-          "x": -3.89,
-          "fromX": 0
+          "direction": -1
         },
         {
           "frame": 10,
           "ms": 95,
-          "x": -7.78,
-          "fromX": -3.89
+          "direction": -1
         },
         {
           "frame": 11,
           "ms": 95,
-          "x": -11.67,
-          "fromX": -7.78
+          "direction": -1
         },
         {
           "frame": 12,
           "ms": 95,
-          "x": -15.56,
-          "fromX": -11.67
+          "direction": -1
         },
         {
           "frame": 13,
           "ms": 95,
-          "x": -19.44,
-          "fromX": -15.56
+          "direction": -1
         },
         {
           "frame": 14,
           "ms": 95,
-          "x": -23.33,
-          "fromX": -19.44
+          "direction": -1
         },
         {
           "frame": 15,
           "ms": 95,
-          "x": -27.22,
-          "fromX": -23.33
+          "direction": -1
         },
         {
           "frame": 8,
           "ms": 95,
-          "x": -31.11,
-          "fromX": -27.22
+          "direction": -1
         },
         {
           "frame": 9,
-          "ms": 95,
-          "x": -35,
-          "fromX": -31.11
+          "ms": 85,
+          "direction": -1
         },
         {
           "frame": 6,
           "ms": 450,
-          "x": -35
+          "direction": 0
         }
-      ]
+      ],
+      "commands": [
+        {
+          "direction": 0,
+          "ms": 300
+        },
+        {
+          "direction": -1,
+          "ms": 1700
+        },
+        {
+          "direction": 0,
+          "ms": 450
+        }
+      ],
+      "movement": "directionTime"
     },
     {
       "id": "step",
       "category": "이동",
       "name": "한두 걸음 이동",
-      "description": "이동 → 새로운 위치에서 정지.",
+      "description": "방향 입력을 일정 시간 유지하고 해제한다. 이동 중 보행, 입력 해제 시 현재 위치에서 해당 방향의 서 있는 자세로 즉시 전환.",
       "status": "existing",
       "scene": "empty",
       "requires": null,
       "steps": [
         {
           "frame": 0,
-          "ms": 900
+          "ms": 500,
+          "direction": 0
         },
         {
           "frame": 16,
           "ms": 95,
-          "x": 3.75,
-          "fromX": 0
+          "direction": 1
         },
         {
           "frame": 17,
           "ms": 95,
-          "x": 7.5,
-          "fromX": 3.75
+          "direction": 1
         },
         {
           "frame": 18,
-          "ms": 95,
-          "x": 11.25,
-          "fromX": 7.5
-        },
-        {
-          "frame": 19,
-          "ms": 95,
-          "x": 15,
-          "fromX": 11.25
+          "ms": 30,
+          "direction": 1
         },
         {
           "frame": 7,
-          "ms": 450,
-          "x": 15
+          "ms": 1100,
+          "direction": 0
+        }
+      ],
+      "commands": [
+        {
+          "direction": 0,
+          "ms": 500
         },
         {
-          "frame": 0,
-          "ms": 1500,
-          "x": 15
+          "direction": 1,
+          "ms": 220
+        },
+        {
+          "direction": 0,
+          "ms": 1100
         }
-      ]
+      ],
+      "movement": "directionTime"
     },
     {
       "id": "stopGo",
       "category": "이동",
       "name": "걷다가 멈추기",
-      "description": "중간 정지 후 다시 이동한다.",
+      "description": "방향 입력을 일정 시간 유지하고 해제한다. 이동 중 보행, 입력 해제 시 현재 위치에서 해당 방향의 서 있는 자세로 즉시 전환.",
       "status": "existing",
       "scene": "empty",
       "requires": null,
       "steps": [
         {
-          "frame": 7,
+          "frame": 0,
           "ms": 350,
-          "x": -35
+          "direction": 0
         },
         {
           "frame": 16,
           "ms": 95,
-          "x": -31.25,
-          "fromX": -35
+          "direction": 1
         },
         {
           "frame": 17,
           "ms": 95,
-          "x": -27.5,
-          "fromX": -31.25
+          "direction": 1
         },
         {
           "frame": 18,
           "ms": 95,
-          "x": -23.75,
-          "fromX": -27.5
+          "direction": 1
         },
         {
           "frame": 19,
           "ms": 95,
-          "x": -20,
-          "fromX": -23.75
+          "direction": 1
         },
         {
           "frame": 20,
           "ms": 95,
-          "x": -16.25,
-          "fromX": -20
+          "direction": 1
         },
         {
           "frame": 21,
           "ms": 95,
-          "x": -12.5,
-          "fromX": -16.25
+          "direction": 1
         },
         {
           "frame": 22,
-          "ms": 95,
-          "x": -8.75,
-          "fromX": -12.5
+          "ms": 80,
+          "direction": 1
         },
         {
-          "frame": 23,
-          "ms": 95,
-          "x": -5,
-          "fromX": -8.75
-        },
-        {
-          "frame": 0,
-          "ms": 1300,
-          "x": -5
+          "frame": 7,
+          "ms": 1000,
+          "direction": 0
         },
         {
           "frame": 16,
           "ms": 95,
-          "x": -1,
-          "fromX": -5
+          "direction": 1
         },
         {
           "frame": 17,
           "ms": 95,
-          "x": 3,
-          "fromX": -1
+          "direction": 1
         },
         {
           "frame": 18,
           "ms": 95,
-          "x": 7,
-          "fromX": 3
+          "direction": 1
         },
         {
           "frame": 19,
           "ms": 95,
-          "x": 11,
-          "fromX": 7
+          "direction": 1
         },
         {
           "frame": 20,
           "ms": 95,
-          "x": 15,
-          "fromX": 11
+          "direction": 1
         },
         {
           "frame": 21,
-          "ms": 95,
-          "x": 19,
-          "fromX": 15
+          "ms": 5,
+          "direction": 1
         },
         {
-          "frame": 22,
-          "ms": 95,
-          "x": 23,
-          "fromX": 19
-        },
-        {
-          "frame": 23,
-          "ms": 95,
-          "x": 27,
-          "fromX": 23
-        },
-        {
-          "frame": 16,
-          "ms": 95,
-          "x": 31,
-          "fromX": 27
-        },
-        {
-          "frame": 17,
-          "ms": 95,
-          "x": 35,
-          "fromX": 31
-        },
-        {
-          "frame": 0,
+          "frame": 7,
           "ms": 700,
-          "x": 35
+          "direction": 0
         }
-      ]
+      ],
+      "commands": [
+        {
+          "direction": 0,
+          "ms": 350
+        },
+        {
+          "direction": 1,
+          "ms": 650
+        },
+        {
+          "direction": 0,
+          "ms": 1000
+        },
+        {
+          "direction": 1,
+          "ms": 480
+        },
+        {
+          "direction": 0,
+          "ms": 700
+        }
+      ],
+      "movement": "directionTime"
     },
     {
       "id": "wander",
       "category": "이동",
       "name": "느린 배회",
-      "description": "좌우로 이동하고 서로 다른 위치에서 머무른다.",
+      "description": "방향 입력을 일정 시간 유지하고 해제한다. 이동 중 보행, 입력 해제 시 현재 위치에서 해당 방향의 서 있는 자세로 즉시 전환.",
       "status": "existing",
       "scene": "empty",
       "requires": null,
       "steps": [
         {
           "frame": 0,
-          "ms": 900
+          "ms": 500,
+          "direction": 0
         },
         {
           "frame": 8,
           "ms": 95,
-          "x": -4,
-          "fromX": 0
+          "direction": -1
         },
         {
           "frame": 9,
           "ms": 95,
-          "x": -8,
-          "fromX": -4
+          "direction": -1
         },
         {
           "frame": 10,
           "ms": 95,
-          "x": -12,
-          "fromX": -8
+          "direction": -1
         },
         {
           "frame": 11,
-          "ms": 95,
-          "x": -16,
-          "fromX": -12
+          "ms": 45,
+          "direction": -1
         },
         {
-          "frame": 12,
-          "ms": 95,
-          "x": -20,
-          "fromX": -16
+          "frame": 6,
+          "ms": 650,
+          "direction": 0
         },
         {
-          "frame": 13,
+          "frame": 8,
           "ms": 95,
-          "x": -24,
-          "fromX": -20
+          "direction": -1
         },
         {
-          "frame": 14,
+          "frame": 9,
           "ms": 95,
-          "x": -28,
-          "fromX": -24
+          "direction": -1
         },
         {
-          "frame": 15,
-          "ms": 95,
-          "x": -32,
-          "fromX": -28
+          "frame": 10,
+          "ms": 20,
+          "direction": -1
         },
         {
-          "frame": 0,
-          "ms": 1200,
-          "x": -32
+          "frame": 6,
+          "ms": 850,
+          "direction": 0
         },
         {
           "frame": 16,
           "ms": 95,
-          "x": -28.12,
-          "fromX": -32
+          "direction": 1
         },
         {
           "frame": 17,
           "ms": 95,
-          "x": -24.25,
-          "fromX": -28.12
+          "direction": 1
         },
         {
           "frame": 18,
           "ms": 95,
-          "x": -20.38,
-          "fromX": -24.25
+          "direction": 1
         },
         {
           "frame": 19,
           "ms": 95,
-          "x": -16.5,
-          "fromX": -20.38
+          "direction": 1
         },
         {
           "frame": 20,
           "ms": 95,
-          "x": -12.62,
-          "fromX": -16.5
+          "direction": 1
         },
         {
           "frame": 21,
-          "ms": 95,
-          "x": -8.75,
-          "fromX": -12.62
+          "ms": 5,
+          "direction": 1
         },
         {
-          "frame": 22,
-          "ms": 95,
-          "x": -4.88,
-          "fromX": -8.75
-        },
-        {
-          "frame": 23,
-          "ms": 95,
-          "x": -1,
-          "fromX": -4.88
+          "frame": 7,
+          "ms": 450,
+          "direction": 0
         },
         {
           "frame": 16,
           "ms": 95,
-          "x": 2.88,
-          "fromX": -1
+          "direction": 1
         },
         {
           "frame": 17,
           "ms": 95,
-          "x": 6.75,
-          "fromX": 2.88
+          "direction": 1
         },
         {
           "frame": 18,
-          "ms": 95,
-          "x": 10.62,
-          "fromX": 6.75
+          "ms": 80,
+          "direction": 1
         },
         {
-          "frame": 19,
-          "ms": 95,
-          "x": 14.5,
-          "fromX": 10.62
-        },
-        {
-          "frame": 20,
-          "ms": 95,
-          "x": 18.38,
-          "fromX": 14.5
-        },
-        {
-          "frame": 21,
-          "ms": 95,
-          "x": 22.25,
-          "fromX": 18.38
-        },
-        {
-          "frame": 22,
-          "ms": 95,
-          "x": 26.12,
-          "fromX": 22.25
-        },
-        {
-          "frame": 23,
-          "ms": 95,
-          "x": 30,
-          "fromX": 26.12
-        },
-        {
-          "frame": 0,
-          "ms": 900,
-          "x": 30
+          "frame": 7,
+          "ms": 1000,
+          "direction": 0
         }
-      ]
+      ],
+      "commands": [
+        {
+          "direction": 0,
+          "ms": 500
+        },
+        {
+          "direction": -1,
+          "ms": 330
+        },
+        {
+          "direction": 0,
+          "ms": 650
+        },
+        {
+          "direction": -1,
+          "ms": 210
+        },
+        {
+          "direction": 0,
+          "ms": 850
+        },
+        {
+          "direction": 1,
+          "ms": 480
+        },
+        {
+          "direction": 0,
+          "ms": 450
+        },
+        {
+          "direction": 1,
+          "ms": 270
+        },
+        {
+          "direction": 0,
+          "ms": 1000
+        }
+      ],
+      "movement": "directionTime"
     },
     {
       "id": "crouch",
@@ -2156,5 +2118,17 @@
     "order": "motions array order (all categories, independent of search filter)",
     "transitionDelayMs": 0,
     "scope": "single-motion review only; sequence and autonomous modes retain their own rules"
+  },
+  "locomotion": {
+    "mode": "directionTime",
+    "speedPxPerSecond": 40,
+    "frameMs": 95,
+    "minOffset": -94,
+    "maxOffset": 94,
+    "positionRule": "integrate velocity while direction is held; clamp at bounds; zero direction preserves current position",
+    "idleRule": "stop at current position and use facing standing frame; no return to start",
+    "manualControls": "ArrowLeft/ArrowRight, A/D or pointer hold; release stops",
+    "reviewContinuity": "carry position across empty-scene clips; furniture demonstrations retain staged positioning",
+    "autonomousWander": "direction/time segments, alternate sign randomly each new action"
   }
 }
