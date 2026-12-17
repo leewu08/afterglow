@@ -25,3 +25,6 @@
 
 ## Reach pose candidate v0.12
 - Rear row replaced: hands reach forward into scene, partially or fully occluded. Hidden hands use projected grip metadata (not a visible pixel). Side row unchanged. Atlas dimensions unchanged. Contact tolerance 14px, approximate nearest-pose contact; reject outside range. Mock furniture orientation determines facing. No runtime limb drawing.
+
+## Reach transition candidate v0.13
+- Keep v0.12 endpoint and v0.10 gait art unchanged. Intermediate atlas 768×512, 8×4 cells of 96×128, 32 PNG frames, 85ms nominal duration. Metadata defines directed endpoint edges and intermediate fractions; reverse uses same frames in reverse order. Grip anchors interpolated as metadata; no runtime actor deformation. Rear turn remains discrete and requires dedicated rotation art if visual review demands it.
