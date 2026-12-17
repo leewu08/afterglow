@@ -6,3 +6,11 @@
 - No changes or deletions to main app, existing sprites, inventory or simulator.
 - Tests: local PNG decode, 256×128 dimensions, all four opaque bounding boxes y=4..123, Git blob hash verified.
 - Limitations: full-resolution concept not uploaded; no idle/walk animation yet; runtime/browser tests not applicable to reference-only change.
+
+
+## 2026-12-17 — Motion Review v0.2
+- Added motions.png (512×384, 64×128 cells): idle row 0 frames 0–3, left row 1 frames 0–7, right row 2 frames 0–7. Remaining cells transparent.
+- Separated existing generated motion strips by connected alpha components; nearest-neighbor resampling, master palette (23 opaque colors plus transparency), head-center alignment and common foot baseline y=124. No original PNG or main app changes.
+- Added review.html: loop playback, speed, manual stepping, direct frame selection, reference comparison, anchor guide, keyboard movement and reset. Movement wraps at stage edges; actual motion toggle supports stationary inspection. Walk frame time 110ms; idle 1400/650/120/650ms; movement speed 45px/s at 1x. These are provisional.
+- Tests: PNG dimensions, component/frame count, cell fit and blob SHA verification; Chromium HTML injection at mobile viewport passed load, idle/left/right frame counts, manual frame wrap, keyboard press/release after button focus, stationary mode and no page errors. File URL blocked by environment policy; direct file and deployed page not tested.
+- Limitations: independently generated directions may differ in gait phase and proportions; foot sliding and visual smoothness require review. Carry, reach, prop anchors and main integration not implemented.

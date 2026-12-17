@@ -1,0 +1,35 @@
+{
+  "version": "0.2",
+  "atlas": "motions.png",
+  "cell": {
+    "width": 64,
+    "height": 128
+  },
+  "anchor": {
+    "x": 32,
+    "y": 124
+  },
+  "motions": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "durationsMs": [
+        1400,
+        650,
+        120,
+        650
+      ]
+    },
+    "left": {
+      "row": 1,
+      "frames": 8,
+      "frameMs": 110
+    },
+    "right": {
+      "row": 2,
+      "frames": 8,
+      "frameMs": 110
+    }
+  },
+  "walkSpeedPxPerSecond": 45
+}
