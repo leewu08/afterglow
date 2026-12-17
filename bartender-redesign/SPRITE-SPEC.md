@@ -28,3 +28,6 @@
 
 ## Reach transition candidate v0.13
 - Keep v0.12 endpoint and v0.10 gait art unchanged. Intermediate atlas 768×512, 8×4 cells of 96×128, 32 PNG frames, 85ms nominal duration. Metadata defines directed endpoint edges and intermediate fractions; reverse uses same frames in reverse order. Grip anchors interpolated as metadata; no runtime actor deformation. Rear turn remains discrete and requires dedicated rotation art if visual review demands it.
+
+## Furniture Lab v0.14
+- Keep v0.13 sprite payloads unchanged. Main SVG furniture assets retain local coordinates. Shelf support points transformed through position, scale and optional side shear; actor orientation follows furniture opening, side stand clearance checked. 14px approximate grip retained. Placed item stores counter slot index. Frontal/side counter capacity 5/2. Test-only foreground corridor and basic overlap rejection; true depth/side art pending.
