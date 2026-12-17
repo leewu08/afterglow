@@ -1,0 +1,65 @@
+{
+  "source": {
+    "commit": "808b76842e5c2d5baefd77a3409653f906f71ebf",
+    "path": "motion-lab/bartender-sprites.png",
+    "upperFrame": 53,
+    "lowerFrames": [
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "joinY": 138,
+    "mirroredLeft": true
+  },
+  "cell": [
+    128,
+    192
+  ],
+  "columns": 9,
+  "count": 18,
+  "frames": {
+    "carryIdleRight": [
+      0
+    ],
+    "carryWalkRight": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carryIdleLeft": [
+      9
+    ],
+    "carryWalkLeft": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ]
+  },
+  "grips": {
+    "right": [
+      96,
+      84
+    ],
+    "left": [
+      31,
+      84
+    ]
+  },
+  "frameDurationMs": 110,
+  "notes": "Prototype composite of original upper-body reach pose and walking legs; bottle is a separate layer. Hand anchors and seam require in-browser visual review."
+}

@@ -1,0 +1,173 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterglow — Walnut Classic</title><style>body{margin:0;background:#171513;color:#e8d9bf;font:14px system-ui}main{max-width:1000px;margin:auto;padding:24px}h1{font:28px Georgia;letter-spacing:3px;margin:8px 0}small{color:#b8a58a}canvas{width:100%;image-rendering:pixelated;touch-action:none;border:1px solid #796044;margin-top:18px}section{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}button,select{background:#382b22;color:#eedcc0;border:1px solid #806344;padding:9px;cursor:pointer}button.active{background:#88633c}input{accent-color:#c8a66c}#status{color:#e5bb79}label{display:flex;align-items:center;gap:8px}canvas{display:block;box-sizing:border-box;object-fit:contain}button,select{min-height:44px;font-size:14px}main{padding:12px} @media(max-width:700px){main{padding:8px}h1{font-size:20px}canvas{margin-top:8px}section{gap:5px;margin:8px 0}} @media(orientation:landscape) and (max-height:600px){main{padding:5px}h1,main>small{display:none}canvas{height:64dvh;width:100%;margin:0}section{margin:4px 0}} </style><main><small>AFTERGLOW / MOTION LAB 03 · SCALE TEST</small><h1>Walnut Classic</h1><small>고정형 인테리어 · 작업대와 바 도구 테스트</small><canvas id="c" width="640" height="360"></canvas><section><button id="edit">재료 배치</button><button id="serve">바텐더 모드</button><select id="sel"><option value="0">진열장</option><option value="1">냉장고</option></select><button id="door">냉장고 문</button><button id="add">선반 추가</button><button id="del">빈 선반 삭제</button></section><section><button id="toolsMode">도구 배치</button><button id="ice">얼음 넣기</button><button id="pour">계량하여 붓기</button><button id="mix">셰이킹 / 젓기</button><button id="strain">잔에 따르기</button><button id="clean">도구 비우기</button></section><section><select id="recipe"></select><button id="demo" disabled>주문 및 자동 제조</button><button id="return">재료 원위치</button><span id="motion">대기</span><small id="spriteStatus">JILL 스프라이트 로딩 중</small></section><section id="toolstatus"></section><section id="levels"></section><section id="palette"></section><section><label>조명<input id="light" type="range" min="0" max="100" value="80"></label><button id="save">저장</button><button id="load">복원</button><button id="reset">초기화</button></section><p id="status">재료를 선택하고 선반을 클릭하거나 기존 병을 드래그하세요.</p></main><script type="module">
+// Recipe data stays in src/data; only execution strategy is defined here.
+const strategies = {
+  margarita: {method:'shake', order:[0,1,2]},
+  'dry-martini': {method:'stir', order:[5,18]},
+  'cuba-libre': {method:'build', order:[3,2,13]}
+};
+function planRecipe(recipe, ingredients) {
+  const strategy=strategies[recipe.slug];
+  if(!strategy) throw new Error('지원하지 않는 제조법');
+  const ids=Object.keys(recipe.amounts).map(Number);
+  if(ids.length!==strategy.order.length || ids.some(id=>!strategy.order.includes(id))) throw new Error('레시피 재료 변경: 제조 순서 검토 필요');
+  const target={shake:'shaker',stir:'mix',build:'glass'}[strategy.method];
+  const steps=[];
+  if(strategy.method==='build') steps.push({action:'ice',target});
+  for(const id of strategy.order){
+    const ingredient=ingredients.find(i=>i.id===id), amount=recipe.amounts[id];
+    if(!ingredient || typeof amount!=='number' || !Number.isFinite(amount) || amount<=0) throw new Error('지원하지 않는 재료 또는 용량: '+id);
+    steps.push({action:'ingredient',id,name:ingredient.name,amount,target});
+  }
+  if(strategy.method!=='build') steps.push({action:'ice',target},{action:strategy.method,target},{action:'strain',target});
+  steps.push({action:'serve',target:'glass'});
+  return steps;
+}
+
+async function loadRecipes(){return {"recipes":[{"id":0,"slug":"margarita","name":"마가리타","english":"Margarita","series":"Contemporary Classics","color":"#c3ec74","tags":["라임","시트러스","짭짤한"],"taste":[2,5,1,4,0],"amounts":{"0":50,"1":20,"2":15},"description":"잔을 반 바퀴 돌리면 같은 라임이 두 얼굴을 보여줘. 비밀은 테두리의 소금이야.","guide":["칵테일 잔","셰이커용 각얼음 3cm · 서빙은 얼음 없이","잔을 미리 차갑게 식혀둬. 원하면 테두리 절반에 소금을 묻혀.","계량한 재료를 셰이커에 넣어.","얼음을 넣고 흔든 뒤 잔에 걸러 따라."]},{"id":8,"slug":"cuba-libre","name":"쿠바 리브레","english":"Cuba Libre","series":"Contemporary Classics","color":"#b36341","tags":["라임","콜라","청량한"],"taste":[4,2,0,2,4],"amounts":{"2":10,"3":50,"13":120},"description":"콜라의 익숙한 단맛 끝에 라임이 작은 쉼표를 찍어.","guide":["하이볼 잔","각얼음 3cm","얼음으로 잔을 채워.","화이트 럼과 라임즙을 부어.","콜라를 천천히 붓고 라임 웨지로 장식해."]},{"id":12,"slug":"dry-martini","name":"드라이 마티니","english":"Dry Martini","series":"The unforgettables","color":"#d5e7f8","tags":["드라이","허브","깔끔한"],"taste":[1,0,2,5,0],"amounts":{"5":60,"18":10},"description":"잔을 입에 대기 전부터 레몬 껍질의 오일이 먼저 인사해.","guide":["마티니 잔","믹싱 글라스용 각얼음 3cm","믹싱 글라스에 재료와 얼음을 넣어.","바 스푼으로 충분히 저어 차갑게 해.","미리 식힌 잔에 걸러 따라. 레몬 껍질을 비틀거나 그린 올리브를 올려."]}],"ingredients":[{"id":0,"name":"아가베 100% 데킬라","typeId":"t0","kind":"type"},{"id":1,"name":"트리플섹","typeId":"t1","kind":"type","aliases":["Triple sec"]},{"id":2,"name":"라임","typeId":"t2","kind":"type"},{"id":3,"name":"쿠바산 화이트 럼","typeId":"t3","kind":"type","reviewNote":"원산지와 스타일이 함께 들어간 원본 요구 사항. 다른 화이트 럼과 동일시 금지."},{"id":5,"name":"진","typeId":"t5","kind":"type","aliases":["Gin"]},{"id":13,"name":"콜라","typeId":"t13","kind":"type"},{"id":18,"name":"드라이 베르무트","typeId":"t18","kind":"type"}]};}
+const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');
+// Character-relative scene metrics, in 640x360 logical pixels.
+const scene={spriteScale:.85,feetY:294,counterBack:250,counterFront:275,counterLip:8,counterBottom:352,toolBack:253,toolDepth:18};
+const surfaceY=z=>scene.toolBack+z*scene.toolDepth;
+const toolY=t=>t.ready?surfaceY(t.z??.65):scene.counterFront;
+const spriteSpec={"cell":[128,192],"columns":10,"count":104,"baseline":178,"base":{"front":0,"right":1,"back":2,"left":3},"motions":[{"id":"idle","name":"기본 대기","category":"기본","frames":[13,14,15,16,17,18,19,20,21],"ms":220},{"id":"turn","name":"방향 전환","category":"이동","frames":[4,5,6,7,8,9,10,11,12],"ms":125},{"id":"walk","name":"걷기","category":"이동","frames":[22,23,24,25,26,27,28,29],"ms":110,"left":[30,31,32,33,34,35,36],"duration":2200},{"id":"crouch","name":"쪼그려 앉기","category":"자세","frames":[37,38,39,40,41],"ms":130},{"id":"crouchIdle","name":"앉은 상태","category":"자세","frames":[42,43,44,45],"ms":300},{"id":"stand","name":"일어서기","category":"자세","frames":[46,47,48,49,50],"ms":130},{"id":"reach","name":"선반 확인","category":"가구","frames":[51,52,53,54,55,56,57,58],"ms":150},{"id":"inspect","name":"하단 내부 확인","category":"가구","frames":[59,60,61,62,63,64,65,66],"ms":170},{"id":"wipe","name":"잔 닦기","category":"작업","frames":[67,68,69,70,71,72,73],"ms":160,"counter":true},{"id":"shake","name":"셰이킹","category":"작업","frames":[74,75,76,77,78,79,80],"ms":125,"counter":true},{"id":"stir","name":"스터링","category":"작업","frames":[81,82,83,84,85,86,87],"ms":145,"counter":true},{"id":"pour","name":"따르기","category":"작업","frames":[88,89,90,91,92,93,94],"ms":165,"counter":true}],"portraits":[95,96,97,98,99,100,101,102,103],"sequences":{"lower":["crouch","crouchIdle","stand"],"shelf":["reach"],"shake":["shake","pour"],"stir":["stir","pour"]}};
+const spriteImage=new Image();let spriteReady=false,walkDir=1,lastClip='',clipStart=0;
+spriteImage.onload=()=>{spriteReady=spriteImage.naturalWidth>=spriteSpec.cell[0]*spriteSpec.columns&&spriteImage.naturalHeight>=spriteSpec.cell[1]*Math.ceil(spriteSpec.count/spriteSpec.columns);$('spriteStatus').textContent=spriteReady?'JILL · 스프라이트 적용':'스프라이트 크기 오류 · 기본 그래픽'};spriteImage.onerror=()=>{$('spriteStatus').textContent='스프라이트 로드 실패 · 기본 그래픽'};spriteImage.src="https://raw.githubusercontent.com/leewu08/afterglow/808b76842e5c2d5baefd77a3409653f906f71ebf/motion-lab/bartender-sprites.png";
+// Grip anchors in original 128x192 sprite cells (estimated from existing artwork).
+const gripAnchors={0:[82,119],13:[84,119],14:[84,119],15:[83,119],16:[83,119],17:[83,119],18:[83,119],19:[83,119],20:[83,119],21:[83,119],
+22:[76,119],23:[85,112],24:[83,119],25:[80,124],26:[78,119],27:[87,112],28:[80,119],29:[76,122],
+30:[52,119],31:[43,112],32:[45,119],33:[50,124],34:[50,119],35:[42,112],36:[48,119],
+51:[81,118],52:[80,111],53:[94,84],54:[97,58],55:[99,54],56:[99,58],57:[81,110],58:[82,118]};
+let spriteGrip=null,spriteOwnProp=false;
+function spriteClip(){
+ if(pose==='walk')return 'walk';
+ if(pose==='shake'||pose==='stir')return pose;
+ if(['up','left','right','door'].includes(pose))return 'reach';
+ if(['down','pour','carry'].includes(pose)||(fixedWork&&(held!==null||prop)))return 'tableReach';
+ return 'idle';
+}
+function drawBartenderSprite(){
+ spriteGrip=null;spriteOwnProp=false;
+ if(!spriteReady)return false;
+ const clip=spriteClip(),now=performance.now();
+ if(clip!==lastClip){lastClip=clip;clipStart=now}
+ let frame,flip=false;
+ if(clip==='tableReach'){
+  frame=53;flip=fixedWork?reachX<0:walkDir<0;
+ }else{
+  const m=spriteSpec.motions.find(a=>a.id===clip);
+  const frames=clip==='walk'&&walkDir<0&&m.left?m.left:m.frames;
+  const idx=Math.floor(Math.max(0,now-clipStart)/m.ms);
+  frame=clip==='reach'&&held!==null?54:frames[clip==='reach'?Math.min(idx,frames.length-1):idx%frames.length];
+  if(clip==='reach')flip=pose==='left'||(pose!=='right'&&bx<320);
+  if(clip==='idle'&&held!==null)flip=walkDir<0;
+ }
+ const [w,h]=spriteSpec.cell,scale=scene.spriteScale,W=Math.round(w*scale),H=Math.round(h*scale),top=Math.round(scene.feetY-spriteSpec.baseline*scale),left=Math.round(bx-W/2);
+ g.save();g.imageSmoothingEnabled=false;g.translate(left+(flip?W:0),top);if(flip)g.scale(-1,1);
+ g.drawImage(spriteImage,frame%spriteSpec.columns*w,Math.floor(frame/spriteSpec.columns)*h,w,h,0,0,W,H);g.restore();
+ const [gx,gy]=gripAnchors[frame]||[82,119];spriteGrip={x:left+(flip?w-gx:gx)*W/w,y:top+gy*H/h};
+ spriteOwnProp=clip==='shake'||clip==='stir';
+ return true;
+}
+function drawCarriedAtGrip(grip){
+ const id=prop,tilt=pose==='pour'?(stream&&stream.to.x<grip.x?-1.12:1.12):0;
+ let mouth=null;g.save();g.translate(grip.x,grip.y);g.rotate(tilt);
+ if(held!==null){
+  const h=kinds[held][2];bottle(0,h*.45,held);mouth={x:0,y:-h*.55-(h>15?5:0)};
+ }else if(id==='jigger'){
+  R(-8,-12,16,7,'#b8c3c5');R(-3,-5,6,7,'#89989c');R(-7,2,14,9,'#c8d1d0');mouth={x:0,y:-12};
+ }else if(id==='shaker'){
+  R(-11,-17,22,29,'#9eaaac');if(pose!=='pour')R(-7,-23,14,6,'#d1d7d5');mouth={x:0,y:-17};
+ }else if(id==='mix'){
+  R(-12,-15,24,27,'#8ea9af');R(-11,8,22,3,'#c1d7d7');mouth={x:0,y:-15};
+ }else if(id==='spoon'){R(-1,-15,2,34,'#d8e0e0');R(-4,12,8,7,'#aab8bc')}
+ else if(id==='glass'){R(-1,-1,2,14,'#c5dddd');g.fillStyle='#b9d3d5';g.beginPath();g.moveTo(-14,-16);g.lineTo(14,-16);g.lineTo(0,0);g.fill();R(-9,13,18,2,'#c5dddd')}
+ else if(id==='iceCup'){R(-10,-7,20,12,'#a9b7b9');for(let i=0;i<(T('iceCup')?.ice||0);i++)R(-7+i*5,-11,5,6,'#d2e9ed')}
+ else if(id==='ice')R(-4,-4,8,8,'#d4edf0');
+ g.restore();
+ return mouth?{x:grip.x+mouth.x*Math.cos(tilt)-mouth.y*Math.sin(tilt),y:grip.y+mouth.x*Math.sin(tilt)+mouth.y*Math.cos(tilt)}:grip;
+}
+
+const kinds=[['진',10,29,'#779a87'],['위스키',14,24,'#b77a35'],['럼',11,30,'#a25c36'],['시럽',9,21,'#b56d68'],['주스',14,18,'#d7a34d'],['라임',12,9,'#82a34b']];const initial=()=>[{x:32,y:49,w:380,h:158,levels:[48,97,146],items:[{s:0,u:35,k:0},{s:0,u:62,k:1},{s:1,u:100,k:2},{s:2,u:220,k:3}]},{x:438,y:49,w:169,h:158,levels:[48,97,146],items:[{s:0,u:35,k:4},{s:1,u:75,k:5}],open:false}];let fs=initial(),mode='edit',selected=0,drag=null,busy=false,bx=320,held=null,pose='idle',served=[];const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};function bottle(x,y,k){let [,w,h,col]=kinds[k];R(x-w/2,y-h,w,h,col);R(x-w/2+1,y-h+2,2,h-3,'#ffffff35');if(kinds[k][2]>15){R(x-2,y-h-5,4,5,'#c7ad7c');R(x-w/2+2,y-h/2,w-4,7,'#e0d0ad')}}function pos(f,i){return{x:f.x+10+i.u,y:f.y+f.levels[i.s]}}function draw(){R(0,0,640,360,'#30231e');for(let x=0;x<640;x+=40){R(x,0,2,280,'#211916');R(x+3,0,1,280,'#493529')}R(0,22,640,8,'#795537');R(0,30,640,3,'#c09a61');R(15,38,610,183,'#6e492e');R(20,43,600,173,'#37271f');fs.forEach((f,j)=>{R(f.x,f.y,f.w,f.h,j?'#877e6c':'#92633d');R(f.x+6,f.y+6,f.w-12,f.h-12,j?'#34403e':'#3e2b20');f.levels.forEach(v=>{R(f.x+7,f.y+v,f.w-14,5,'#a57648');R(f.x+8,f.y+v+5,f.w-16,2,'#e7b96a');g.globalAlpha=+$('light').value/100*.18;R(f.x+8,f.y+v-35,f.w-16,35,'#ffc46b');g.globalAlpha=1});f.items.forEach(i=>{if(drag?.item===i&&drag.moved)return;let p=pos(f,i);bottle(p.x,p.y,i.k)});if(j){if(!f.open){R(f.x+3,f.y+3,f.w-6,f.h-6,'#b7d3d322');R(f.x+f.w-10,f.y+55,4,36,'#d8bc82');R(f.x+3,f.y+3,f.w-6,3,'#b6a78c');R(f.x+3,f.y+f.h-6,f.w-6,3,'#b6a78c')}else{R(f.x+f.w-3,f.y,12,f.h,'#9b896d');R(f.x+f.w+5,f.y+55,3,36,'#d8bc82')}}});R(15,218,610,9,'#9a7854');for(let x=20;x<620;x+=75){R(x,229,70,52,'#67452e');R(x+4,233,62,44,'#795337');R(x+27,239,16,3,'#c5a36a')}R(0,283,640,77,'#49342a');let y=233, t=performance.now()/100, step=pose==='walk'?Math.round(Math.sin(t)*3):0;
+const spriteDrawn=drawBartenderSprite();if(!spriteDrawn){R(bx-14,y-52+step,28,37,'#38282a');R(bx-10,y-45+step,20,24,'#dcb196');R(bx-14,y-52+step,28,8,'#38282a');R(bx-6,y-35+step,2,3,'#48332e');R(bx+5,y-35+step,2,3,'#48332e');R(bx-15,y-19+step,30,48,'#d3c5b1');R(bx-9,y-15+step,18,44,'#51443e');}
+const front=scene.counterFront,face=front+scene.counterLip;R(0,front,640,scene.counterLip,'#b49b79');g.fillStyle='#a17e58';g.beginPath();g.moveTo(25,scene.counterBack);g.lineTo(615,scene.counterBack);g.lineTo(640,front);g.lineTo(0,front);g.fill();R(0,face,640,scene.counterBottom-face,'#513625');for(let x=8;x<640;x+=80){R(x,face+6,72,scene.counterBottom-face-12,'#6d4931');R(x+4,face+10,64,scene.counterBottom-face-20,'#795438')}R(0,face,640,3,'#d0aa70');
+let dx=pose==='left'?-29:pose==='right'||pose==='door'?29:pose==='shake'?Math.round(18+Math.sin(t*2)*12):18,dy=pose==='up'?-36:pose==='down'||pose==='pour'?24:pose==='shake'?-18+Math.round(Math.cos(t*2)*8):pose==='stir'?18+Math.round(Math.sin(t)*4):3;
+if(fixedWork){dx=reachX+(pose==='shake'?Math.sin(t*2)*7:pose==='stir'?Math.sin(t)*4:0);dy=pose==='shake'?-8+Math.cos(t*2)*6:pose==='pour'?7:pose==='down'?30:pose==='stir'?15:reachY;}
+function arm(side,ex,ey){g.strokeStyle='#d3c5b1';g.lineWidth=9;g.beginPath();g.moveTo(bx+side*12,y-12+step);g.lineTo(bx+ex*.65,y+ey*.65-12);g.stroke();g.strokeStyle='#dcb196';g.lineWidth=6;g.beginPath();g.moveTo(bx+ex*.65,y+ey*.65-12);g.lineTo(bx+ex,y+ey-12);g.stroke()}
+if(!spriteDrawn){arm(-1,pose==='shake'?dx-10:-15,pose==='shake'?dy+4:15);arm(1,dx,dy);}
+const grip=spriteGrip||{x:bx+dx,y:y+dy-12};
+served.forEach((k,i)=>bottle(210+i*15,scene.counterFront,k));drawTools();for(const a of [...staged].sort((a,b)=>a.z-b.z)){if(!a.carried)bottle(a.x,surfaceY(a.z),a.k)}const mouth=!spriteOwnProp&&(held!==null||prop)?drawCarriedAtGrip(grip):grip;if(stream){const p=Math.min(1,(performance.now()-stream.start)/stream.duration);g.strokeStyle=stream.color;g.lineWidth=2;g.beginPath();g.moveTo(mouth.x,mouth.y);g.lineTo(stream.to.x,toolY(stream.to)-(stream.to.id==='glass'?27:stream.to.id==='shaker'?30:stream.to.id==='mix'?28:23));g.stroke();R(stream.to.x-2,toolY(stream.to)-(stream.to.id==='glass'?27:stream.to.id==='shaker'?30:stream.to.id==='mix'?28:23)+Math.round(p*3),4,3,stream.color)}if(drag?.moved)bottle(drag.x,drag.y+10,drag.item.k);requestAnimationFrame(draw)}
+function msg(s){$('status').textContent=s}function current(){return fs[+$('sel').value]}function sync(){ $('edit').className=mode==='edit'?'active':'';$('serve').className=mode==='serve'?'active':'';$('levels').replaceChildren();let f=current();f.levels.forEach((v,i)=>{let l=document.createElement('label'),r=document.createElement('input');l.textContent=(i+1)+'단';r.type='range';r.min=15;r.max=146;r.value=v;r.oninput=()=>{if(busy)return;let old=f.levels[i];f.levels[i]=+r.value;if(!valid(f)){f.levels[i]=old;r.value=old;msg('재료 또는 다른 선반과 충돌합니다.')}};l.append(r);$('levels').append(l)});$('palette').replaceChildren();kinds.forEach((k,i)=>{let b=document.createElement('button');b.textContent=k[0];b.className=selected===i?'active':'';b.onclick=()=>{selected=i;mode='edit';sync()};$('palette').append(b)})}function valid(f){return f.levels.every((v,i)=>v>=15&&v<=146&&(!i||v-f.levels[i-1]>=12))&&f.items.every((a,i)=>{let w=kinds[a.k][1],h=kinds[a.k][2]+(a.k<4?5:0);return a.u>=w/2&&a.u<=f.w-20-w/2&&f.levels[a.s]-(a.s?f.levels[a.s-1]+6:6)>=h&&f.items.every((b,j)=>i===j||a.s!==b.s||Math.abs(a.u-b.u)>=(w+kinds[b.k][1])/2+2)})}function place(p,k,old){let f=fs.find(a=>p.x>=a.x+8&&p.x<=a.x+a.w-8&&p.y>=a.y&&p.y<=a.y+a.h);if(!f||f===fs[1]&&!f.open){msg('열린 가구의 선반에 배치하세요.');return}let s=f.levels.findIndex(v=>f.y+v>=p.y-3);if(s<0)s=f.levels.length-1;let item={s,u:Math.round(p.x-f.x-10),k};if(old)old.f.items=old.f.items.filter(i=>i!==old.item);f.items.push(item);if(!valid(f)){f.items.pop();if(old)old.f.items.push(old.item);msg('공간 부족 또는 재료 충돌');return}msg(kinds[k][0]+' 배치 완료')}function point(e){const r=c.getBoundingClientRect(),w=c.clientWidth,h=c.clientHeight,k=Math.min(w/640,h/360),left=r.left+c.clientLeft+(w-640*k)/2,top=r.top+c.clientTop+(h-360*k)/2;return{x:(e.clientX-left)/k,y:(e.clientY-top)/k}}c.onpointerdown=e=>{if(busy)return;let p=point(e);if(mode==='tools'){let t=tools.find(t=>Math.abs(t.x-p.x)<t.w/2+4&&p.y>scene.counterBack-36&&p.y<scene.counterFront+5);if(t){td=t;c.setPointerCapture(e.pointerId)}return}for(let f of fs){let item=f.items.find(i=>{let q=pos(f,i);return Math.abs(q.x-p.x)<kinds[i.k][1]/2+3&&p.y<=q.y+2&&p.y>=q.y-kinds[i.k][2]-6});if(item){if(mode==='serve'){pick(f,item);return}if(f===fs[1]&&!f.open){msg('냉장고 문을 먼저 여세요.');return}drag={f,item,x:p.x,y:p.y,start:p,moved:false};c.setPointerCapture(e.pointerId);return}}if(mode==='edit')place(p,selected)};c.onpointermove=e=>{if(td){let x=Math.max(td.w/2+5,Math.min(635-td.w/2,point(e).x));if(tools.every(t=>t===td||Math.abs(t.x-x)>(t.w+td.w)/2+4))td.x=x;return}if(drag){let p=point(e);drag.x=p.x;drag.y=p.y;drag.moved=Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>3}};c.onpointerup=e=>{if(td){td=null;return}if(drag){let d=drag;drag=null;if(d.moved)place(point(e),d.item.k,d)}};c.onpointercancel=()=>{drag=null;td=null};const wait=ms=>new Promise(r=>setTimeout(r,ms));async function move(x){if(fixedWork){pose="carry";const from=reachX,to=x-bx;for(let i=1;i<=8;i++){reachX=from+(to-from)*i/8;await wait(18)}return}walkDir=x<bx?-1:1;pose="walk";while(Math.abs(bx-x)>3){bx+=Math.sign(x-bx)*3;await wait(16)}bx=x;pose="idle"}async function pick(f,i){busy=true;let p=pos(f,i);msg('재료 가져오는 중');await move(p.x+(p.x<320?20:-20));if(f===fs[1]){pose="door";await wait(350);f.open=true}pose=p.y<150?'up':p.y>200?'down':p.x<bx?'left':'right';await wait(450);held=i.k;origins.push({f,i});f.items=f.items.filter(a=>a!==i);pose='idle';if(f===fs[1]){pose="door";await wait(200);f.open=false}await move(320);pose='down';await wait(350);served.push(held);held=null;pose='idle';busy=false;msg('작업대 전달 완료')} $('edit').onclick=()=>{mode='edit';sync()};$('serve').onclick=()=>{mode='serve';sync();msg('병을 클릭하면 바텐더가 가져옵니다.')};$('sel').onchange=sync;$('door').onclick=()=>{if(!busy)fs[1].open=!fs[1].open};$('add').onclick=()=>{if(busy)return;let f=current(),old=f.levels.slice();let gaps=f.levels.map((v,i)=>({i,g:v-(i?f.levels[i-1]:6)})).sort((a,b)=>b.g-a.g);for(let a of gaps){if(a.g<24)continue;f.levels.splice(a.i,0,Math.round(f.levels[a.i]-a.g/2));f.items.forEach(i=>{if(i.s>=a.i)i.s++});if(valid(f)){sync();return}f.items.forEach(i=>{if(i.s>a.i)i.s--});f.levels=old.slice()}msg('선반 추가 공간 부족')};$('del').onclick=()=>{if(busy)return;let f=current(),s=f.levels.findIndex((_,i)=>!f.items.some(a=>a.s===i));if(s<0||f.levels.length===1){msg('빈 선반이 필요합니다.');return}f.levels.splice(s,1);f.items.forEach(i=>{if(i.s>s)i.s--});sync()};$('save').onclick=()=>{if(!busy)try{localStorage.setItem('walnut-lab',JSON.stringify({fs,tools,served,light:$('light').value}));msg('저장 완료')}catch(e){msg('브라우저 저장 제한')}};$('load').onclick=()=>{if(!busy)try{let v=JSON.parse(localStorage.getItem('walnut-lab'));if(v){fs=v.fs;if(v.tools)tools=v.tools;if(v.served)served=v.served;updateTools();$('light').value=v.light;sync();msg('복원 완료')}}catch(e){msg('복원 실패')}};$('reset').onclick=()=>{if(!busy){fs=initial();served=[];origins=[];tools=makeTools();updateTools();bx=320;sync()}};
+const makeTools=()=>[{id:'ice',name:'얼음통',x:65,w:38},{id:'jigger',name:'지거',x:135,w:16,ml:0},{id:'shaker',name:'셰이커',x:365,w:24,ml:0,ice:0},{id:'mix',name:'믹싱 글라스',x:420,w:28,ml:0,ice:0},{id:'spoon',name:'바 스푼',x:465,w:12},{id:'glass',name:'칵테일 잔',x:540,w:30,ml:0}];let staged=[], autoMode=false, workTools=null, fixedWork=false, reachX=18, reachY=15, liquidTween=null, stream=null, prop=null, origins=[], tools=makeTools(),td=null,active='shaker';const T=id=>(workTools||tools).find(t=>t.id===id);function drawTools(){for(let t of [...(workTools||tools),].sort((a,b)=>(a.ready?a.z:1.21)-(b.ready?b.z:1.21))){if(prop===t.id&&t.id!=='ice')continue;if(spriteOwnProp&&pose==='stir'&&t.id==='mix')continue;if(t.id==='iceCup'&&!t.ready)continue;let x=t.x,y=toolY(t);switch(t.id){case 'ice':R(x-19,y-22,38,22,'#657b80');for(let i=0;i<5;i++)R(x-16+i*7,y-25+(i%2)*3,7,8,'#c5e2e4');break;case 'iceCup':R(x-10,y-12,20,12,'#a9b7b9');R(x-8,y-10,16,8,'#657b80');for(let i=0;i<t.ice;i++)R(x-7+(i%3)*5,y-13-(i%2)*2,5,6,'#d2e9ed');break;case 'jigger':R(x-8,y-23,16,7,'#b8c3c5');R(x-3,y-16,6,7,'#89989c');R(x-7,y-9,14,9,'#c8d1d0');break;case 'shaker':R(x-12,y-30,24,30,'#9eaaac');R(x-8,y-36,16,6,'#d1d7d5');R(x-9,y-28,3,25,'#e4e9e5');break;case 'mix':R(x-14,y-28,28,28,'#8ea9af88');R(x-13,y-3,26,3,'#c1d7d7');break;case 'spoon':R(x-1,y-34,2,34,'#c6d0d1');R(x-4,y-7,8,7,'#aab8bc');break;case 'glass':g.fillStyle='#b9d3d588';g.beginPath();g.moveTo(x-15,y-28);g.lineTo(x+15,y-28);g.lineTo(x,y-12);g.fill();R(x-1,y-12,2,11,'#c5dddd');R(x-9,y-2,18,2,'#c5dddd');break;}const ml=liquidTween?.to===t? t.ml+liquidTween.amount*Math.min(1,(performance.now()-liquidTween.start)/liquidTween.duration):t.ml||0; if(ml){const cap=t.id==='jigger'?60:t.id==='glass'?220:300;const h=Math.max(1,Math.round(Math.min(1,ml/cap)*18));R(x-7,y-(t.id==='glass'?12:3)-h,14,h,t.color||'#d9ad69');}if(t.ice){R(x-7,y-20,6,6,'#d2e8eb');R(x+1,y-16,6,6,'#d2e8eb')}g.font='9px sans-serif';g.textAlign='center';g.fillStyle='#e8d9bf';g.fillText(t.name,x,scene.counterFront+16);g.textAlign='start';}}
+const selTool=document.createElement('select');selTool.innerHTML='<option value="shaker">셰이커</option><option value="mix">믹싱 글라스</option>';selTool.onchange=()=>{active=selTool.value;updateTools()};$('toolstatus').append(selTool);const readout=document.createElement('span');$('toolstatus').append(readout);function updateTools(){let t=T(active);readout.textContent=`${t.name}: ${t.ml} ml · 얼음 ${t.ice}개 · 완성 잔 ${T('glass').ml} ml`;}
+$('toolsMode').onclick=()=>{mode='tools';sync();msg('작업대 도구를 좌우로 드래그하세요.')};async function motion(p,ms,fn){pose=p;$('motion').textContent=p;await wait(ms/2);if(fn)fn();updateTools();await wait(ms/2);pose='idle'}
+async function transfer(to,amount,color,from=null){if(fixedWork)await move(to.x-13);const duration=650;pose='pour';$('motion').textContent='pour';to.color=color;liquidTween={to,amount,start:performance.now(),duration};stream={to,color,start:performance.now(),duration};try{await wait(duration);to.ml=(to.ml||0)+amount;if(from)from.ml=Math.max(0,(from.ml||0)-amount);updateTools()}finally{liquidTween=null;stream=null;pose='idle'}}
+async function run(fn){if(busy)return;busy=true;try{await fn()}finally{pose='idle';prop=null;held=null;liquidTween=null;stream=null;fixedWork=false;if(workTools){for(const a of staged){if(!a.f.items.includes(a.i))a.f.items.push(a.i)}staged=[];workTools=null;autoMode=false;}busy=false;$('motion').textContent='대기';updateTools()}}
+async function iceAction(){const target=T(active),cup=T('iceCup');if(fixedWork&&cup){await move(cup.x);await motion('down',400,()=>prop='iceCup');await move(target.x-10);await motion('pour',500,()=>{target.ice=(target.ice||0)+cup.ice;cup.ice=0});await move(cup.x);await motion('down',300,()=>prop=null);}else{await move(T('ice').x);await motion('down',400,()=>prop='ice');await move(target.x);await motion('down',500,()=>{target.ice=(target.ice||0)+3;prop=null})}msg('얼음 추가')}
+async function pourAction(){if(!served.length){msg('재료를 먼저 가져오세요');return}await move(210);await motion('down',400,()=>held=served.shift());await move(T('jigger').x);await motion('pour',650);await move(T(active).x);await motion('pour',650,()=>{T(active).ml+=30;held=null});msg('계량 및 투입 완료')}
+async function mixAction(){if(!T(active).ml)return;await move(T(active==='mix'?'spoon':'shaker').x);await motion('down',400,()=>prop=active==='mix'?'spoon':'shaker');await move(T(active).x);await motion(active==='mix'?'stir':'shake',1800,()=>T(active).mixed=true);prop=null;msg('혼합 완료')}
+async function strainAction(){if(!T(active).ml)return;await move(T(active).x);await motion('down',400,()=>prop='shaker');await move(T('glass').x);await motion('pour',800,()=>{T('glass').ml+=T(active).ml;T(active).ml=0;T(active).ice=0;prop=null});msg('서빙 완료')}
+$('ice').onclick=()=>run(iceAction);$('pour').onclick=()=>run(pourAction);$('mix').onclick=()=>run(mixAction);$('strain').onclick=()=>run(strainAction);
+$('return').onclick=()=>run(async()=>{while(origins.length){let {f,i}=origins.pop();if(!fs.includes(f))continue;held=i.k;await move(pos(f,i).x);if(f===fs[1])await motion('door',350,()=>f.open=true);await motion('up',500,()=>{f.items.push(i);held=null});if(f===fs[1])await motion('door',350,()=>f.open=false)}served=[];msg('재료 원위치')});
+$('demo').onclick=async()=>{if(busy)return;let f=fs[0],i=f.items[0];if(!i){msg('진열장에 재료를 배치하세요');return}await pick(f,i);await run(async()=>{await iceAction();await pourAction();await mixAction();await strainAction()})};
+$('clean').onclick=()=>{if(busy)return;for(let t of tools){if('ml'in t)t.ml=0;if('ice'in t)t.ice=0;t.mixed=false}updateTools();msg('도구 초기화')};updateTools();
+sync();draw();
+let data;
+const recipeSelect=$('recipe');
+try{
+ data=await loadRecipes();
+ const ids=[...new Set(data.recipes.flatMap(r=>Object.keys(r.amounts).map(Number)))];
+ const lookup=new Map();
+ for(const id of ids){
+  const ing=data.ingredients.find(i=>i.id===id);
+  const k=kinds.length; lookup.set(id,k);
+  kinds.push([ing.name,10,22,['#779a87','#b77a35','#b56d68','#d7a34d'][k%4]]);
+  const f=fs[0];f.items.push({s:0,u:100+(k-6)*23,k});
+ }
+ sync();
+ for(const r of data.recipes){const o=document.createElement('option');o.value=r.slug;o.textContent=r.name;recipeSelect.append(o)}
+ $('demo').disabled=false;
+ $('demo').onclick=()=>run(async()=>{
+  const recipe=data.recipes.find(r=>r.slug===recipeSelect.value);
+  const steps=planRecipe(recipe,data.ingredients);
+  const missing=steps.filter(s=>s.action==='ingredient'&&!fs.some(f=>f.items.some(i=>i.k===lookup.get(s.id))));
+  if(missing.length){msg('재료 부족: '+missing.map(s=>s.name).join(', '));return}
+  autoMode=true;staged=[];workTools=tools.map(t=>({...t,ready:false,ml:t.ml===undefined?undefined:0,ice:t.ice===undefined?undefined:0,mixed:false}));const needed=new Set(['jigger','glass',...steps.map(s=>s.target),...(steps.some(s=>s.action==='stir')?['spoon']:[])]);
+  const slots={jigger:[292,.75],shaker:[324,.75],mix:[324,.75],spoon:[362,.10],glass:[369,.91]};const home=new Map(tools.map(t=>[t.id,{x:t.x,z:t.z}]));
+  msg('준비 · 재료 가져오기');
+  for(const [n,s] of steps.filter(s=>s.action==='ingredient').entries()){
+   const k=lookup.get(s.id),f=fs.find(f=>f.items.some(i=>i.k===k)),i=f.items.find(i=>i.k===k),p=pos(f,i);
+   await move(p.x+(p.x<320?20:-20));if(f===fs[1])await motion('door',350,()=>f.open=true);
+   await motion('up',450,()=>{held=k;f.items.splice(f.items.indexOf(i),1)});
+   if(f===fs[1])await motion('door',350,()=>f.open=false);
+   const a={k,f,i,x:276+n*27,z:.08,carried:true};staged.push(a);await move(a.x);await motion('down',350,()=>{held=null;a.carried=false});
+  }
+  for(const t of workTools.filter(t=>needed.has(t.id))){
+   msg('준비 · '+t.name);await move(t.x);await motion('down',350,()=>prop=t.id);const [x,z]=slots[t.id];await move(x);await motion('down',350,()=>{t.x=x;t.z=z;prop=null;t.ready=true});
+  }
+  if(steps.some(s=>s.action==='ice')){const bin=T('ice'),cup={id:'iceCup',name:'얼음 준비컵',x:253,z:.50,w:20,ice:0,ready:false};workTools.push(cup);msg('준비 · 얼음통에서 필요한 얼음만 가져오기');await move(bin.x);await motion('down',400,()=>{cup.ice=3;prop='iceCup'});await move(cup.x);await motion('down',350,()=>{cup.ready=true;prop=null});}
+  await move(320);fixedWork=true;reachX=18;reachY=15;
+  for(const s of steps){
+   active=s.target; const target=T(active);
+   msg(recipe.name+' · '+(s.name||s.action)+(s.amount?' '+s.amount+'ml':''));
+   if(s.action==='ingredient'){
+    const a=staged.find(a=>a.k===lookup.get(s.id)),k=a.k;
+    await move(a.x);await motion('down',350,()=>{held=k;a.carried=true});
+    await move(T('jigger').x);await transfer(T('jigger'),s.amount,kinds[k][3]);
+    await move(a.x);await motion('down',300,()=>{held=null;a.carried=false});
+    await move(T('jigger').x);await motion('down',250,()=>prop='jigger');await move(target.x);await transfer(target,s.amount,kinds[k][3],T('jigger'));await move(T('jigger').x);await motion('down',250,()=>prop=null);
+   }else if(s.action==='ice'){target.ice??=0;await iceAction()}
+   else if(s.action==='shake'||s.action==='stir')await mixAction();
+   else if(s.action==='strain'){await move(target.x);await motion('down',400,()=>prop=active==='mix'?'mix':'shaker');await transfer(T('glass'),target.ml,target.color||'#d9ad69',target);target.ice=0;await move(target.x);await motion('down',300,()=>prop=null)}
+   else if(s.action==='serve'){await move(T('glass').x);await motion('down',500);msg(recipe.name+' 서빙 완료')}
+  }
+  fixedWork=false;
+  msg('정리 · 재료 및 도구 반환');
+  for(const a of staged){await move(a.x);await motion('down',350,()=>{held=a.k;a.carried=true});const p=pos(a.f,a.i);await move(p.x+(p.x<320?20:-20));if(a.f===fs[1])await motion('door',350,()=>a.f.open=true);await motion('up',350,()=>{a.f.items.push(a.i);held=null});if(a.f===fs[1])await motion('door',350,()=>a.f.open=false)}
+  staged=[];
+  for(const t of workTools.filter(t=>needed.has(t.id))){await move(t.x);await motion('down',300,()=>prop=t.id);const h=home.get(t.id);await move(h.x);await motion('down',300,()=>{t.x=h.x;t.z=h.z;t.ready=false;prop=null});}
+  const cup=T('iceCup');if(cup){await move(cup.x);await motion('down',300,()=>{prop='iceCup';cup.ready=false});await move(T('ice').x);await motion('down',300,()=>prop=null);}
+  const glass=T('glass'),savedGlass=tools.find(t=>t.id==='glass');Object.assign(savedGlass,{ml:glass.ml,ice:glass.ice,color:glass.color,mixed:glass.mixed});
+  active='shaker';await move(320);msg(recipe.name+' 서빙 및 정리 완료');
+ });
+}catch(e){msg(e.message+' — HTTP 서버로 실행하세요.')}
+</script></html>
