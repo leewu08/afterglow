@@ -1,8 +1,8 @@
 /* Personal portrait stays in the wall plane behind the counter, never in stock data. */
-.bartenderStage{position:absolute;top:0;z-index:59000000;overflow:hidden;pointer-events:none}
-.bartenderSprite{position:absolute;bottom:0;left:0;width:100%;padding:0;border:0;background:none;line-height:0;pointer-events:auto;cursor:pointer}
+.bartenderStage{position:absolute;top:0;z-index:59000000;container-type:size;overflow:visible;pointer-events:none}.bartenderStage[hidden]{display:none!important}
+.bartenderSprite{position:absolute;bottom:0;left:0;width:100%;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:none;line-height:0;pointer-events:auto;cursor:pointer}
 .wallPreview .bartenderSprite{pointer-events:none;cursor:default}
-.bartenderSprite img{display:block;width:100%;height:auto;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 #110d1d66)}
+.bartenderSprite img{display:block;width:100%;height:auto;max-height:100cqh;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 #110d1d66)}
 .bartenderSprite:focus-visible{outline:2px dashed #e9a3d1;outline-offset:-3px}
 .bartenderSetup,.bartenderTalk{box-sizing:border-box;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--ui-panel);color:var(--ui-text);border:1px solid var(--ui-border);border-radius:12px;padding:14px}
 .bartenderHeader{display:flex;justify-content:space-between;align-items:center;gap:8px}.bartenderHeader h2{margin:0;font-size:1.15em}
