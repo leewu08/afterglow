@@ -1,10 +1,10 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterglow — Carry Lab</title><style>body{background:#171513;color:#e8d9bf;font:16px system-ui;margin:0}main{max-width:850px;margin:auto;padding:16px}canvas{width:100%;image-rendering:pixelated;border:1px solid #806344}button,select{background:#382b22;color:#eedcc0;padding:12px;border:1px solid #806344;margin:4px}button:disabled{opacity:.4}label{display:inline-block;margin:8px}p{min-height:24px}</style><main><small>AFTERGLOW / CARRY LAB</small><h1>재료 운반 검수</h1><canvas id="c" width="640" height="360"></canvas><div><label>선반 <select id="s"><option value="0">상단</option><option value="1" selected>중단</option><option value="2">하단</option></select></label><button id="go">운반 시작</button><button id="step">한 단계씩</button><button id="reset">초기화</button><label><input type="checkbox" id="debug" checked> 접촉점 표시</label><label>속도 <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div><p id="status"></p><p id="check"></p><small>Carry Lab r2 · 전용 운반 자세와 손 접촉점 검수. 원본 시트는 변경하지 않습니다.</small></main><script>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterglow — Carry Lab</title><style>body{background:#171513;color:#e8d9bf;font:16px system-ui;margin:0}main{max-width:850px;margin:auto;padding:16px}canvas{width:100%;image-rendering:pixelated;border:1px solid #806344}button,select{background:#382b22;color:#eedcc0;padding:12px;border:1px solid #806344;margin:4px}button:disabled{opacity:.4}input[type=range]{width:110px;vertical-align:middle}fieldset{border:1px solid #806344;margin:8px 0}output{display:inline-block;min-width:3ch}label{display:inline-block;margin:8px}p{min-height:24px}</style><main><small>AFTERGLOW / CARRY LAB</small><h1>재료 운반 검수</h1><canvas id="c" width="640" height="360"></canvas><fieldset><legend>가구 배치 실험</legend><label>배치 <select id="preset"><option value="0">기본</option><option value="1">좌우 반전</option><option value="2">간격 확대</option><option value="custom">직접 설정</option></select></label><label>진열장 X <input id="sx" type="range" min="90" max="550" value="160"><output id="sxv">160</output></label><label>선반 높이 보정 <input id="sy" type="range" min="-20" max="20" value="0"><output id="syv">0</output></label><label>작업대 X <input id="dx" type="range" min="90" max="550" value="380"><output id="dxv">380</output></label><label>작업대 높이 <input id="dy" type="range" min="215" max="270" value="239"><output id="dyv">239</output></label></fieldset><div><label>선반 <select id="s"><option value="0">상단</option><option value="1" selected>중단</option><option value="2">하단</option></select></label><button id="go">운반 시작</button><button id="step">한 단계씩</button><button id="reset">초기화</button><label><input type="checkbox" id="debug" checked> 접촉점 표시</label><label>속도 <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div><p id="status"></p><p id="check"></p><small>Carry Lab r3 · 가구 좌표 기반 접근 지점 계산 / 도달 범위 검수. 원본 시트는 변경하지 않습니다.</small></main><script>
 const $=id=>document.getElementById(id),g=$('c').getContext('2d');
 const SCALE=.75, TOP=146.5, CELL_W=128, CELL_H=192, SHOULDER={x:66,y:89};
 const WALK=[22,23,24,25,26,27,28,29], CARRY_Y=[107,106,107,108,107,106,107,108];
 const phases=['접근','손 뻗기','집기','운반','내려놓기','복귀'];
 const img=new Image(), composed=new Map();
-let ready=false,loadError='',phase=0,bx=320,bottle,held=false,busy=false,frame=13,flip=false,pose='idle',target=null,generation=0,contact=false,placed=false,error='';
+let ready=false,loadError='',phase=0,bx=320,bottle,held=false,busy=false,frame=13,flip=false,pose='idle',target=null,generation=0,contact=false,placed=false,error='',plan=null,planError='';
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
 function polygon(ctx,points,color){
   // Integer scanlines preserve the existing pixel style.
@@ -30,9 +30,37 @@ function bodyFrame(id){
   source(q,id,0,126,128,66);
   composed.set(id,c);return c;
 }
-const shelfLevels=[194,222,250];
-function shelf(){return {x:160,y:shelfLevels[+$('s').value]-12}}
-const destination={x:380,y:239};
+const shelfLevels=[194,222,250], layoutIds=['sx','sy','dx','dy'], HOME=320;
+const presets=[[160,0,380,239],[480,0,220,239],[100,4,540,230]];
+function layout(){return {sx:+$('sx').value,sy:+$('sy').value,dx:+$('dx').value,dy:+$('dy').value}}
+function shelf(){const l=layout();return {x:l.sx,y:shelfLevels[+$('s').value]+l.sy-12}}
+function destination(){const l=layout();return {x:l.dx,y:l.dy}}
+// The contact point and shoulder use the same logical canvas coordinates.
+function approach(p,from){
+  const vertical=p.y-(TOP+SHOULDER.y*SCALE), reach=46*SCALE;
+  if(Math.abs(vertical)>=reach)throw Error('높이가 팔의 도달 범위를 벗어납니다.');
+  const horizontal=Math.sqrt(reach*reach-vertical*vertical);
+  // Leave a two-local-pixel margin from the IK limit and stand on the near side when possible.
+  const offset=Math.min(22,horizontal+(SHOULDER.x-64)*SCALE);
+  const near=from<=p.x?1:-1;
+  for(const sign of [near,-near]){
+    const x=p.x-sign*offset;
+    if(x>=48&&x<=592)return {x,flip:sign<0};
+  }
+  throw Error('캐릭터가 설 공간이 없습니다.');
+}
+function makePlan(){
+  const l=layout(),source=shelf(),dest=destination();
+  if(Math.abs(l.sx-l.dx)<132)throw Error('진열장과 작업대가 겹칩니다. 간격을 넓혀 주세요.');
+  let pickup,drop;
+  try{pickup=approach(source,HOME)}catch(e){throw Error('선반: '+e.message)}
+  try{drop=approach(dest,pickup.x)}catch(e){throw Error('작업대: '+e.message)}
+  return {source,dest,pickup,drop};
+}
+function setBottle(p){Object.assign(bottle,p)}
+function syncBottle(){if(held){const p=hand();if(p)setBottle(p)}}
+function marker(p,color){g.strokeStyle=color;g.beginPath();g.moveTo(p.x,277);g.lineTo(p.x,290);g.stroke()}
+
 function world(p){return {x:bx+(flip?64-p.x:p.x-64)*SCALE,y:TOP+p.y*SCALE}}
 function local(p){return {x:64+(p.x-bx)/SCALE*(flip?-1:1),y:(p.y-TOP)/SCALE}}
 function carryPoint(id=1){return world({x:91,y:CARRY_Y[WALK.indexOf(id)]??107})}
@@ -67,9 +95,10 @@ function bottleArt(p){
 }
 function draw(){
   rect(0,0,640,360,'#30231e');rect(0,282,640,78,'#493326');
-  rect(50,157,230,100,'#795537');rect(58,162,214,90,'#37271f');
-  for(let y of shelfLevels)rect(58,y,214,5,'#a57648');
-  let p=hand();if(held&&p)bottle={...p};
+  const l=layout();
+  rect(l.sx-56,157+l.sy,112,100,'#795537');rect(l.sx-48,162+l.sy,96,90,'#37271f');
+  for(let y of shelfLevels)rect(l.sx-48,y+l.sy,96,5,'#a57648');
+  let p=hand();
   if(!held&&!placed)bottleArt(bottle);
   if(ready){
     g.save();actorTransform();g.imageSmoothingEnabled=false;
@@ -78,56 +107,56 @@ function draw(){
     g.restore();
   }
   // The counter no longer covers the whole walking route.
-  rect(300,263,340,97,'#67452e');rect(300,251,340,12,'#b49b79');
+  rect(l.dx-56,l.dy+24,112,360-l.dy-24,'#67452e');rect(l.dx-56,l.dy+12,112,12,'#b49b79');
   if(held||placed)bottleArt(bottle);
   // Only the existing grip is drawn in front of the bottle; no additional hand sprite.
   if(ready&&held&&p){g.save();actorTransform();fingers(g,local(p),true);g.restore()}
-  if($('debug').checked){for(let [pt,col] of [[p,'#8df5ac'],[bottle,'#ffd275']])if(pt){g.strokeStyle=col;g.beginPath();g.arc(pt.x,pt.y,5,0,Math.PI*2);g.stroke()}}
+  if($('debug').checked){if(plan){marker(plan.pickup,'#8df5ac');marker(plan.drop,'#83c5ef')}for(let [pt,col] of [[p,'#8df5ac'],[bottle,'#ffd275']])if(pt){g.strokeStyle=col;g.beginPath();g.arc(pt.x,pt.y,5,0,Math.PI*2);g.stroke()}}
   requestAnimationFrame(draw);
 }
-function reset(){generation++;busy=false;phase=0;bx=320;held=false;frame=13;flip=false;pose='idle';target=null;bottle=shelf();contact=false;placed=false;error='';status()}
+function reset(){generation++;busy=false;phase=0;bx=HOME;held=false;frame=13;flip=false;pose='idle';target=null;bottle=shelf();contact=false;placed=false;error='';plan=null;planError='';try{plan=makePlan()}catch(e){planError=e.message}for(const id of layoutIds)$(id+'v').textContent=$(id).value;status()}
 function status(){
-  $('status').textContent=loadError||error||(!ready?'스프라이트 로딩 중':phase===6?'완료':(busy?'진행: ':'다음: ')+phases[phase]);
+  $('status').textContent=loadError||error||planError||(!ready?'스프라이트 로딩 중':phase===6?'완료':(busy?'진행: ':'다음: ')+phases[phase]);
   $('check').textContent='접촉 '+(contact?'확인':'대기')+' / 운반 '+(held?'손에 고정':'미보유')+' / 배치 '+(placed?'완료':'대기');
-  $('go').disabled=$('step').disabled=!ready||busy||phase===6||!!error;$('s').disabled=busy||phase!==0;
+  $('go').disabled=$('step').disabled=!ready||busy||phase===6||!!error||!plan;for(const id of ['s','preset',...layoutIds])$(id).disabled=busy||phase!==0;
 }
 async function tween(ms,fn,token){
   let start=performance.now(),duration=ms/+$('speed').value;
   while(true){if(token!==generation)throw Error('reset');let t=Math.min(1,(performance.now()-start)/duration);fn(t);if(t===1)return;await new Promise(requestAnimationFrame)}
 }
 async function walk(x,token,carry=false){
-  let from=bx;flip=x<bx;target=null;pose=carry?'carry':'walk';let distance=Math.abs(x-from);
-  await tween(Math.max(250,distance*9),t=>{bx=from+(x-from)*t;frame=WALK[Math.floor(t*distance/8)%WALK.length]},token);
-  frame=carry?1:13;pose=carry?'carry':'idle';
+  let from=bx;if(x!==bx)flip=x<bx;target=null;pose=carry?'carry':'walk';let distance=Math.abs(x-from);
+  await tween(Math.max(250,distance*9),t=>{bx=from+(x-from)*t;frame=WALK[Math.floor(t*distance/8)%WALK.length];syncBottle()},token);
+  frame=carry?1:13;pose=carry?'carry':'idle';syncBottle();
 }
 async function moveHand(p,token,ms=350){
   let from=hand()||world({x:73,y:123});pose='reach';
-  await tween(ms,t=>{target={x:from.x+(p.x-from.x)*t,y:from.y+(p.y-from.y)*t};if(held)bottle={...target}},token);
+  await tween(ms,t=>{target={x:from.x+(p.x-from.x)*t,y:from.y+(p.y-from.y)*t};syncBottle()},token);
 }
 async function turnWithBottle(right,token){
   const newFlip=!right;if(flip===newFlip)return;
   const start=hand(),end={x:bx+(newFlip?-1:1)*(91-64)*SCALE,y:TOP+107*SCALE};
-  await tween(320,t=>{flip=t<.5?!newFlip:newFlip;target={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t};bottle={...target}},token);
+  await tween(320,t=>{flip=t<.5?!newFlip:newFlip;target={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t};syncBottle()},token);
 }
 async function next(token){
-  const p=shelf();status();
+  const {source:p,dest,pickup,drop}=plan;status();
   switch(phase){
-    case 0:await walk(p.x+16,token);flip=true;break;
+    case 0:await walk(pickup.x,token);flip=pickup.flip;break;
     case 1:await moveHand(p,token);break;
     case 2:contact=Math.hypot(hand().x-bottle.x,hand().y-bottle.y)<.01;if(!contact)throw Error('접촉 실패');held=true;await tween(220,()=>{},token);break;
-    case 3:await moveHand(carryPoint(),token);await turnWithBottle(true,token);await walk(destination.x-18,token,true);break;
-    case 4:await moveHand(destination,token);bottle={...hand()};held=false;placed=true;break;
-    case 5:await moveHand(world({x:73,y:123}),token,250);target=null;await walk(320,token);break;
+    case 3:await moveHand(carryPoint(),token);if(drop.x!==bx)await turnWithBottle(drop.x>bx,token);await walk(drop.x,token,true);await turnWithBottle(!drop.flip,token);break;
+    case 4:await moveHand(dest,token);setBottle(hand());held=false;placed=true;break;
+    case 5:await moveHand(world({x:73,y:123}),token,250);target=null;await walk(HOME,token);break;
   }
   phase++;
 }
 async function run(all){
-  if(!ready||busy||phase===6||error)return;busy=true;let token=generation;status();
+  if(!ready||busy||phase===6||error||!plan)return;busy=true;let token=generation;status();
   try{do{await next(token)}while(all&&phase<6)}
   catch(e){if(token===generation)error=e.message}
   finally{if(token===generation){busy=false;status()}}
 }
-$('go').onclick=()=>run(true);$('step').onclick=()=>run(false);$('reset').onclick=reset;$('s').onchange=reset;
+$('go').onclick=()=>run(true);$('step').onclick=()=>run(false);$('reset').onclick=reset;$('s').onchange=reset;$('preset').onchange=()=>{const p=presets[+$('preset').value];if(p){layoutIds.forEach((id,i)=>$(id).value=String(p[i]));reset()}};for(const id of layoutIds)$(id).oninput=()=>{$('preset').value='custom';reset()};
 img.onload=()=>{ready=img.naturalWidth>=1280&&img.naturalHeight>=2112;if(!ready)loadError='스프라이트 크기 오류';status()};
 img.onerror=()=>{loadError='스프라이트 로드 실패';status()};
 img.src='../motion-lab/bartender-sprites.png';reset();draw();
