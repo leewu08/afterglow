@@ -21,3 +21,10 @@
 - Config: left.row=2, left.flipX=true. No new image data; consumers must honor flipX. Reference comparison continues using original directional reference.
 - Tests: JavaScript syntax check passed; Chromium standalone HTML injection verified pixel-for-pixel horizontal reflection of all 8 right frames, thumbnail parity and no page errors.
 - Limitations: asymmetric hair or costume details are also mirrored; visual approval and deployed page not tested. Carry and reach remain pending.
+
+
+## 2026-12-17 — Motion Review v0.4
+- Removed unused independent left-walk row from motions.png. Atlas 512×384 → 512×256; unique stored frames 20 → 12. Idle and approved right-walk RGBA pixels unchanged; original 20-frame PNG remains in Git history.
+- Config: both walking directions use row 1, left.flipX=true; added atlasSize and uniqueFrameCount. Review page dimensions, frame row mapping and labels updated; timings and controls unchanged. Sprite specification updated.
+- Tests: decoded source/new PNG, verified exact retained RGBA pixels and 4+8 nonempty cells, checked config and HTML row/dimension mapping. Browser/deployment retest pending.
+- No main app, reference.png or other existing assets changed. Carry/reach still pending; asymmetric details mirror as before.

@@ -1,5 +1,5 @@
 {
-  "version": "0.3",
+  "version": "0.4",
   "atlas": "motions.png",
   "cell": {
     "width": 64,
@@ -21,16 +21,21 @@
       ]
     },
     "left": {
-      "row": 2,
+      "row": 1,
       "frames": 8,
       "frameMs": 110,
       "flipX": true
     },
     "right": {
-      "row": 2,
+      "row": 1,
       "frames": 8,
       "frameMs": 110
     }
   },
-  "walkSpeedPxPerSecond": 45
+  "walkSpeedPxPerSecond": 45,
+  "atlasSize": {
+    "width": 512,
+    "height": 256
+  },
+  "uniqueFrameCount": 12
 }

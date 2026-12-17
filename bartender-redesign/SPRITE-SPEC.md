@@ -1,4 +1,4 @@
-# Bartender redesign — sprite specification v0.1
+# Bartender redesign — sprite specification v0.4
 
 2026-12-17 · independent experimental branch
 
@@ -9,3 +9,7 @@
 - Idle faces front; walking is side-on, arms swing naturally; carrying is separate. Hands and props use per-frame attachment coordinates. Keep ground anchor stable; avoid duplicated limbs.
 - First milestone: idle and empty-handed walk, reviewed in isolation before carry and manufacturing. No existing app integration yet.
 - Reference is a normalized derivative (24-color indexed PNG); full-resolution generated concept is not in this commit.
+
+## Motion atlas v0.4
+- motions.png: 512×256, 64×128 cells. Row 0: idle 4 frames; row 1: right walk 8 frames. Unused cells transparent.
+- Only right-facing lateral motion art is stored by default. Left uses the same frame order with flipX=true; the 4-direction reference.png is unchanged. Asymmetric actions may use dedicated art when necessary.
