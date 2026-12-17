@@ -22,3 +22,6 @@
 - Preserve user-approved v0.10 gait. Use PNG-only actor poses at runtime. Side-facing interactions have a right-facing source and mirror for left; rear-facing interactions have dedicated art.
 - Reach atlas 576×256: 2 rows × 6 cells, 96×128 each, foot anchor (40,124), separate per-pose hand anchors in reach-poses-v011.json. Ground height remains fixed. Contact tolerance 3px for this candidate; reject unsupported heights instead of stretching limbs or moving actor vertically.
 - Current poses are endpoints only and require visual approval plus drawn transition frames before production integration.
+
+## Reach pose candidate v0.12
+- Rear row replaced: hands reach forward into scene, partially or fully occluded. Hidden hands use projected grip metadata (not a visible pixel). Side row unchanged. Atlas dimensions unchanged. Contact tolerance 14px, approximate nearest-pose contact; reject outside range. Mock furniture orientation determines facing. No runtime limb drawing.
