@@ -35,3 +35,10 @@
 - Added independent preview bottle, per-frame hand anchors, carry movement controls and 36px/s provisional speed. Keyboard release retains carried bottle. Config and sprite specification updated.
 - Tests: PNG crop and palette normalization; prior two rows pixel equality; JavaScript syntax; Chromium mobile viewport HTML injection verified idle/normal/carry modes, carry keyboard press/release, frame step, reset and no page errors. PNG Git blob hash verified. Deployment untested.
 - Limitations: generated carry art, gait and provisional hand anchors require visual approval; pickup/place, collision and main app integration not implemented. Preview bottle is not connected to inventory.
+
+
+## 2026-12-17 — Motion Review v0.6 TEST (candidate only)
+- User identified character design mismatch in v0.5 carry art. Added separate standalone review-v06-test.html with regenerated carry walk 8 and carry idle 4. Original v0.4 idle and walk pixels preserved; v0.5 active review, atlas, config and main app untouched.
+- Candidate embedded atlas: 512×512, rows 0 idle, 1 walk, 2 carry walk, 3 carry idle. Same 64×128 cells, palette and ground anchor. Left directions mirror right. Independent bottle visibility toggle and side-by-side original/candidate comparison.
+- Tests: exact equality of retained rows; Chromium mobile viewport HTML injection passed all six mode buttons/frame counts, keyboard carry release, prop toggle, step, reset and no page errors. Deployment not tested.
+- Limitations: visual design still has differences in hair silhouette and clothing shading; hand anchors provisional. Candidate requires user review before replacing active v0.5. No pickup/place integration.
