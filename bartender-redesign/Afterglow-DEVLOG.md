@@ -48,3 +48,10 @@
 - User reported face still changes in v0.6. Added isolated review-v07-test.html. Replaced first 40 rows of each carry frame with exact approved right-walk RGBA pixels (same index for walk; index 0 for carry idle). Remaining carry art, prop anchors, timing and original idle/walk unchanged. Left mirrors right. Carry idle comparison now uses actual walk head source.
 - Tests: exact pixel equality of all 12 head regions, all original idle/walk rows and all remaining carry body rows; PNG dimensions unchanged; Node JavaScript syntax check passed. Browser retest blocked by missing Chromium executable; visual approval and deployment pending.
 - Limitations: candidate body/clothing shading and silhouette still differ, shoulder seam and carry gait require review; no production integration. v0.5 active files and v0.6 candidate preserved.
+
+
+## 2026-12-17 — Motion Review v0.8 TEST (head and leg lock candidate)
+- Added independent review-v08-test.html. Carry walk 8 frames reuse exact original right-walk RGBA rows 77–127 at matching frame indices; carry idle 4 frames reuse the same standing right-facing reference lower body rows 77–127. Existing head lock and carry upper region unchanged; ordinary idle/walk rows unchanged. Left directions still mirror right.
+- Retains gait phase and elapsed time when switching among 8-frame walking modes. Carry-idle comparison uses standing reference. Embedded atlas remains 512×512 with 64×128 cells and 24 nonempty frames.
+- Tests: all 8 walking lower regions and 4 standing lower regions pixel equality; all 12 carry upper regions, original idle/walk rows and foot baseline y=124 verified. Node syntax check passed. Chromium mobile viewport HTML injection passed load, gait phase preservation, right/left lower-body pixel parity, carry key release, 4 idle frames, prop toggle/reset and no page errors.
+- Limitations: waist/hip transition above row 77 and upper-body shading still use candidate art and require visual approval. No production integration or deployment verification. Active v0.5 and previous test versions preserved.
