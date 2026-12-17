@@ -31,3 +31,6 @@
 
 ## Furniture Lab v0.14
 - Keep v0.13 sprite payloads unchanged. Main SVG furniture assets retain local coordinates. Shelf support points transformed through position, scale and optional side shear; actor orientation follows furniture opening, side stand clearance checked. 14px approximate grip retained. Placed item stores counter slot index. Frontal/side counter capacity 5/2. Test-only foreground corridor and basic overlap rejection; true depth/side art pending.
+
+## Front interaction candidate v0.16
+- Separate 768×384 PNG: row 0 six front endpoints, rows 1–2 fourteen intermediate cells, 96×128 cell, foot anchor (40,124). Front pose ids use row=2 logically; physical endpoint row=0. Original side/back/gait atlases unchanged. Front art provisional. foreground_access resolves front actor; wall front_access resolves back. Depth z=-1/1 controls basic layer ordering, not 3D physics. One counter slot reserved for source test bottle.
