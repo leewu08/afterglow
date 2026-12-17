@@ -34,3 +34,6 @@
 
 ## Front interaction candidate v0.16
 - Separate 768×384 PNG: row 0 six front endpoints, rows 1–2 fourteen intermediate cells, 96×128 cell, foot anchor (40,124). Front pose ids use row=2 logically; physical endpoint row=0. Original side/back/gait atlases unchanged. Front art provisional. foreground_access resolves front actor; wall front_access resolves back. Depth z=-1/1 controls basic layer ordering, not 3D physics. One counter slot reserved for source test bottle.
+
+## Workbench candidate v0.17
+- Separate body PNG 112×128, arm atlas 784×2304, 126 cells of 112×128, foot anchor (56,124). Rows group screen-left/right and nine target zones; columns 0–3 idle-to-contact, 3–6 contact-to-hold, reverse for placement. Metadata stores local hand and lean offsets. Independent hands share small upper-body translation; lower body remains fixed in workspace. Approximate contact 15px; nominal ±40px horizontal work range. Existing walking atlas untouched.
