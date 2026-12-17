@@ -123,3 +123,30 @@
 - Props now use x,z (depth 8..32) instead of x,screenY; nine pose targets x=-24/0/24 and z=10/20/30. Shoulder distance and projected/3D pose error checked before contact; max arm length 39, screen error 12, planar pose error 13. Minimum necessary horizontal stance shift if unreachable. Depth sliders, inverse projection for dragging, separate side-view coordinate diagram; idle arms rendered behind tabletop. Same dual-hand ownership and fixed feet. No persistence migration because standalone test.
 - Tests: Node syntax, Chromium mobile HTML injection: all 18 hand/zone cases, two-hand demo 2 picks/2 placements/0 moves (X220), far target X375 approached at X339, projection/unprojection round trips, held-hand and occupied-place rejection, no page errors. All 126 metadata frames checked for constant 19/20 bone lengths. Prior asset equality checked before commit. Drag browser events not automated.
 - Limitations: oblique projection and physical dimensions are approximations; remapped arm art, hand silhouette, layer ordering, cross-arm collisions, and contact offsets require visual review. Bone lengths tested in metadata, not inferred from rendered pixels. Common fixed grip height ignores differing prop grip heights. No pouring, real inventory integration, persistence, deployment verification or main changes.
+
+
+# Afterglow 개발 이력 추가분 — Grab Lab v0.19.1 TEST
+
+2026-12-17 · 기준 브랜치 bartender-redesign / 2f2f15b (v0.18).
+
+- 신규 독립 HTML 검수판. 로컬 v0.19 전신 PNG 6칸(576×128)을 수정 없이 내장, 원본 정면 차렷 셀과 RGBA 비교 일치. 셀 크기 96×128, 기준 발 앵커 (48,124). PNG SHA-256: 6ac5d9d2d40f67a02b703a7a3d4284040deaebb5ba79ff1e651d77827aedfc41.
+- 9구역(좌/중/우 × 가까이/중간/멀리)에서 기존 좌·정면·우측 자세를 재사용. 원본 손 접촉점 수동 지정, 목표 위치와 화면 거리 계산. 허용 오차 기본 9px, 2–15px 조절. 차렷→준비→집기 포즈 순차 표시, 단일/전체 테스트, 초기화 및 접촉점 표시. 실패 시 물건 강제 이동 없음. 발 위치 고정.
+- 테스트: Chromium 390×844, 9구역 실행 (5 통과/4 보강 필요), 초기화 중 자동 실행 취소, JavaScript 문법 및 브라우저 오류 없음. 기존 그림을 새로 생성하지 않음.
+- 한계: 중간 애니메이션 미제작, 2D 근사 판정만 가능. 실제 손가락 파지·물건 들어 올리기·3D 접촉·양손·제조 미구현. 작업대는 검수용 그래픽.
+- 저장소 및 메인 앱 미변경. 사용자 검수 전 로컬 후보로 보존.
+
+## 2026-12-17 · Grab Lab v0.19.2 TEST — 작업대 가림 수정
+- 원인: 작업대 뒤에 그린 캐릭터의 상반신을 작업대 위에 다시 합성하면서 몸통과 비활성 팔이 상판 뒤쪽 경계를 침범함.
+- 전체 캐릭터 → 불투명 작업대 → 선택된 손 픽셀만 → 물건 및 접촉 표시 순으로 렌더링. 자세별 손 마스크는 기존 PNG의 행별 픽셀 범위를 이용하며 원본 이미지 변경 없음. 차렷 자세는 작업대 위에 재합성하지 않음.
+- 9구역 좌표, 접촉점, 판정, 발 위치, 데이터 구조 유지. 원본 PNG SHA-256 v0.19.1과 일치.
+- Chromium 390×844 HTML 주입 테스트: 사용 중인 5개 자세의 몸통 및 하체 가림 픽셀, 정면 활성 손 표시, 9구역 판정 일치(5/9 통과), 발 위치 고정 및 JS 오류 없음 확인.
+- 한계: 손 마스크 수동 지정, 실제 3D 깊이/파지 및 중간 애니메이션 미구현. 로컬 검수용; GitHub 및 메인 앱 미변경. v0.19.1 보존.
+
+## 2026-12-17 · Grab Lab v0.19.3 TEST — 실패 4구역 보강
+- v0.19.2 로컬 후보를 기준으로 신규 독립 HTML 및 PNG 아틀라스(960×128, 96×128 셀 10개) 제작. 기존 6셀 RGBA 그대로 복사. 실패 구역 id 1/6/7/8(가까운 중앙, 먼 좌/중/우)에만 새 전신 프레임 지정. 기존 팔 픽셀의 제한적 오프라인 회전/전단/확대와 기존 몸통 픽셀 복원으로 제작; 신규 캐릭터 생성 없음. 신규 4셀의 y<35, y>=76 영역 원본 차렷과 RGBA 일치 검증. 프레임별 전경 팔 마스크 추가; 몸통은 작업대 뒤에 유지. 목표 좌표 및 허용 오차 9px, 발 앵커 변경 없음.
+- Chromium 390×844 독립 HTML 주입 테스트: 9칸 전체 연속 실행 9/9 통과, 기존 5개 plan 객체 완전 일치, 발 위치 (75,127) 고정, 초기화 자동 테스트 취소, 페이지 JS 오류 없음. 신규 구역 오차 12.04→4.12, 10→1, 10.63→4.24, 10→1px. 새 손 앵커의 불투명 픽셀 확인.
+- 한계: 화면상 2D 근사 접촉 판정이며 손 파지/물건 운반/중간 프레임 미구현. 신규 팔 변형의 시각적 자연스러움은 사용자 검수 필요(특히 먼 정면 손). 기존 버전 및 저장소/메인 앱 미변경, 검수 전 로컬 후보.
+
+## 2026-12-17 — Grab Lab v0.19.3 approved snapshot
+- User accepted the v0.19.3 candidate. Saved the approved standalone HTML and its exact embedded 10-cell PNG on this experimental branch. Earlier local v0.19.1/.2 development entries above describe historical pre-commit state. Main branch unchanged.
+- v0.19.4 local candidate adds 24 intermediate frames between unchanged endpoints; not included in this approved snapshot. Nine contact plans unchanged, all 9 passed mobile Chromium; empty-hand return only. Awaiting visual approval of transitions.
