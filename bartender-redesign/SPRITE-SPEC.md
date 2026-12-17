@@ -17,3 +17,8 @@
 ## Carry motion v0.5
 - Atlas 512×384. Existing rows 0–1 unchanged. Row 2 contains eight right-facing carry frames; left mirrors them. Carry idle reuses frame 0.
 - Bottle remains independent of sprite art. Per-frame hand anchor in cell pixels; flip maps x to 63-x. Review draws a test bottle and preserves carry stance when movement keys are released. Anchor coordinates and gait are provisional pending visual approval.
+
+## Reach pose candidate v0.11
+- Preserve user-approved v0.10 gait. Use PNG-only actor poses at runtime. Side-facing interactions have a right-facing source and mirror for left; rear-facing interactions have dedicated art.
+- Reach atlas 576×256: 2 rows × 6 cells, 96×128 each, foot anchor (40,124), separate per-pose hand anchors in reach-poses-v011.json. Ground height remains fixed. Contact tolerance 3px for this candidate; reject unsupported heights instead of stretching limbs or moving actor vertically.
+- Current poses are endpoints only and require visual approval plus drawn transition frames before production integration.

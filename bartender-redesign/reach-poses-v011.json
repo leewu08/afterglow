@@ -1,0 +1,175 @@
+{
+  "version": "0.11",
+  "cell": {
+    "w": 96,
+    "h": 128,
+    "anchorX": 40,
+    "anchorY": 124
+  },
+  "poses": [
+    {
+      "id": "reach_up",
+      "row": 0,
+      "col": 0,
+      "hand": {
+        "x": 64,
+        "y": 8
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "reach_high",
+      "row": 0,
+      "col": 1,
+      "hand": {
+        "x": 74,
+        "y": 32
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "reach_mid",
+      "row": 0,
+      "col": 2,
+      "hand": {
+        "x": 75,
+        "y": 49
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "reach_low",
+      "row": 0,
+      "col": 3,
+      "hand": {
+        "x": 69,
+        "y": 74
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "reach_down",
+      "row": 0,
+      "col": 4,
+      "hand": {
+        "x": 71,
+        "y": 94
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "crouch_pick",
+      "row": 0,
+      "col": 5,
+      "hand": {
+        "x": 62,
+        "y": 120
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "back_reach_up",
+      "row": 1,
+      "col": 0,
+      "hand": {
+        "x": 65,
+        "y": 9
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "back_reach_high",
+      "row": 1,
+      "col": 1,
+      "hand": {
+        "x": 75,
+        "y": 29
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "back_reach_mid",
+      "row": 1,
+      "col": 2,
+      "hand": {
+        "x": 75,
+        "y": 43
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "back_reach_low",
+      "row": 1,
+      "col": 3,
+      "hand": {
+        "x": 76,
+        "y": 69
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "back_reach_down",
+      "row": 1,
+      "col": 4,
+      "hand": {
+        "x": 69,
+        "y": 92
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "back_crouch_pick",
+      "row": 1,
+      "col": 5,
+      "hand": {
+        "x": 62,
+        "y": 118
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    }
+  ],
+  "contactTolerancePx": 3,
+  "walkFrameMs": 110,
+  "walkStepPx": 7,
+  "accessFacing": {
+    "front_access": "back",
+    "side_access_left": "right",
+    "side_access_right": "left"
+  }
+}
