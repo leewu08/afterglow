@@ -1,0 +1,11 @@
+# Bartender redesign — sprite specification v0.1
+
+2026-12-17 · independent experimental branch
+
+- Reference: reference.png, derived from the newly approved four-view concept. Existing sprites are not replaced.
+- PNG: 256×128 atlas, four 64×128 cells in order front, left, right, back. Character height 120 px; top y=4, bottom exclusive y=124. Anchor (32,124) in cell coordinates.
+- Dark purple hair and bun, cream rolled sleeves, dark vest and trousers, burgundy tie. Preserve face, silhouette, head size, limb lengths and costume across motions.
+- Use the atlas palette, hard alpha, nearest-neighbor scaling. Do not redraw with a different style. No props or shadows baked into character.
+- Idle faces front; walking is side-on, arms swing naturally; carrying is separate. Hands and props use per-frame attachment coordinates. Keep ground anchor stable; avoid duplicated limbs.
+- First milestone: idle and empty-handed walk, reviewed in isolation before carry and manufacturing. No existing app integration yet.
+- Reference is a normalized derivative (24-color indexed PNG); full-resolution generated concept is not in this commit.
