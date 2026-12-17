@@ -1,16 +1,134 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterglow — Carry Lab</title><style>body{background:#171513;color:#e8d9bf;font:16px system-ui;margin:0}main{max-width:850px;margin:auto;padding:16px}canvas{width:100%;image-rendering:pixelated;border:1px solid #806344}button,select{background:#382b22;color:#eedcc0;padding:12px;border:1px solid #806344;margin:4px}button:disabled{opacity:.4}label{display:inline-block;margin:8px}p{min-height:24px}</style><main><small>AFTERGLOW / CARRY LAB</small><h1>재료 운반 검수</h1><canvas id="c" width="640" height="360"></canvas><div><label>선반 <select id="s"><option value="0">상단</option><option value="1" selected>중단</option><option value="2">하단</option></select></label><button id="go">운반 시작</button><button id="step">한 단계씩</button><button id="reset">초기화</button><label><input type="checkbox" id="debug" checked> 접촉점 표시</label><label>속도 <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div><p id="status"></p><p id="check"></p><small>기존 스프라이트 재사용 · 접촉점과 운반 상태 검증용. 운반 자세는 임시 고정 프레임입니다.</small></main><script>
-const $=id=>document.getElementById(id),g=$('c').getContext('2d'),spec={"cell":[128,192],"columns":10,"count":104,"baseline":178,"base":{"front":0,"right":1,"back":2,"left":3},"motions":[{"id":"idle","name":"기본 대기","category":"기본","frames":[13,14,15,16,17,18,19,20,21],"ms":220},{"id":"turn","name":"방향 전환","category":"이동","frames":[4,5,6,7,8,9,10,11,12],"ms":125},{"id":"walk","name":"걷기","category":"이동","frames":[22,23,24,25,26,27,28,29],"ms":110,"left":[30,31,32,33,34,35,36],"duration":2200},{"id":"crouch","name":"쪼그려 앉기","category":"자세","frames":[37,38,39,40,41],"ms":130},{"id":"crouchIdle","name":"앉은 상태","category":"자세","frames":[42,43,44,45],"ms":300},{"id":"stand","name":"일어서기","category":"자세","frames":[46,47,48,49,50],"ms":130},{"id":"reach","name":"선반 확인","category":"가구","frames":[51,52,53,54,55,56,57,58],"ms":150},{"id":"inspect","name":"하단 내부 확인","category":"가구","frames":[59,60,61,62,63,64,65,66],"ms":170},{"id":"wipe","name":"잔 닦기","category":"작업","frames":[67,68,69,70,71,72,73],"ms":160,"counter":true},{"id":"shake","name":"셰이킹","category":"작업","frames":[74,75,76,77,78,79,80],"ms":125,"counter":true},{"id":"stir","name":"스터링","category":"작업","frames":[81,82,83,84,85,86,87],"ms":145,"counter":true},{"id":"pour","name":"따르기","category":"작업","frames":[88,89,90,91,92,93,94],"ms":165,"counter":true}],"portraits":[95,96,97,98,99,100,101,102,103],"sequences":{"lower":["crouch","crouchIdle","stand"],"shelf":["reach"],"shake":["shake","pour"],"stir":["stir","pour"]}},img=new Image();img.src='../motion-lab/bartender-sprites.png';let ready=false;img.onload=()=>ready=img.naturalWidth>=1280&&img.naturalHeight>=2112;img.onerror=()=>{$('status').textContent='스프라이트 로드 실패'};
-const phases=['접근','손 뻗기','집기','운반','내려놓기','복귀'];let phase=0,bx=320,grip={x:0,y:0},bottle={x:160,y:145},held=false,busy=false,frame=13,flip=false,offset={x:0,y:0},generation=0,contact=false,placed=false;
-const anchors={13:[84,119],22:[76,119],23:[85,112],24:[83,119],25:[80,124],26:[78,119],27:[87,112],28:[80,119],29:[76,122],53:[94,84],54:[97,58]};
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterglow — Carry Lab</title><style>body{background:#171513;color:#e8d9bf;font:16px system-ui;margin:0}main{max-width:850px;margin:auto;padding:16px}canvas{width:100%;image-rendering:pixelated;border:1px solid #806344}button,select{background:#382b22;color:#eedcc0;padding:12px;border:1px solid #806344;margin:4px}button:disabled{opacity:.4}label{display:inline-block;margin:8px}p{min-height:24px}</style><main><small>AFTERGLOW / CARRY LAB</small><h1>재료 운반 검수</h1><canvas id="c" width="640" height="360"></canvas><div><label>선반 <select id="s"><option value="0">상단</option><option value="1" selected>중단</option><option value="2">하단</option></select></label><button id="go">운반 시작</button><button id="step">한 단계씩</button><button id="reset">초기화</button><label><input type="checkbox" id="debug" checked> 접촉점 표시</label><label>속도 <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div><p id="status"></p><p id="check"></p><small>Carry Lab r2 · 전용 운반 자세와 손 접촉점 검수. 원본 시트는 변경하지 않습니다.</small></main><script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d');
+const SCALE=.75, TOP=146.5, CELL_W=128, CELL_H=192, SHOULDER={x:66,y:89};
+const WALK=[22,23,24,25,26,27,28,29], CARRY_Y=[107,106,107,108,107,106,107,108];
+const phases=['접근','손 뻗기','집기','운반','내려놓기','복귀'];
+const img=new Image(), composed=new Map();
+let ready=false,loadError='',phase=0,bx=320,bottle,held=false,busy=false,frame=13,flip=false,pose='idle',target=null,generation=0,contact=false,placed=false,error='';
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
-function shelf(){return {x:160,y:[89,145,201][+$('s').value]}}
-function hand(){let a=anchors[frame]||anchors[13];return {x:bx-48+(flip?128-a[0]:a[0])*.75+offset.x,y:146.5+a[1]*.75+offset.y}}
-function draw(){rect(0,0,640,360,'#30231e');rect(50,35,230,185,'#795537');rect(58,43,214,169,'#37271f');for(let y of [105,161,217])rect(58,y,214,5,'#a57648');grip=hand();if(held)bottle={...grip};if(ready){g.save();g.translate(bx-48+offset.x+(flip?96:0),146.5+offset.y);if(flip)g.scale(-1,1);g.imageSmoothingEnabled=false;g.drawImage(img,frame%10*128,Math.floor(frame/10)*192,128,192,0,0,96,144);g.restore()}rect(0,263,640,97,'#67452e');rect(0,251,640,12,'#b49b79');rect(bottle.x-6,bottle.y-12,12,24,'#779a87');rect(bottle.x-3,bottle.y-17,6,5,'#c7ad7c');rect(bottle.x-5,bottle.y,10,6,'#e0d0ad');if($('debug').checked){for(let [p,col] of [[grip,'#8df5ac'],[bottle,'#ffd275']]){g.strokeStyle=col;g.beginPath();g.arc(p.x,p.y,5,0,Math.PI*2);g.stroke()}}requestAnimationFrame(draw)}
-function reset(){generation++;busy=false;phase=0;bx=320;held=false;frame=13;flip=false;offset={x:0,y:0};bottle=shelf();contact=false;placed=false;status();}function status(){$('status').textContent=phase===6?'완료':('다음: '+phases[phase]);$('check').textContent='접촉 '+(contact?'확인':'대기')+' / 운반 '+(held?'손에 고정':'미보유')+' / 배치 '+(placed?'완료':'대기');$('go').disabled=$('step').disabled=busy||phase===6;$('s').disabled=busy||phase!==0}
-async function tween(ms,fn,token){let start=performance.now(),duration=ms/+$('speed').value;while(true){if(token!==generation)throw Error('reset');let t=Math.min(1,(performance.now()-start)/duration);fn(t);if(t===1)return;await new Promise(requestAnimationFrame)}}
-async function walk(x,token,carry=false){let from=bx;flip=x<bx;offset={x:0,y:0};await tween(Math.max(250,Math.abs(x-from)*9),t=>{bx=from+(x-from)*t;frame=carry?53:22+Math.floor(t*16)%8},token);frame=carry?53:13}
-async function reach(p,token){frame=53;let base=hand(),ox=offset.x,oy=offset.y;await tween(350,t=>{offset={x:ox+(p.x-base.x)*t,y:oy+(p.y-base.y)*t}},token)}
-async function next(token){let p=shelf();$('status').textContent=phases[phase]+' 중';switch(phase){case 0:await walk(p.x+22,token);flip=true;break;case 1:await reach(p,token);break;case 2:contact=Math.hypot(hand().x-bottle.x,hand().y-bottle.y)<1;if(!contact)throw Error('접촉 실패');held=true;await tween(300,t=>{},token);break;case 3:await walk(350,token,true);break;case 4:await reach({x:380,y:239},token);bottle=hand();held=false;placed=true;break;case 5:offset={x:0,y:0};await walk(320,token);break}phase++}
-async function run(all){if(busy||phase===6)return;busy=true;let token=generation;status();try{do{await next(token)}while(all&&phase<6)}catch(e){if(token===generation)$('status').textContent=e.message}finally{if(token===generation){busy=false;status()}}}
-$('go').onclick=()=>run(true);$('step').onclick=()=>run(false);$('reset').onclick=reset;$('s').onchange=reset;reset();draw();
+function polygon(ctx,points,color){
+  // Integer scanlines preserve the existing pixel style.
+  ctx.fillStyle=color;
+  for(let y=Math.floor(Math.min(...points.map(p=>p[1])));y<=Math.ceil(Math.max(...points.map(p=>p[1])));y++){
+    let xs=[];for(let i=0;i<points.length;i++){let a=points[i],b=points[(i+1)%points.length];if((a[1]<=y+.5&&b[1]>y+.5)||(b[1]<=y+.5&&a[1]>y+.5))xs.push(a[0]+(y+.5-a[1])*(b[0]-a[0])/(b[1]-a[1]));}
+    xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2){let l=Math.round(xs[i]),r=Math.round(xs[i+1]);if(r>l)ctx.fillRect(l,y,r-l,1)}
+  }
+}
+function source(ctx,id,sx=0,sy=0,w=CELL_W,h=CELL_H,dx=sx,dy=sy){
+  ctx.drawImage(img,id%10*CELL_W+sx,Math.floor(id/10)*CELL_H+sy,w,h,dx,dy,w,h);
+}
+function bodyFrame(id){
+  if(composed.has(id))return composed.get(id);
+  const c=document.createElement('canvas');c.width=CELL_W;c.height=CELL_H;const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+  // Preserve the profile head, hair, shoulder and sleeve; remove the original hanging forearm and hand.
+  source(q,1,0,0,128,126);
+  q.clearRect(55,98,26,28);
+  polygon(q,[[65,98],[77,96],[80,104],[81,118],[78,124],[60,124],[58,120],[62,108]],'#302238');
+  polygon(q,[[65,100],[75,98],[76,112],[78,120],[64,120],[61,117]],'#49334f');
+  polygon(q,[[59,120],[79,120],[78,125],[62,125]],'#241b2d');
+  // The walking legs retain their original artwork. No second arm is pasted in.
+  source(q,id,0,126,128,66);
+  composed.set(id,c);return c;
+}
+const shelfLevels=[194,222,250];
+function shelf(){return {x:160,y:shelfLevels[+$('s').value]-12}}
+const destination={x:380,y:239};
+function world(p){return {x:bx+(flip?64-p.x:p.x-64)*SCALE,y:TOP+p.y*SCALE}}
+function local(p){return {x:64+(p.x-bx)/SCALE*(flip?-1:1),y:(p.y-TOP)/SCALE}}
+function carryPoint(id=1){return world({x:91,y:CARRY_Y[WALK.indexOf(id)]??107})}
+function hand(){if(target)return target;if(pose==='carry')return carryPoint(frame);return null}
+function armGeometry(p){
+  let dx=p.x-SHOULDER.x,dy=p.y-SHOULDER.y,d=Math.hypot(dx,dy),a=23,b=25;
+  if(d>a+b+1e-6)throw Error('손이 닿지 않는 위치');
+  d=Math.max(.001,d);let ux=dx/d,uy=dy/d,k=(a*a-b*b+d*d)/(2*d),h=Math.sqrt(Math.max(0,a*a-k*k));
+  return {elbow:{x:SHOULDER.x+ux*k-uy*h,y:SHOULDER.y+uy*k+ux*h},p};
+}
+function limb(ctx,a,b,width,color){
+  let len=Math.hypot(b.x-a.x,b.y-a.y)||1,px=-(b.y-a.y)/len*width/2,py=(b.x-a.x)/len*width/2;
+  polygon(ctx,[[a.x+px,a.y+py],[b.x+px,b.y+py],[b.x-px,b.y-py],[a.x-px,a.y-py]],color);
+}
+function arm(ctx,p){
+  const {elbow}=armGeometry(p),start={x:SHOULDER.x,y:SHOULDER.y+4};
+  limb(ctx,start,elbow,12,'#302033');limb(ctx,elbow,p,11,'#302033');
+  limb(ctx,start,elbow,8,'#c999a4');limb(ctx,elbow,p,7,'#f0bcb8');
+  limb(ctx,start,{x:start.x+(elbow.x-start.x)*.45,y:start.y+(elbow.y-start.y)*.45},13,'#cbb9d2');
+  ctx.fillStyle='#f4c9c2';ctx.fillRect(Math.round(elbow.x)-3,Math.round(elbow.y)-3,6,6);
+}
+function fingers(ctx,p,holding){
+  let x=Math.round(p.x),y=Math.round(p.y);
+  ctx.fillStyle='#543747';ctx.fillRect(x-5,y-4,10,8);
+  ctx.fillStyle='#edb9b4';ctx.fillRect(x-4,y-3,8,6);
+  if(holding){ctx.fillStyle='#f6d0c6';ctx.fillRect(x-3,y-3,5,2);ctx.fillStyle='#c58c96';ctx.fillRect(x+2,y,2,3)}
+}
+function actorTransform(){g.translate(bx+(flip?48:-48),TOP);g.scale(flip?-SCALE:SCALE,SCALE)}
+function bottleArt(p){
+  rect(p.x-6,p.y-12,12,24,'#779a87');rect(p.x-3,p.y-17,6,5,'#c7ad7c');
+  rect(p.x-5,p.y,10,6,'#e0d0ad');rect(p.x-5,p.y-10,2,9,'#a3c5ae');
+}
+function draw(){
+  rect(0,0,640,360,'#30231e');rect(0,282,640,78,'#493326');
+  rect(50,157,230,100,'#795537');rect(58,162,214,90,'#37271f');
+  for(let y of shelfLevels)rect(58,y,214,5,'#a57648');
+  let p=hand();if(held&&p)bottle={...p};
+  if(!held&&!placed)bottleArt(bottle);
+  if(ready){
+    g.save();actorTransform();g.imageSmoothingEnabled=false;
+    if(p){g.drawImage(bodyFrame(pose==='carry'?frame:1),0,0);arm(g,local(p));if(!held)fingers(g,local(p),false)}
+    else source(g,frame);
+    g.restore();
+  }
+  // The counter no longer covers the whole walking route.
+  rect(300,263,340,97,'#67452e');rect(300,251,340,12,'#b49b79');
+  if(held||placed)bottleArt(bottle);
+  // Only the existing grip is drawn in front of the bottle; no additional hand sprite.
+  if(ready&&held&&p){g.save();actorTransform();fingers(g,local(p),true);g.restore()}
+  if($('debug').checked){for(let [pt,col] of [[p,'#8df5ac'],[bottle,'#ffd275']])if(pt){g.strokeStyle=col;g.beginPath();g.arc(pt.x,pt.y,5,0,Math.PI*2);g.stroke()}}
+  requestAnimationFrame(draw);
+}
+function reset(){generation++;busy=false;phase=0;bx=320;held=false;frame=13;flip=false;pose='idle';target=null;bottle=shelf();contact=false;placed=false;error='';status()}
+function status(){
+  $('status').textContent=loadError||error||(!ready?'스프라이트 로딩 중':phase===6?'완료':(busy?'진행: ':'다음: ')+phases[phase]);
+  $('check').textContent='접촉 '+(contact?'확인':'대기')+' / 운반 '+(held?'손에 고정':'미보유')+' / 배치 '+(placed?'완료':'대기');
+  $('go').disabled=$('step').disabled=!ready||busy||phase===6||!!error;$('s').disabled=busy||phase!==0;
+}
+async function tween(ms,fn,token){
+  let start=performance.now(),duration=ms/+$('speed').value;
+  while(true){if(token!==generation)throw Error('reset');let t=Math.min(1,(performance.now()-start)/duration);fn(t);if(t===1)return;await new Promise(requestAnimationFrame)}
+}
+async function walk(x,token,carry=false){
+  let from=bx;flip=x<bx;target=null;pose=carry?'carry':'walk';let distance=Math.abs(x-from);
+  await tween(Math.max(250,distance*9),t=>{bx=from+(x-from)*t;frame=WALK[Math.floor(t*distance/8)%WALK.length]},token);
+  frame=carry?1:13;pose=carry?'carry':'idle';
+}
+async function moveHand(p,token,ms=350){
+  let from=hand()||world({x:73,y:123});pose='reach';
+  await tween(ms,t=>{target={x:from.x+(p.x-from.x)*t,y:from.y+(p.y-from.y)*t};if(held)bottle={...target}},token);
+}
+async function turnWithBottle(right,token){
+  const newFlip=!right;if(flip===newFlip)return;
+  const start=hand(),end={x:bx+(newFlip?-1:1)*(91-64)*SCALE,y:TOP+107*SCALE};
+  await tween(320,t=>{flip=t<.5?!newFlip:newFlip;target={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t};bottle={...target}},token);
+}
+async function next(token){
+  const p=shelf();status();
+  switch(phase){
+    case 0:await walk(p.x+16,token);flip=true;break;
+    case 1:await moveHand(p,token);break;
+    case 2:contact=Math.hypot(hand().x-bottle.x,hand().y-bottle.y)<.01;if(!contact)throw Error('접촉 실패');held=true;await tween(220,()=>{},token);break;
+    case 3:await moveHand(carryPoint(),token);await turnWithBottle(true,token);await walk(destination.x-18,token,true);break;
+    case 4:await moveHand(destination,token);bottle={...hand()};held=false;placed=true;break;
+    case 5:await moveHand(world({x:73,y:123}),token,250);target=null;await walk(320,token);break;
+  }
+  phase++;
+}
+async function run(all){
+  if(!ready||busy||phase===6||error)return;busy=true;let token=generation;status();
+  try{do{await next(token)}while(all&&phase<6)}
+  catch(e){if(token===generation)error=e.message}
+  finally{if(token===generation){busy=false;status()}}
+}
+$('go').onclick=()=>run(true);$('step').onclick=()=>run(false);$('reset').onclick=reset;$('s').onchange=reset;
+img.onload=()=>{ready=img.naturalWidth>=1280&&img.naturalHeight>=2112;if(!ready)loadError='스프라이트 크기 오류';status()};
+img.onerror=()=>{loadError='스프라이트 로드 실패';status()};
+img.src='../motion-lab/bartender-sprites.png';reset();draw();
 </script></html>
