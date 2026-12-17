@@ -3,7 +3,13 @@
     "id": 0,
     "name": "아가베 100% 데킬라",
     "typeId": "t0",
-    "kind": "type"
+    "kind": "type",
+    "liquid": {
+      "color": "#edf2ed",
+      "opacity": 0.24,
+      "viscosity": 1,
+      "bottleColor": "#65daca"
+    }
   },
   {
     "id": 1,
@@ -12,20 +18,38 @@
     "kind": "type",
     "aliases": [
       "Triple sec"
-    ]
+    ],
+    "liquid": {
+      "color": "#eef4ef",
+      "opacity": 0.24,
+      "viscosity": 1.1,
+      "bottleColor": "#bceaff"
+    }
   },
   {
     "id": 2,
     "name": "라임",
     "typeId": "t2",
-    "kind": "type"
+    "kind": "type",
+    "liquid": {
+      "color": "#d9db94",
+      "opacity": 0.82,
+      "viscosity": 1.25,
+      "bottleColor": "#a1b56d"
+    }
   },
   {
     "id": 3,
     "name": "쿠바산 화이트 럼",
     "typeId": "t3",
     "kind": "type",
-    "reviewNote": "원산지와 스타일이 함께 들어간 원본 요구 사항. 다른 화이트 럼과 동일시 금지."
+    "reviewNote": "원산지와 스타일이 함께 들어간 원본 요구 사항. 다른 화이트 럼과 동일시 금지.",
+    "liquid": {
+      "color": "#eff4f0",
+      "opacity": 0.22,
+      "viscosity": 1,
+      "bottleColor": "#a1dfec"
+    }
   },
   {
     "id": 4,
@@ -40,7 +64,13 @@
     "kind": "type",
     "aliases": [
       "Gin"
-    ]
+    ],
+    "liquid": {
+      "color": "#eff5f3",
+      "opacity": 0.22,
+      "viscosity": 1,
+      "bottleColor": "#55ccee"
+    }
   },
   {
     "id": 6,
@@ -88,7 +118,13 @@
     "id": 13,
     "name": "콜라",
     "typeId": "t13",
-    "kind": "type"
+    "kind": "type",
+    "liquid": {
+      "color": "#643322",
+      "opacity": 0.92,
+      "viscosity": 1.1,
+      "bottleColor": "#743648"
+    }
   },
   {
     "id": 14,
@@ -122,7 +158,13 @@
     "id": 18,
     "name": "드라이 베르무트",
     "typeId": "t18",
-    "kind": "type"
+    "kind": "type",
+    "liquid": {
+      "color": "#e5dba0",
+      "opacity": 0.48,
+      "viscosity": 1.05,
+      "bottleColor": "#b6dd76"
+    }
   },
   {
     "id": 19,

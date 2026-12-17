@@ -1,0 +1,461 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterglow — Recipe Carry Lab v0.20.1</title><style>body{background:#171513;color:#e8d9bf;font:16px system-ui;margin:0}main{max-width:850px;margin:auto;padding:16px}canvas{width:100%;image-rendering:pixelated;border:1px solid #806344}button,select{background:#382b22;color:#eedcc0;padding:12px;border:1px solid #806344;margin:4px}button:disabled{opacity:.4}input[type=range]{width:110px;vertical-align:middle}fieldset{border:1px solid #806344;margin:8px 0}output{display:inline-block;min-width:3ch}label{display:inline-block;margin:8px}p{min-height:24px}</style><main><small>AFTERGLOW / CARRY LAB</small><h1>칵테일 자동 제조 · v0.20.1</h1><canvas id="c" width="640" height="360"></canvas><fieldset><legend>가구 배치 실험</legend><label>실행 모드 <select id="mode"><option value="single">재료 하나</option><option value="queue">재료 3개 연속 운반</option><option value="craft" selected>레시피대로 운반 → 제조</option></select></label><label>칵테일 <select id="recipe" disabled><option>레시피 로딩 중</option></select></label><label>보관 가구 <select id="kind"><option value="shelf">진열장</option><option value="fridge">냉장고</option><option value="pantry">수납장</option></select></label><label><input type="checkbox" id="obstacle"> 통로 장애물</label><label>장애물 X <input type="range" id="ox" min="70" max="570" value="270"><output id="oxv">270</output></label><label>배치 <select id="preset"><option value="0">기본</option><option value="1">좌우 반전</option><option value="2">간격 확대</option><option value="custom">직접 설정</option></select></label><label>진열장 X <input id="sx" type="range" min="90" max="550" value="160"><output id="sxv">160</output></label><label>선반 높이 보정 <input id="sy" type="range" min="-20" max="20" value="0"><output id="syv">0</output></label><label>작업대 X <input id="dx" type="range" min="90" max="550" value="380"><output id="dxv">380</output></label><label>작업대 높이 <input id="dy" type="range" min="215" max="270" value="239"><output id="dyv">239</output></label></fieldset><div><label>선반 <select id="s"><option value="0">상단</option><option value="1" selected>중단</option><option value="2">하단</option></select></label><button id="go">만들어 주세요</button><button id="step">한 단계씩</button><button id="reset">초기화</button><label><input type="checkbox" id="debug"> 접촉점 표시</label><label>속도 <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div><p id="status"></p><p id="check"></p><p id="queueStatus"></p><p id="liquidStatus"></p><p id="recipeGuide"></p><small>Recipe Carry Lab v0.20.1 · 기존 JSON/recipe-pipeline 사용 · 검수용 가상 재고. 제조 지원 범위: 기존 pipeline의 3종. 실제 홈바 및 가니쉬 연동 전.</small></main><script type="module">
+import {loadRecipes,planRecipe} from './recipe-pipeline.mjs';
+let recipeData=null,recipeError='';
+const $=id=>document.getElementById(id),g=$('c').getContext('2d');
+const SCALE=.75, TOP=146.5, CELL_W=128, CELL_H=192, SHOULDER={x:66,y:89};
+const WALK=[22,23,24,25,26,27,28,29], CARRY_Y=[107,106,107,108,107,106,107,108];
+const normalPhases=['접근','손 뻗기','집기','운반','내려놓기','복귀'];
+const doorPhases=['접근','문 열기','손 뻗기','집기','운반','내려놓기','가구로 복귀','문 닫기','복귀'];
+const phases=()=>{const p=layout().kind==='shelf'?normalPhases:doorPhases;return jobs&&jobIndex<jobs.length-1?p.slice(0,-1):p};
+const LOWER=26;
+// One profile body for carrying, reaching, empty walking and waiting.
+const WALK_SWING=[-12,-8,0,8,12,8,0,-8];
+function emptyHandPoint(id){
+  const i=WALK.indexOf(id);
+  if(i<0)return {x:73,y:123};
+  const dx=WALK_SWING[i];
+  return {x:SHOULDER.x+dx,y:SHOULDER.y+Math.sqrt(45*45-dx*dx)};
+}
+const img=new Image(), composed=new Map();
+let ready=false,loadError='',phase=0,bx=320,bottle,held=false,busy=false,frame=13,flip=false,pose='idle',target=null,generation=0,contact=false,placed=false,error='',plan=null,planError='',stance=0,door=0,jobs=null,jobIndex=0,completed=[],plans=[],travelled=0,plannedDistance=0;
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function polygon(ctx,points,color){
+  // Integer scanlines preserve the existing pixel style.
+  ctx.fillStyle=color;
+  for(let y=Math.floor(Math.min(...points.map(p=>p[1])));y<=Math.ceil(Math.max(...points.map(p=>p[1])));y++){
+    let xs=[];for(let i=0;i<points.length;i++){let a=points[i],b=points[(i+1)%points.length];if((a[1]<=y+.5&&b[1]>y+.5)||(b[1]<=y+.5&&a[1]>y+.5))xs.push(a[0]+(y+.5-a[1])*(b[0]-a[0])/(b[1]-a[1]));}
+    xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2){let l=Math.round(xs[i]),r=Math.round(xs[i+1]);if(r>l)ctx.fillRect(l,y,r-l,1)}
+  }
+}
+function source(ctx,id,sx=0,sy=0,w=CELL_W,h=CELL_H,dx=sx,dy=sy){
+  ctx.drawImage(img,id%10*CELL_W+sx,Math.floor(id/10)*CELL_H+sy,w,h,dx,dy,w,h);
+}
+function bodyFrame(id,slimWalk=false){
+  const key=slimWalk?'empty-walk:'+id:id;
+  if(composed.has(key))return composed.get(key);
+  const c=document.createElement('canvas');c.width=CELL_W;c.height=CELL_H;const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+  // Preserve the profile head, hair, shoulder and sleeve; remove the original hanging forearm and hand.
+  source(q,1,0,0,128,126);
+  q.clearRect(55,98,26,28);
+  polygon(q,[[65,98],[77,96],[80,104],[81,118],[78,124],[60,124],[58,120],[62,108]],'#302238');
+  polygon(q,[[65,100],[75,98],[76,112],[78,120],[64,120],[61,117]],'#49334f');
+  polygon(q,[[59,120],[79,120],[78,125],[62,125]],'#241b2d');
+  // The walking legs retain their original artwork. No second arm is pasted in.
+  if(slimWalk&&WALK.includes(id)){
+    // Keep the idle silhouette at the hip, taper the walking artwork toward it.
+    const legs=document.createElement('canvas');legs.width=128;legs.height=192;
+    const l=legs.getContext('2d');l.imageSmoothingEnabled=false;
+    source(l,id,0,126,128,66);
+    for(let y=126;y<192;y++){
+      const t=(y-126)/65;
+      const ratio=.78+.14*t;
+      const w=Math.round(128*ratio);
+      q.drawImage(legs,0,y,128,1,Math.round(64-w/2),y,w,1);
+    }
+  }else source(q,id,0,126,128,66);
+  composed.set(key,c);return c;
+}
+const shelfLevels=[194,222,250], layoutIds=['sx','sy','dx','dy','ox'], HOME=320;
+const presets=[[160,0,380,239,270],[480,0,220,239,350],[100,4,540,230,320]];
+const queueSpec=[
+  {name:'진',kind:'shelf',sx:100,sy:0,level:1,dx:535,dy:239,slot:-28,color:'#8bad94'},
+  {name:'레몬 주스',kind:'fridge',sx:245,sy:0,level:0,dx:535,dy:239,slot:0,color:'#e2a75c'},
+  {name:'설탕 시럽',kind:'pantry',sx:390,sy:0,level:2,dx:535,dy:239,slot:28,color:'#ae8bcb'}
+];
+let craft=null;
+const selectedRecipe=()=>recipeData?.recipes.find(r=>r.slug===$('recipe').value)||recipeData?.recipes[0];
+function recipePlan(){const r=selectedRecipe();if(!r)throw Error(recipeError||'레시피를 불러오는 중입니다.');return planRecipe(r,recipeData.ingredients);}
+function recipeJobs(){return recipePlan().filter(p=>p.action==='ingredient').map((p,i)=>{const item=recipeData.ingredients.find(a=>a.id===p.id);if(!item?.liquid)throw Error('액체 정보 없음: '+p.name);const j=queueSpec[i];if(!j)throw Error('현재 검수 배치 슬롯 초과');return {...j,name:p.name,ingredientId:p.id,amount:p.amount,color:item.liquid.bottleColor,liquid:item.liquid,slot:(i-(recipePlan().filter(a=>a.action==='ingredient').length-1)/2)*28};});}
+
+function layout(){
+  const common={obstacle:$('obstacle').checked,ox:+$('ox').value};
+  return jobs?{...jobs[jobIndex],...common}:{sx:+$('sx').value,sy:+$('sy').value,dx:+$('dx').value,dy:+$('dy').value,kind:$('kind').value,level:+$('s').value,slot:0,...common};
+}
+function sourcePoint(l){return {x:l.sx,y:shelfLevels[l.level]+l.sy-12+(l.kind==='pantry'?12:0)}}
+
+function shelf(){return sourcePoint(layout())}
+function destination(){const l=layout();return {x:l.dx+l.slot,y:l.dy}}
+// The contact point and shoulder use the same logical canvas coordinates.
+function stanceFor(p){return Math.max(0,Math.min(1,(p.y-(TOP+SHOULDER.y*SCALE+22))/LOWER))}
+function approach(p,from){
+  const stance=stanceFor(p),vertical=p.y-(TOP+SHOULDER.y*SCALE+stance*LOWER), reach=46*SCALE;
+  if(Math.abs(vertical)>=reach)throw Error('높이가 팔의 도달 범위를 벗어납니다.');
+  const horizontal=Math.sqrt(reach*reach-vertical*vertical);
+  // Leave a two-local-pixel margin from the IK limit and stand on the near side when possible.
+  const offset=Math.min(22,horizontal+(SHOULDER.x-64)*SCALE);
+  const near=from<=p.x?1:-1;
+  for(const sign of [near,-near]){
+    const x=p.x-sign*offset;
+    if(x>=48&&x<=592)return {x,flip:sign<0,stance};
+  }
+  throw Error('캐릭터가 설 공간이 없습니다.');
+}
+function makePlan(start=HOME,returnHome=true){
+  const l=layout(),source=shelf(),dest=destination();
+  if(Math.abs(l.sx-l.dx)<132)throw Error('진열장과 작업대가 겹칩니다. 간격을 넓혀 주세요.');
+  let pickup,drop;
+  try{pickup=approach(source,start)}catch(e){throw Error('선반: '+e.message)}
+  try{drop=approach(dest,pickup.x)}catch(e){throw Error('작업대: '+e.message)}
+  const closed=l.kind!=='shelf';
+  const hinge=pickup.flip?1:-1;
+  const handle={x:l.sx,y:218+l.sy};
+  const opened={x:l.sx+hinge*44,y:handle.y};
+  if(closed){
+    for(const p of [handle,opened]){
+      const s=stanceFor(p), shoulder={x:pickup.x+(pickup.flip?-1:1)*(SHOULDER.x-64)*SCALE,y:TOP+SHOULDER.y*SCALE+s*LOWER};
+      if(Math.hypot(p.x-shoulder.x,p.y-shoulder.y)>46*SCALE)throw Error('문 손잡이가 팔의 범위를 벗어납니다.');
+    }
+  }
+  const end=closed?pickup.x:drop.x;
+  const route=[start,pickup.x,drop.x,...(closed?[pickup.x]:[]),...(returnHome?[HOME]:[])];
+  if(l.obstacle&&route.slice(1).some((x,i)=>l.ox+24>=Math.min(x,route[i])&&l.ox-24<=Math.max(x,route[i])))throw Error('이동 통로가 막혔습니다. 장애물 위치를 바꿔 주세요.');
+  return {source,dest,pickup,drop,closed,hinge,handle,opened,route,start,end:returnHome?HOME:end,distance:route.slice(1).reduce((n,x,i)=>n+Math.abs(x-route[i]),0)};
+}
+function setBottle(p){Object.assign(bottle,p)}
+function syncBottle(){if(held){const p=hand();if(p)setBottle(p)}}
+function marker(p,color){g.strokeStyle=color;g.beginPath();g.moveTo(p.x,277);g.lineTo(p.x,290);g.stroke()}
+
+function world(p){return {x:bx+(flip?64-p.x:p.x-64)*SCALE,y:TOP+stance*LOWER+p.y*SCALE}}
+function local(p){return {x:64+(p.x-bx)/SCALE*(flip?-1:1),y:(p.y-TOP-stance*LOWER)/SCALE}}
+function carryPoint(id=1){return world({x:91,y:CARRY_Y[WALK.indexOf(id)]??107})}
+function hand(){if(target)return target;if(pose==='carry')return carryPoint(frame);return null}
+function armGeometry(p){
+  let dx=p.x-SHOULDER.x,dy=p.y-SHOULDER.y,d=Math.hypot(dx,dy),a=23,b=25;
+  if(d>a+b+1e-6)throw Error('손이 닿지 않는 위치');
+  const raw=d;d=Math.max(2.001,d);let ux=raw>1e-6?dx/raw:1,uy=raw>1e-6?dy/raw:0,k=(a*a-b*b+d*d)/(2*d),h=Math.sqrt(Math.max(0,a*a-k*k));
+  return {elbow:{x:SHOULDER.x+ux*k-uy*h,y:SHOULDER.y+uy*k+ux*h},p};
+}
+function limb(ctx,a,b,width,color){
+  let len=Math.hypot(b.x-a.x,b.y-a.y)||1,px=-(b.y-a.y)/len*width/2,py=(b.x-a.x)/len*width/2;
+  polygon(ctx,[[a.x+px,a.y+py],[b.x+px,b.y+py],[b.x-px,b.y-py],[a.x-px,a.y-py]],color);
+}
+function arm(ctx,p){
+  const {elbow}=armGeometry(p),start={x:SHOULDER.x,y:SHOULDER.y+4};
+  limb(ctx,start,elbow,12,'#302033');limb(ctx,elbow,p,11,'#302033');
+  limb(ctx,start,elbow,8,'#c999a4');limb(ctx,elbow,p,7,'#f0bcb8');
+  limb(ctx,start,{x:start.x+(elbow.x-start.x)*.45,y:start.y+(elbow.y-start.y)*.45},13,'#cbb9d2');
+  ctx.fillStyle='#f4c9c2';ctx.fillRect(Math.round(elbow.x)-3,Math.round(elbow.y)-3,6,6);
+}
+function fingers(ctx,p,holding){
+  let x=Math.round(p.x),y=Math.round(p.y);
+  ctx.fillStyle='#543747';ctx.fillRect(x-5,y-4,10,8);
+  ctx.fillStyle='#edb9b4';ctx.fillRect(x-4,y-3,8,6);
+  if(holding){ctx.fillStyle='#f6d0c6';ctx.fillRect(x-3,y-3,5,2);ctx.fillStyle='#c58c96';ctx.fillRect(x+2,y,2,3)}
+}
+function actorTransform(){g.translate(bx+(flip?48:-48),TOP);g.scale(flip?-SCALE:SCALE,SCALE)}
+function upperTransform(){actorTransform();g.translate(0,stance*LOWER/SCALE)}
+// Empty-handed gait uses a separate relaxed arm, not the reach/grip IK.
+function walkingArm(ctx,id,far=false){
+  const i=WALK.indexOf(id), swing=i<0?0:Math.sin(i*Math.PI/4)*(far?-1:1);
+  const a={x:far?63:66,y:89};
+  const e={x:a.x+Math.round(10*swing),y:109};
+  const p={x:e.x+Math.round(8*swing)+2,y:129-Math.round(3*Math.abs(swing))};
+  const outline=far?'#302238':'#493044', skin=far?'#a67d8d':'#e8b5b2';
+  limb(ctx,a,e,far?8:10,outline);limb(ctx,e,p,far?7:9,outline);
+  limb(ctx,a,e,far?5:7,skin);limb(ctx,e,p,far?4:6,skin);
+  const sleeve={x:a.x+(e.x-a.x)*.4,y:a.y+(e.y-a.y)*.4};
+  limb(ctx,a,sleeve,far?9:12,far?'#8c799b':'#cbb9d2');
+  // Relaxed open hand; no rectangular bottle-gripping fingers.
+  polygon(ctx,[[p.x-3,p.y-2],[p.x+3,p.y-2],[p.x+3,p.y+4],[p.x+1,p.y+7],[p.x-2,p.y+6],[p.x-4,p.y+2]],outline);
+  polygon(ctx,[[p.x-2,p.y-1],[p.x+2,p.y-1],[p.x+2,p.y+4],[p.x,p.y+5],[p.x-2,p.y+4]],skin);
+}
+function drawBody(id,slimWalk=false){
+  const c=bodyFrame(id,slimWalk),offset=stance*LOWER/SCALE;
+  g.drawImage(c,0,0,128,126,0,offset,128,126);
+  g.drawImage(c,0,126,128,66,0,126+offset,128,66-offset);
+}
+// Independent prop objects; never baked into the character sprite.
+function prop(id,type,x,y,color,ml=0){return {id,type,x,y,color,ml,angle:0,ice:false,contents:{}}}
+function blend(contents,lookup){
+  let total=0,alpha=0,rgb=[0,0,0],weight=0,viscosity=0;
+  for(const [id,ml] of Object.entries(contents)){
+    if(ml<=0)continue;const liq=lookup(id);if(!liq)throw Error('액체 속성 없음: '+id);
+    const a=liq.opacity,w=ml*a,n=parseInt(liq.color.slice(1),16);
+    [n>>16,(n>>8)&255,n&255].forEach((v,i)=>rgb[i]+=v*w);
+    weight+=w;alpha+=w;total+=ml;viscosity+=ml*liq.viscosity;
+  }
+  const color=weight?'#'+rgb.map(v=>Math.round(v/weight).toString(16).padStart(2,'0')).join(''):'#eef4f0';
+  return {color,opacity:total?alpha/total:0,viscosity:total?viscosity/total:1};
+}
+const lookupLiquid=id=>recipeData.ingredients.find(i=>i.id===Number(id))?.liquid;
+const sumContents=c=>Object.values(c).reduce((a,b)=>a+b,0);
+function transferContents(from,to,amount,t){
+  const total=sumContents(from);if(total+1e-7<amount||amount<=0)throw Error('액체 용량 부족');
+  const a={},b={...to};
+  for(const [id,ml] of Object.entries(from)){const q=ml/total*amount*t;a[id]=Math.max(0,ml-q);b[id]=(b[id]||0)+q;}
+  return [a,b];
+}
+function makeCraft(){
+  const recipe=selectedRecipe(),plan=recipePlan(),method=plan.some(p=>p.action==='shake')?'shake':plan.some(p=>p.action==='stir')?'stir':'build';
+  const ingredients=jobs.map((j,i)=>Object.assign(j.bottle,{id:'ingredient-'+j.ingredientId,type:'bottle',ingredientId:j.ingredientId,name:j.name,ml:250,contents:{[j.ingredientId]:250},angle:0,home:{x:j.dx+j.slot,y:j.dy}}));
+  const jigger=prop('jigger','jigger',480,239,'#b8bfc5'),shaker=prop(method==='stir'?'mix':'shaker',method==='stir'?'mix':'shaker',580,236,'#aab3bb'),glass=prop('glass','glass',610,239,'#cce3e4'),spoon=method==='stir'?prop('spoon','spoon',462,239,'#d5dce0'):null;
+  glass.glassName=recipe.guide?.[0]||'칵테일 잔';
+  const target=id=>id==='glass'?glass:shaker,steps=[];
+  let total=0;
+  for(const p of plan){
+    if(p.action==='ingredient'){
+      const from=ingredients.find(o=>o.ingredientId===p.id),to=target(p.target);total+=p.amount;
+      // The jigger holds 60 ml. Larger quantities are measured in successive portions.
+      for(let remaining=p.amount;remaining>0;){const ml=Math.min(60,remaining);steps.push({label:p.name+' '+ml+'ml 계량',from,to:jigger,ml},{label:'지거 → '+(to===glass?glass.glassName:method==='stir'?'믹싱 글라스':'셰이커'),from:jigger,to,ml});remaining-=ml;}
+    }else if(p.action==='ice')steps.push({label:'얼음 추가',kind:'ice',to:target(p.target)});
+    else if(p.action==='shake'||p.action==='stir')steps.push({label:p.action==='shake'?'셰이킹':'스터링',kind:p.action});
+    else if(p.action==='strain')steps.push({label:'잔에 걸러 따르기',from:target(p.target),to:glass,ml:total});
+    else if(p.action==='serve')steps.push({label:'서빙',kind:'serve'});
+    else throw Error('미지원 제조 명령 '+p.action);
+  }
+  if(total>300)throw Error('검수용 용기 용량 초과');
+  return {recipe,method,total,ingredients,jigger,shaker,glass,spoon,objects:[...ingredients,jigger,...(method==='build'?[]:[shaker]),glass,...(spoon?[spoon]:[])],steps,index:0,active:false,stream:null,shaken:false,served:false};
+}
+function liquidFill(o,x,y,w,h){
+  if(!o.ml)return;
+  const v=blend(o.contents,lookupLiquid);
+  g.save();g.globalAlpha=Math.max(.25,v.opacity);rect(x,y,w,h,v.color);g.restore();
+}
+function mouth(o,angle=o.angle||0){const y=o.type==='bottle'?-17:o.type==='shaker'?-13:o.type==='mix'?-13:-10;return {x:o.x-y*Math.sin(angle),y:o.y+y*Math.cos(angle)}}
+
+function propArt(o){
+  g.save();g.translate(Math.round(o.x),Math.round(o.y));g.rotate(o.angle||0);
+  if(o.type==='bottle'){
+    bottleArt({...o,x:0,y:0});
+    const h=Math.round(Math.min(1,o.ml/250)*16);
+    if(h>0)liquidFill(o,-4,-9+16-h,8,h);
+    rect(-5,0,10,6,'#e0d0ad');
+  }else if(o.type==='jigger'){
+    rect(-7,-10,14,2,'#e0e5e9');rect(-6,-8,12,4,o.color);rect(-4,-4,8,5,o.color);rect(-2,1,4,3,'#dce1e5');rect(-5,4,10,6,o.color);
+    if(o.ml>0)liquidFill(o,-5,-8,10,Math.max(1,Math.round(o.ml/60*3)));
+  }else if(o.type==='shaker'){
+    rect(-8,-13,16,3,'#e0e5e9');rect(-8,-10,16,24,o.color);rect(-6,14,12,1,'#e0e5e9');rect(-6,-8,2,19,'#e0e5e9');if(o.ml)liquidFill(o,-5,-12,10,2);if(o.ice)rect(2,-8,4,4,'#c8e8f0');
+  }else if(o.type==='spoon'){
+    rect(-1,-17,2,30,'#d5dce0');rect(-3,10,6,5,'#aab8bc');
+  }else{
+    const stem=o.type==='glass'&&/마티니|칵테일/.test(o.glassName);
+    if(stem){
+      for(let y=-10;y<=4;y++){const half=Math.max(1,Math.round(8-(y+10)*.45));rect(-half,y,half*2,1,'#cce3e450');}
+      const h=Math.min(13,Math.round(o.ml/150*13));for(let y=4-h;y<4;y++){const half=Math.max(1,Math.round(7-(y+10)*.45));liquidFill(o,-half,y,half*2,1)}
+      rect(-8,-10,16,1,'#dceef0');rect(-1,4,2,9,'#cce3e4');rect(-6,13,12,1,'#cce3e4');
+    }else{
+      const top=o.type==='mix'?-13:-10;
+      rect(-8,top,16,2,'#dceef0');rect(-8,top+2,2,10-top-2,o.color);rect(6,top+2,2,10-top-2,o.color);rect(-8,10,16,2,o.color);
+      const h=Math.min(17,Math.round(o.ml/(o.type==='glass'?300:350)*17));if(h>0)liquidFill(o,-6,10-h,12,h);
+      if(o.ice){rect(-5,-5,5,5,'#c8e8f0');rect(1,1,4,4,'#c8e8f0');}
+    }
+  }
+  g.restore();
+}
+
+const done=()=>craft?.active?craft.index===craft.steps.length:phase===phases().length;
+async function craftTravel(p,token){
+  const a=approach(p,bx);
+  if(held&&a.x!==bx)await turnWithBottle(a.x>bx,token);
+  await walk(a.x,token,held);
+  if(held)await turnWithBottle(!a.flip,token);else flip=a.flip;
+  stance=a.stance;pose='reach';target={x:p.x,y:p.y};syncBottle();
+}
+async function craftTake(o,token){
+  if(held)throw Error('이미 물건을 들고 있습니다.');
+  await craftTravel(o,token);
+  bottle=o;held=true;contact=true;syncBottle();
+}
+async function craftPut(p,token){
+  if(!held)throw Error('놓을 물건이 없습니다.');
+  await craftTravel(p,token);
+  bottle.angle=0;held=false;target=null;stance=0;frame=13;pose='idle';
+}
+async function craftPour(from,to,ml,token){
+  if(from===to||from.ml+1e-7<ml)throw Error('계량할 재료가 부족합니다.');
+  const limit=to.type==='jigger'?60:to.type==='glass'?300:350;
+  if(to.ml+ml>limit+1e-7)throw Error('용기 용량 초과');
+  const home={x:from.x,y:from.y};
+  await craftTake(from,token);
+  const angle=Math.PI*.57,origin=mouth({...from,x:0,y:0},angle),dest=mouth(to);
+  const aim={x:dest.x-origin.x,y:dest.y-origin.y-6};
+  await craftTravel(aim,token);
+  await tween(250,t=>{from.angle=t*angle},token);
+  const a={...from.contents},b={...to.contents},v=blend(a,lookupLiquid);
+  function update(t){const [aa,bb]=transferContents(a,b,ml,t);from.contents=aa;to.contents=bb;from.ml=sumContents(aa);to.ml=sumContents(bb);const m=mouth(from);craft.stream={x:m.x,y:m.y,tx:dest.x,ty:dest.y,color:v.color,opacity:v.opacity};}
+  await tween(650*v.viscosity,update,token);
+  update(1);craft.stream=null;
+  await tween(250,t=>{from.angle=(1-t)*angle},token);
+  await craftPut(home,token);
+}
+async function craftNext(token){
+  const step=craft.steps[craft.index];if(!step)return;
+  if(step.kind==='ice'){step.to.ice=true;await tween(350,()=>{},token)}
+  else if(step.kind==='shake'){
+    const o=craft.shaker,home={x:o.x,y:o.y};await craftTake(o,token);
+    await tween(1000,t=>{target={x:home.x+Math.sin(t*Math.PI*8)*3,y:home.y-Math.abs(Math.sin(t*Math.PI*8))*5};o.angle=Math.sin(t*Math.PI*8)*.22;syncBottle()},token);
+    craft.shaken=true;await craftPut(home,token);
+  }else if(step.kind==='stir'){
+    const o=craft.spoon,home={x:o.x,y:o.y},rim=mouth(craft.shaker),point={x:rim.x,y:rim.y-5};
+    await craftTake(o,token);await craftTravel(point,token);
+    await tween(1100,t=>{target={x:point.x+Math.sin(t*Math.PI*6)*3,y:point.y};o.angle=Math.sin(t*Math.PI*6)*.18;syncBottle()},token);
+    craft.shaken=true;await craftPut(home,token);
+  }else if(step.kind==='serve'){
+    if((craft.method!=='build'&&!craft.shaken)||Math.abs(craft.glass.ml-craft.total)>1e-6)throw Error('제조가 완료되지 않았습니다.');
+    await craftTake(craft.glass,token);await craftPut({x:460,y:239},token);craft.served=true;
+  }else await craftPour(step.from,step.to,step.ml,token);
+  craft.index++;
+}
+
+function bottleArt(p){
+  rect(p.x-6,p.y-12,12,24,p.color||'#779a87');rect(p.x-3,p.y-17,6,5,'#c7ad7c');
+  rect(p.x-5,p.y,10,6,'#e0d0ad');rect(p.x-5,p.y-10,2,9,'#a3c5ae');
+}
+function drawStorage(l,amount,hinge,item){
+  const extra=l.kind==='pantry'?12:0;
+  rect(l.sx-56,157+l.sy+extra,112,100,l.kind==='fridge'?'#687c84':'#795537');
+  rect(l.sx-48,162+l.sy+extra,96,90,l.kind==='fridge'?'#304149':'#37271f');
+  for(const y of shelfLevels)rect(l.sx-48,y+l.sy+extra,96,5,l.kind==='fridge'?'#829da4':'#a57648');
+  if(item)bottleArt(item);
+  if(l.kind!=='shelf'){
+    const w=96-88*amount,left=hinge>0?l.sx+48-w:l.sx-48;
+    rect(left,162+l.sy+extra,w,90,l.kind==='fridge'?'#8b9da3':'#815b3e');
+    rect(left+2,164+l.sy+extra,Math.max(0,w-4),86,l.kind==='fridge'?'#627680':'#67462f');
+    const hx=l.sx+hinge*44*amount;
+    rect(hx-3,218+l.sy-7,6,14,'#d6c5a4');
+  }
+}
+function draw(){
+  rect(0,0,640,360,'#30231e');rect(0,282,640,78,'#493326');
+  const l=layout();
+  const p=hand();
+  if(jobs){
+    for(let i=0;i<jobs.length;i++){
+      const j=jobs[i],active=i===jobIndex;
+      drawStorage(j,active?door:0,active?(plan?.hinge??1):1,!craft?.active&&!completed.includes(j.bottle)&&!(active&&(held||placed))?j.bottle:null);
+    }
+  }else drawStorage(l,door,plan?.hinge??1,!held&&!placed?bottle:null);
+  if(l.obstacle)rect(l.ox-12,270,24,34,'#956343');
+  if(ready){
+    g.save();actorTransform();g.imageSmoothingEnabled=false;
+    if(p){drawBody(pose==='carry'?frame:1);g.translate(0,stance*LOWER/SCALE);arm(g,local(p));if(!held)fingers(g,local(p),false)}
+    else {
+      const walking=pose==='walk'&&WALK.includes(frame);
+      if(walking){
+        walkingArm(g,frame,true);
+        drawBody(frame,true);
+        walkingArm(g,frame);
+      }else{
+        // Original front-facing idle artwork; never inherit travel mirroring.
+        if(flip){g.translate(CELL_W,0);g.scale(-1,1)}
+        source(g,13);
+      }
+    }
+    g.restore();
+  }
+  // The counter no longer covers the whole walking route.
+  const left=craft?448:l.dx-56,width=craft?180:112;
+  rect(left,l.dy+24,width,360-l.dy-24,'#67452e');rect(left,l.dy+12,width,12,'#b49b79');
+  if(craft?.active){for(const o of craft.objects)if(!held||o!==bottle)propArt(o);if(held)propArt(bottle);
+    if(craft.stream){const a=craft.stream;g.save();g.globalAlpha=Math.max(.35,a.opacity);g.strokeStyle=a.color;g.lineWidth=2;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(a.tx,a.ty);g.stroke();g.restore()}
+  }else{
+    for(const item of completed)bottleArt(item);if(held||placed)bottleArt(bottle);
+    if(craft)for(const o of craft.objects.filter(o=>o.type!=='bottle'))propArt(o);
+  }
+  // Only the existing grip is drawn in front of the bottle; no additional hand sprite.
+  if(ready&&held&&p){g.save();upperTransform();fingers(g,local(p),true);g.restore()}
+  if($('debug').checked){if(plan){marker(plan.pickup,'#8df5ac');marker(plan.drop,'#83c5ef');if(plan.closed){g.strokeStyle='#d6c5a4';g.beginPath();g.arc(plan.handle.x+(plan.opened.x-plan.handle.x)*door,plan.handle.y,4,0,Math.PI*2);g.stroke()}}for(let [pt,col] of [[p,'#8df5ac'],[bottle,'#ffd275']])if(pt){g.strokeStyle=col;g.beginPath();g.arc(pt.x,pt.y,5,0,Math.PI*2);g.stroke()}}
+  requestAnimationFrame(draw);
+}
+function resetJob(){
+  phase=0;door=0;held=false;contact=false;placed=false;
+  bottle=jobs?jobs[jobIndex].bottle:shelf();
+  plan=plans[jobIndex];
+  if(Math.abs(bx-plan.start)>1e-6)throw Error('행동 계획의 시작 위치 불일치');
+}
+function reset(){
+  generation++;busy=false;error='';plan=null;planError='';completed=[];plans=[];travelled=0;plannedDistance=0;jobIndex=0;
+  jobs=null;craft=null;
+  if($('mode').value==='craft'&&!recipeData){planError=recipeError||'레시피 로딩 중';}
+  else if($('mode').value!=='single'){
+    try{jobs=($('mode').value==='craft'?recipeJobs():queueSpec).map(j=>({...j,bottle:{...sourcePoint(j),color:j.color}}));craft=$('mode').value==='craft'?makeCraft():null;}catch(e){jobs=null;craft=null;planError=e.message;}
+  }
+  phase=0;bx=HOME;stance=0;door=0;held=false;frame=13;flip=false;pose='idle';target=null;contact=false;placed=false;
+  bottle=jobs?jobs[0].bottle:shelf();
+  try{
+    if(planError)throw Error(planError);
+    if(jobs){let start=HOME;for(let i=0;i<jobs.length;i++){jobIndex=i;try{const p=makePlan(start,i===jobs.length-1);plans.push(p);start=p.end}catch(e){throw Error(jobs[i].name+': '+e.message)}}}
+    else plans.push(makePlan());
+    jobIndex=0;plannedDistance=plans.reduce((n,p)=>n+p.distance,0);resetJob();
+    if(craft&&$('obstacle').checked&&+$('ox').value+24>=HOME&&+$('ox').value-24<=610)throw Error('제조 작업 구역의 통로가 막혔습니다.');
+  }catch(e){jobIndex=0;plan=null;planError=e.message}
+  for(const id of layoutIds)$(id+'v').textContent=$(id).value;status();
+}
+function status(){
+  $('status').textContent=loadError||error||planError||(!ready?'스프라이트 로딩 중':done()?'완료':(busy?'진행: ':'다음: ')+(craft?.active?craft.steps[craft.index].label:phases()[phase]));
+  $('check').textContent='접촉 '+(contact?'확인':'대기')+' / 운반 '+(held?'손에 고정':'미보유')+' / 배치 '+(placed?'완료':'대기')+' / 문 '+(layout().kind==='shelf'?'없음':door===0?'닫힘':door===1?'열림':'이동 중')+' / 자세 '+(stance>.01?'낮춤':'기본');
+  $('go').disabled=$('step').disabled=!ready||busy||done()||!!error||!plan;const locked=busy||phase!==0||jobIndex>0||!!craft?.active;$('recipe').disabled=locked||$('mode').value!=='craft'||!recipeData;$('go').textContent=$('mode').value==='craft'?'만들어 주세요':'운반 시작';for(const id of ['mode','obstacle','ox'])$(id).disabled=locked;for(const id of ['s','preset','kind','sx','sy','dx','dy'])$(id).disabled=locked||!!jobs;
+  $('queueStatus').textContent=craft?.active?'제조 '+craft.index+' / '+craft.steps.length+' · 지거 '+Math.round(craft.jigger.ml)+'ml · '+(craft.method==='stir'?'믹싱 글라스':craft.method==='build'?'중간 용기':'셰이커')+' '+Math.round(craft.shaker.ml)+'ml · 잔 '+Math.round(craft.glass.ml)+'ml'+(craft.served?' · 서빙 완료':''):jobs?'재료 '+(jobIndex+1)+' / '+jobs.length+' · '+jobs[jobIndex].name+' · 작업대 '+(completed.length+(placed?1:0))+'개 배치 · 이동 '+Math.round(travelled)+' / '+Math.round(plannedDistance)+'px':'';
+  $('recipeGuide').textContent=$('mode').value==='craft'&&selectedRecipe()?selectedRecipe().name+' · '+selectedRecipe().guide.join(' / '):'';
+  $('liquidStatus').textContent=craft?craft.ingredients.map(o=>o.name+' '+Math.round(o.ml)+'ml').join(' · ')+' / 완성 잔 '+Math.round(craft.glass.ml)+' / '+craft.total+'ml'+(craft.glass.ml?' · 혼합색 '+blend(craft.glass.contents,lookupLiquid).color:''):'';
+}
+async function tween(ms,fn,token){
+  let start=performance.now(),duration=ms/+$('speed').value;
+  while(true){if(token!==generation)throw Error('reset');let t=Math.min(1,(performance.now()-start)/duration);fn(t);if(t===1)return;await new Promise(requestAnimationFrame)}
+}
+async function walk(x,token,carry=false){
+  if(stance>0)await lowerTo(0,token);
+  if(x===bx){target=null;pose=carry?'carry':'idle';frame=carry?1:13;syncBottle();return;}
+  let from=bx;if(x!==bx)flip=x<bx;target=null;pose=carry?'carry':'walk';let distance=Math.abs(x-from);
+  await tween(Math.max(250,distance*9),t=>{const nextX=from+(x-from)*t;travelled+=Math.abs(nextX-bx);bx=nextX;frame=WALK[Math.floor(t*distance/8)%WALK.length];syncBottle()},token);
+  frame=carry?1:13;pose=carry?'carry':'idle';syncBottle();
+}
+async function lowerTo(v,token){
+  if(Math.abs(v-stance)<1e-6)return;
+  const old=stance,point=hand()?local(hand()):{x:73,y:123};pose='reach';
+  await tween(260,t=>{stance=old+(v-old)*t;target=world(point);syncBottle()},token);
+}
+async function reachAt(p,s,token){
+  await moveHand(held?carryPoint():world({x:73,y:123}),token,200);
+  await lowerTo(s,token);await moveHand(p,token);
+}
+async function operateDoor(open,token){
+  if(held)throw Error('빈손으로만 문을 조작할 수 있습니다.');
+  const from=open?plan.handle:plan.opened,to=open?plan.opened:plan.handle;
+  await reachAt(from,stanceFor(from),token);
+  const before=door;
+  await tween(430,t=>{door=before+((open?1:0)-before)*t;target={x:from.x+(to.x-from.x)*t,y:from.y};},token);
+}
+async function moveHand(p,token,ms=350){
+  let from=hand()||world({x:73,y:123});pose='reach';
+  await tween(ms,t=>{target={x:from.x+(p.x-from.x)*t,y:from.y+(p.y-from.y)*t};syncBottle()},token);
+}
+async function turnWithBottle(right,token){
+  const newFlip=!right;if(flip===newFlip)return;
+  const start=hand(),end={x:bx+(newFlip?-1:1)*(91-64)*SCALE,y:TOP+stance*LOWER+107*SCALE};
+  await tween(320,t=>{flip=t<.5?!newFlip:newFlip;target={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t};syncBottle()},token);
+}
+async function next(token){
+  const {source:p,dest,pickup,drop}=plan;const action=phases()[phase];status();
+  switch(action){
+    case '접근':await walk(pickup.x,token);flip=pickup.flip;break;
+    case '문 열기':await operateDoor(true,token);break;
+    case '손 뻗기':await reachAt(p,pickup.stance,token);break;
+    case '집기':if(plan.closed&&door!==1)throw Error('문을 먼저 열어야 합니다.');contact=Math.hypot(hand().x-bottle.x,hand().y-bottle.y)<.01;if(!contact)throw Error('접촉 실패');held=true;syncBottle();await tween(220,()=>{},token);break;
+    case '운반':await moveHand(carryPoint(),token);await lowerTo(0,token);if(drop.x!==bx)await turnWithBottle(drop.x>bx,token);await walk(drop.x,token,true);await turnWithBottle(!drop.flip,token);break;
+    case '내려놓기':await reachAt(dest,drop.stance,token);setBottle(hand());held=false;placed=true;break;
+    case '가구로 복귀':await moveHand(world({x:73,y:123}),token,200);await walk(pickup.x,token);flip=pickup.flip;break;
+    case '문 닫기':await operateDoor(false,token);break;
+    case '복귀':await moveHand(world({x:73,y:123}),token,250);await walk(HOME,token);break;
+  }
+  phase++;
+  if(jobs&&phase===phases().length&&jobIndex<jobs.length-1){
+    // Finish the empty-hand pose at the current furniture before the next task; never jump home.
+    await moveHand(world({x:73,y:123}),token,200);await lowerTo(0,token);target=null;frame=13;pose='idle';
+    completed.push(bottle);jobIndex++;resetJob();
+  }
+  if(craft&&!craft.active&&jobIndex===jobs.length-1&&phase===phases().length){craft.active=true;placed=false;}
+}
+async function run(all){
+  if(!ready||busy||done()||error||!plan)return;busy=true;let token=generation;status();
+  try{do{if(craft?.active)await craftNext(token);else await next(token);status()}while(all&&!done())}
+  catch(e){if(token===generation)error=e.message}
+  finally{if(token===generation){busy=false;status()}}
+}
+$('go').onclick=()=>run(true);$('step').onclick=()=>run(false);$('reset').onclick=reset;$('s').onchange=reset;$('mode').onchange=reset;$('recipe').onchange=reset;$('kind').onchange=reset;$('obstacle').onchange=reset;$('preset').onchange=()=>{const p=presets[+$('preset').value];if(p){layoutIds.forEach((id,i)=>$(id).value=String(p[i]));reset()}};for(const id of layoutIds)$(id).oninput=()=>{$('preset').value='custom';reset()};
+img.onload=()=>{ready=img.naturalWidth>=1280&&img.naturalHeight>=2112;if(!ready)loadError='스프라이트 크기 오류';status()};
+img.onerror=()=>{loadError='스프라이트 로드 실패';status()};
+img.src='../motion-lab/bartender-sprites.png';reset();draw();
+loadRecipes().then(data=>{recipeData=data;const el=$('recipe');el.replaceChildren();for(const r of data.recipes){const o=document.createElement('option');o.value=r.slug;o.textContent=r.name;el.append(o)}if(!data.recipes.length)throw Error('지원 레시피 없음');el.value=data.recipes[0].slug;if(!busy&&$('mode').value==='craft')reset();else status()}).catch(e=>{recipeData=null;recipeError=e.message;if(!busy&&$('mode').value==='craft')reset()});
+window.recipeCarryLab={run,reset,get snapshot(){return {ready,busy,error,planError,done:done(),recipe:craft?.recipe.slug,method:craft?.method,phase,jobIndex,step:craft?.index,steps:craft?.steps.length,total:craft?.total,served:craft?.served,stream:craft?.stream,objects:craft?.objects.map(o=>({id:o.id,ml:o.ml,contents:{...o.contents},x:o.x,y:o.y,angle:o.angle})),glassColor:craft?blend(craft.glass.contents,lookupLiquid).color:null}}};
+</script></html>
