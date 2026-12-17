@@ -1,13 +1,13 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterglow — Carry Lab</title><style>body{background:#171513;color:#e8d9bf;font:16px system-ui;margin:0}main{max-width:850px;margin:auto;padding:16px}canvas{width:100%;image-rendering:pixelated;border:1px solid #806344}button,select{background:#382b22;color:#eedcc0;padding:12px;border:1px solid #806344;margin:4px}button:disabled{opacity:.4}input[type=range]{width:110px;vertical-align:middle}fieldset{border:1px solid #806344;margin:8px 0}output{display:inline-block;min-width:3ch}label{display:inline-block;margin:8px}p{min-height:24px}</style><main><small>AFTERGLOW / CARRY LAB</small><h1>재료 운반 검수</h1><canvas id="c" width="640" height="360"></canvas><fieldset><legend>가구 배치 실험</legend><label>실행 모드 <select id="mode"><option value="single">재료 하나</option><option value="queue">재료 3개 연속 운반</option></select></label><label>보관 가구 <select id="kind"><option value="shelf">진열장</option><option value="fridge">냉장고</option><option value="pantry">수납장</option></select></label><label><input type="checkbox" id="obstacle"> 통로 장애물</label><label>장애물 X <input type="range" id="ox" min="70" max="570" value="270"><output id="oxv">270</output></label><label>배치 <select id="preset"><option value="0">기본</option><option value="1">좌우 반전</option><option value="2">간격 확대</option><option value="custom">직접 설정</option></select></label><label>진열장 X <input id="sx" type="range" min="90" max="550" value="160"><output id="sxv">160</output></label><label>선반 높이 보정 <input id="sy" type="range" min="-20" max="20" value="0"><output id="syv">0</output></label><label>작업대 X <input id="dx" type="range" min="90" max="550" value="380"><output id="dxv">380</output></label><label>작업대 높이 <input id="dy" type="range" min="215" max="270" value="239"><output id="dyv">239</output></label></fieldset><div><label>선반 <select id="s"><option value="0">상단</option><option value="1" selected>중단</option><option value="2">하단</option></select></label><button id="go">운반 시작</button><button id="step">한 단계씩</button><button id="reset">초기화</button><label><input type="checkbox" id="debug" checked> 접촉점 표시</label><label>속도 <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div><p id="status"></p><p id="check"></p><p id="queueStatus"></p><small>Carry Lab r5 · 연속 재료 수집, 작업대 배치 및 가구 상호작용. 원본 시트는 변경하지 않습니다.</small></main><script>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterglow — Carry Lab</title><style>body{background:#171513;color:#e8d9bf;font:16px system-ui;margin:0}main{max-width:850px;margin:auto;padding:16px}canvas{width:100%;image-rendering:pixelated;border:1px solid #806344}button,select{background:#382b22;color:#eedcc0;padding:12px;border:1px solid #806344;margin:4px}button:disabled{opacity:.4}input[type=range]{width:110px;vertical-align:middle}fieldset{border:1px solid #806344;margin:8px 0}output{display:inline-block;min-width:3ch}label{display:inline-block;margin:8px}p{min-height:24px}</style><main><small>AFTERGLOW / CARRY LAB</small><h1>재료 운반 검수</h1><canvas id="c" width="640" height="360"></canvas><fieldset><legend>가구 배치 실험</legend><label>실행 모드 <select id="mode"><option value="single">재료 하나</option><option value="queue">재료 3개 연속 운반</option></select></label><label>보관 가구 <select id="kind"><option value="shelf">진열장</option><option value="fridge">냉장고</option><option value="pantry">수납장</option></select></label><label><input type="checkbox" id="obstacle"> 통로 장애물</label><label>장애물 X <input type="range" id="ox" min="70" max="570" value="270"><output id="oxv">270</output></label><label>배치 <select id="preset"><option value="0">기본</option><option value="1">좌우 반전</option><option value="2">간격 확대</option><option value="custom">직접 설정</option></select></label><label>진열장 X <input id="sx" type="range" min="90" max="550" value="160"><output id="sxv">160</output></label><label>선반 높이 보정 <input id="sy" type="range" min="-20" max="20" value="0"><output id="syv">0</output></label><label>작업대 X <input id="dx" type="range" min="90" max="550" value="380"><output id="dxv">380</output></label><label>작업대 높이 <input id="dy" type="range" min="215" max="270" value="239"><output id="dyv">239</output></label></fieldset><div><label>선반 <select id="s"><option value="0">상단</option><option value="1" selected>중단</option><option value="2">하단</option></select></label><button id="go">운반 시작</button><button id="step">한 단계씩</button><button id="reset">초기화</button><label><input type="checkbox" id="debug" checked> 접촉점 표시</label><label>속도 <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div><p id="status"></p><p id="check"></p><p id="queueStatus"></p><small>Carry Lab r6 · 연속 수집 이동 최적화 및 재료별 행동 계획. 원본 시트는 변경하지 않습니다.</small></main><script>
 const $=id=>document.getElementById(id),g=$('c').getContext('2d');
 const SCALE=.75, TOP=146.5, CELL_W=128, CELL_H=192, SHOULDER={x:66,y:89};
 const WALK=[22,23,24,25,26,27,28,29], CARRY_Y=[107,106,107,108,107,106,107,108];
 const normalPhases=['접근','손 뻗기','집기','운반','내려놓기','복귀'];
 const doorPhases=['접근','문 열기','손 뻗기','집기','운반','내려놓기','가구로 복귀','문 닫기','복귀'];
-const phases=()=>layout().kind==='shelf'?normalPhases:doorPhases;
+const phases=()=>{const p=layout().kind==='shelf'?normalPhases:doorPhases;return jobs&&jobIndex<jobs.length-1?p.slice(0,-1):p};
 const LOWER=26;
 const img=new Image(), composed=new Map();
-let ready=false,loadError='',phase=0,bx=320,bottle,held=false,busy=false,frame=13,flip=false,pose='idle',target=null,generation=0,contact=false,placed=false,error='',plan=null,planError='',stance=0,door=0,jobs=null,jobIndex=0,completed=[];
+let ready=false,loadError='',phase=0,bx=320,bottle,held=false,busy=false,frame=13,flip=false,pose='idle',target=null,generation=0,contact=false,placed=false,error='',plan=null,planError='',stance=0,door=0,jobs=null,jobIndex=0,completed=[],plans=[],travelled=0,plannedDistance=0;
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
 function polygon(ctx,points,color){
   // Integer scanlines preserve the existing pixel style.
@@ -63,11 +63,11 @@ function approach(p,from){
   }
   throw Error('캐릭터가 설 공간이 없습니다.');
 }
-function makePlan(){
+function makePlan(start=HOME,returnHome=true){
   const l=layout(),source=shelf(),dest=destination();
   if(Math.abs(l.sx-l.dx)<132)throw Error('진열장과 작업대가 겹칩니다. 간격을 넓혀 주세요.');
   let pickup,drop;
-  try{pickup=approach(source,HOME)}catch(e){throw Error('선반: '+e.message)}
+  try{pickup=approach(source,start)}catch(e){throw Error('선반: '+e.message)}
   try{drop=approach(dest,pickup.x)}catch(e){throw Error('작업대: '+e.message)}
   const closed=l.kind!=='shelf';
   const hinge=pickup.flip?1:-1;
@@ -79,9 +79,10 @@ function makePlan(){
       if(Math.hypot(p.x-shoulder.x,p.y-shoulder.y)>46*SCALE)throw Error('문 손잡이가 팔의 범위를 벗어납니다.');
     }
   }
-  const route=[HOME,pickup.x,drop.x,...(closed?[pickup.x]:[]),HOME];
+  const end=closed?pickup.x:drop.x;
+  const route=[start,pickup.x,drop.x,...(closed?[pickup.x]:[]),...(returnHome?[HOME]:[])];
   if(l.obstacle&&route.slice(1).some((x,i)=>l.ox+24>=Math.min(x,route[i])&&l.ox-24<=Math.max(x,route[i])))throw Error('이동 통로가 막혔습니다. 장애물 위치를 바꿔 주세요.');
-  return {source,dest,pickup,drop,closed,hinge,handle,opened,route};
+  return {source,dest,pickup,drop,closed,hinge,handle,opened,route,start,end:returnHome?HOME:end,distance:route.slice(1).reduce((n,x,i)=>n+Math.abs(x-route[i]),0)};
 }
 function setBottle(p){Object.assign(bottle,p)}
 function syncBottle(){if(held){const p=hand();if(p)setBottle(p)}}
@@ -166,18 +167,20 @@ function draw(){
   requestAnimationFrame(draw);
 }
 function resetJob(){
-  phase=0;bx=HOME;stance=0;door=0;held=false;frame=13;flip=false;pose='idle';target=null;
-  bottle=jobs?jobs[jobIndex].bottle:shelf();contact=false;placed=false;
-  plan=makePlan();
+  phase=0;door=0;held=false;contact=false;placed=false;
+  bottle=jobs?jobs[jobIndex].bottle:shelf();
+  plan=plans[jobIndex];
+  if(Math.abs(bx-plan.start)>1e-6)throw Error('행동 계획의 시작 위치 불일치');
 }
 function reset(){
-  generation++;busy=false;error='';plan=null;planError='';completed=[];jobIndex=0;
+  generation++;busy=false;error='';plan=null;planError='';completed=[];plans=[];travelled=0;plannedDistance=0;jobIndex=0;
   jobs=$('mode').value==='queue'?queueSpec.map(j=>({...j,bottle:{...sourcePoint(j),color:j.color}})):null;
   phase=0;bx=HOME;stance=0;door=0;held=false;frame=13;flip=false;pose='idle';target=null;contact=false;placed=false;
   bottle=jobs?jobs[0].bottle:shelf();
   try{
-    if(jobs){for(let i=0;i<jobs.length;i++){jobIndex=i;try{makePlan()}catch(e){throw Error(jobs[i].name+': '+e.message)}}}
-    jobIndex=0;resetJob();
+    if(jobs){let start=HOME;for(let i=0;i<jobs.length;i++){jobIndex=i;try{const p=makePlan(start,i===jobs.length-1);plans.push(p);start=p.end}catch(e){throw Error(jobs[i].name+': '+e.message)}}}
+    else plans.push(makePlan());
+    jobIndex=0;plannedDistance=plans.reduce((n,p)=>n+p.distance,0);resetJob();
   }catch(e){jobIndex=0;plan=null;planError=e.message}
   for(const id of layoutIds)$(id+'v').textContent=$(id).value;status();
 }
@@ -185,7 +188,7 @@ function status(){
   $('status').textContent=loadError||error||planError||(!ready?'스프라이트 로딩 중':phase===phases().length?'완료':(busy?'진행: ':'다음: ')+phases()[phase]);
   $('check').textContent='접촉 '+(contact?'확인':'대기')+' / 운반 '+(held?'손에 고정':'미보유')+' / 배치 '+(placed?'완료':'대기')+' / 문 '+(layout().kind==='shelf'?'없음':door===0?'닫힘':door===1?'열림':'이동 중')+' / 자세 '+(stance>.01?'낮춤':'기본');
   $('go').disabled=$('step').disabled=!ready||busy||phase===phases().length||!!error||!plan;const locked=busy||phase!==0||jobIndex>0;for(const id of ['mode','obstacle','ox'])$(id).disabled=locked;for(const id of ['s','preset','kind','sx','sy','dx','dy'])$(id).disabled=locked||!!jobs;
-  $('queueStatus').textContent=jobs?'재료 '+(jobIndex+1)+' / '+jobs.length+' · '+jobs[jobIndex].name+' · 작업대 '+(completed.length+(placed?1:0))+'개 배치':'';
+  $('queueStatus').textContent=jobs?'재료 '+(jobIndex+1)+' / '+jobs.length+' · '+jobs[jobIndex].name+' · 작업대 '+(completed.length+(placed?1:0))+'개 배치 · 이동 '+Math.round(travelled)+' / '+Math.round(plannedDistance)+'px':'';
 }
 async function tween(ms,fn,token){
   let start=performance.now(),duration=ms/+$('speed').value;
@@ -193,8 +196,9 @@ async function tween(ms,fn,token){
 }
 async function walk(x,token,carry=false){
   if(stance>0)await lowerTo(0,token);
+  if(x===bx){target=null;pose=carry?'carry':'idle';frame=carry?1:13;syncBottle();return;}
   let from=bx;if(x!==bx)flip=x<bx;target=null;pose=carry?'carry':'walk';let distance=Math.abs(x-from);
-  await tween(Math.max(250,distance*9),t=>{bx=from+(x-from)*t;frame=WALK[Math.floor(t*distance/8)%WALK.length];syncBottle()},token);
+  await tween(Math.max(250,distance*9),t=>{const nextX=from+(x-from)*t;travelled+=Math.abs(nextX-bx);bx=nextX;frame=WALK[Math.floor(t*distance/8)%WALK.length];syncBottle()},token);
   frame=carry?1:13;pose=carry?'carry':'idle';syncBottle();
 }
 async function lowerTo(v,token){
@@ -236,7 +240,11 @@ async function next(token){
     case '복귀':await moveHand(world({x:73,y:123}),token,250);await walk(HOME,token);break;
   }
   phase++;
-  if(jobs&&phase===phases().length&&jobIndex<jobs.length-1){completed.push(bottle);jobIndex++;resetJob()}
+  if(jobs&&phase===phases().length&&jobIndex<jobs.length-1){
+    // Finish the empty-hand pose at the current furniture before the next task; never jump home.
+    await moveHand(world({x:73,y:123}),token,200);await lowerTo(0,token);target=null;frame=13;pose='idle';
+    completed.push(bottle);jobIndex++;resetJob();
+  }
 }
 async function run(all){
   if(!ready||busy||phase===phases().length||error||!plan)return;busy=true;let token=generation;status();
