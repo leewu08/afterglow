@@ -42,3 +42,9 @@
 - Candidate embedded atlas: 512×512, rows 0 idle, 1 walk, 2 carry walk, 3 carry idle. Same 64×128 cells, palette and ground anchor. Left directions mirror right. Independent bottle visibility toggle and side-by-side original/candidate comparison.
 - Tests: exact equality of retained rows; Chromium mobile viewport HTML injection passed all six mode buttons/frame counts, keyboard carry release, prop toggle, step, reset and no page errors. Deployment not tested.
 - Limitations: visual design still has differences in hair silhouette and clothing shading; hand anchors provisional. Candidate requires user review before replacing active v0.5. No pickup/place integration.
+
+
+## 2026-12-17 — Motion Review v0.7 TEST (face lock candidate)
+- User reported face still changes in v0.6. Added isolated review-v07-test.html. Replaced first 40 rows of each carry frame with exact approved right-walk RGBA pixels (same index for walk; index 0 for carry idle). Remaining carry art, prop anchors, timing and original idle/walk unchanged. Left mirrors right. Carry idle comparison now uses actual walk head source.
+- Tests: exact pixel equality of all 12 head regions, all original idle/walk rows and all remaining carry body rows; PNG dimensions unchanged; Node JavaScript syntax check passed. Browser retest blocked by missing Chromium executable; visual approval and deployment pending.
+- Limitations: candidate body/clothing shading and silhouette still differ, shoulder seam and carry gait require review; no production integration. v0.5 active files and v0.6 candidate preserved.
