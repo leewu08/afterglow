@@ -37,3 +37,6 @@
 
 ## Workbench candidate v0.17
 - Separate body PNG 112×128, arm atlas 784×2304, 126 cells of 112×128, foot anchor (56,124). Rows group screen-left/right and nine target zones; columns 0–3 idle-to-contact, 3–6 contact-to-hold, reverse for placement. Metadata stores local hand and lean offsets. Independent hands share small upper-body translation; lower body remains fixed in workspace. Approximate contact 15px; nominal ±40px horizontal work range. Existing walking atlas untouched.
+
+## Workbench candidate v0.18
+- Same 112×128 cells, 7 columns ×18 rows, body/gait/counter unchanged. New arms PNG and metadata with shoulder3D/elbow3D/hand3D in actor-relative x,height,depth; constant modeled lengths 19 and 20; projection slope 0.36; grip height 72; tabletop height 64. Lean is projected onto shared upper-body translation, feet fixed. Endpoint selection checks shoulder distance and pose errors. Geometry diagram is diagnostic only. Provisional art.
