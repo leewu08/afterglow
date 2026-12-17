@@ -1,4 +1,4 @@
-# Bartender redesign — sprite specification v0.4
+# Bartender redesign — sprite specification v0.5
 
 2026-12-17 · independent experimental branch
 
@@ -13,3 +13,7 @@
 ## Motion atlas v0.4
 - motions.png: 512×256, 64×128 cells. Row 0: idle 4 frames; row 1: right walk 8 frames. Unused cells transparent.
 - Only right-facing lateral motion art is stored by default. Left uses the same frame order with flipX=true; the 4-direction reference.png is unchanged. Asymmetric actions may use dedicated art when necessary.
+
+## Carry motion v0.5
+- Atlas 512×384. Existing rows 0–1 unchanged. Row 2 contains eight right-facing carry frames; left mirrors them. Carry idle reuses frame 0.
+- Bottle remains independent of sprite art. Per-frame hand anchor in cell pixels; flip maps x to 63-x. Review draws a test bottle and preserves carry stance when movement keys are released. Anchor coordinates and gait are provisional pending visual approval.

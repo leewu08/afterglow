@@ -1,5 +1,5 @@
 {
-  "version": "0.4",
+  "version": "0.5",
   "atlas": "motions.png",
   "cell": {
     "width": 64,
@@ -30,12 +30,74 @@
       "row": 1,
       "frames": 8,
       "frameMs": 110
+    },
+    "carryRight": {
+      "row": 2,
+      "frames": 8,
+      "frameMs": 110
+    },
+    "carryLeft": {
+      "row": 2,
+      "frames": 8,
+      "frameMs": 110,
+      "flipX": true
+    },
+    "carryIdleRight": {
+      "row": 2,
+      "frames": 1,
+      "frameMs": 1000
+    },
+    "carryIdleLeft": {
+      "row": 2,
+      "frames": 1,
+      "frameMs": 1000,
+      "flipX": true
     }
   },
   "walkSpeedPxPerSecond": 45,
   "atlasSize": {
     "width": 512,
-    "height": 256
+    "height": 384
   },
-  "uniqueFrameCount": 12
+  "uniqueFrameCount": 20,
+  "carry": {
+    "speedPxPerSecond": 36,
+    "handAnchors": [
+      [
+        56,
+        53
+      ],
+      [
+        56,
+        55
+      ],
+      [
+        56,
+        57
+      ],
+      [
+        56,
+        57
+      ],
+      [
+        56,
+        56
+      ],
+      [
+        56,
+        56
+      ],
+      [
+        56,
+        54
+      ],
+      [
+        56,
+        54
+      ]
+    ],
+    "mirrorAnchorX": "63-x",
+    "prop": "separate preview bottle",
+    "anchorStatus": "provisional"
+  }
 }

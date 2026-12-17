@@ -28,3 +28,10 @@
 - Config: both walking directions use row 1, left.flipX=true; added atlasSize and uniqueFrameCount. Review page dimensions, frame row mapping and labels updated; timings and controls unchanged. Sprite specification updated.
 - Tests: decoded source/new PNG, verified exact retained RGBA pixels and 4+8 nonempty cells, checked config and HTML row/dimension mapping. Browser/deployment retest pending.
 - No main app, reference.png or other existing assets changed. Carry/reach still pending; asymmetric details mirror as before.
+
+
+## 2026-12-17 — Motion Review v0.5
+- Added eight right-facing carry frames to row 2; 20 unique stored frames, 512×384 atlas. Existing idle/walk rows preserved pixel-for-pixel in local source comparison. Left carry uses horizontal reflection, carry idle uses frame 0. Original four-view reference unchanged.
+- Added independent preview bottle, per-frame hand anchors, carry movement controls and 36px/s provisional speed. Keyboard release retains carried bottle. Config and sprite specification updated.
+- Tests: PNG crop and palette normalization; prior two rows pixel equality; JavaScript syntax; Chromium mobile viewport HTML injection verified idle/normal/carry modes, carry keyboard press/release, frame step, reset and no page errors. PNG Git blob hash verified. Deployment untested.
+- Limitations: generated carry art, gait and provisional hand anchors require visual approval; pickup/place, collision and main app integration not implemented. Preview bottle is not connected to inventory.
