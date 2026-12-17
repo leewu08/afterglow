@@ -14,3 +14,10 @@
 - Added review.html: loop playback, speed, manual stepping, direct frame selection, reference comparison, anchor guide, keyboard movement and reset. Movement wraps at stage edges; actual motion toggle supports stationary inspection. Walk frame time 110ms; idle 1400/650/120/650ms; movement speed 45px/s at 1x. These are provisional.
 - Tests: PNG dimensions, component/frame count, cell fit and blob SHA verification; Chromium HTML injection at mobile viewport passed load, idle/left/right frame counts, manual frame wrap, keyboard press/release after button focus, stationary mode and no page errors. File URL blocked by environment policy; direct file and deployed page not tested.
 - Limitations: independently generated directions may differ in gait phase and proportions; foot sliding and visual smoothness require review. Carry, reach, prop anchors and main integration not implemented.
+
+
+## 2026-12-17 — Motion Review v0.3
+- User approved right walk but found left walk unnatural. Left now renders right row 2 mirrored horizontally, with the same 8-frame order and timing; stage, thumbnails and current frame comparison all use flipX. Original left row 1, reference artwork, idle, right walk and main app preserved unchanged.
+- Config: left.row=2, left.flipX=true. No new image data; consumers must honor flipX. Reference comparison continues using original directional reference.
+- Tests: JavaScript syntax check passed; Chromium standalone HTML injection verified pixel-for-pixel horizontal reflection of all 8 right frames, thumbnail parity and no page errors.
+- Limitations: asymmetric hair or costume details are also mirrored; visual approval and deployed page not tested. Carry and reach remain pending.

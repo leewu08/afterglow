@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "atlas": "motions.png",
   "cell": {
     "width": 64,
@@ -21,9 +21,10 @@
       ]
     },
     "left": {
-      "row": 1,
+      "row": 2,
       "frames": 8,
-      "frameMs": 110
+      "frameMs": 110,
+      "flipX": true
     },
     "right": {
       "row": 2,
