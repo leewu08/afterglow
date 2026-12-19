@@ -1,0 +1,182 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterglow · Mix Lab v0.20.8</title><style>
+*{box-sizing:border-box}body{margin:0;background:#16131b;color:#f0e9f1;font:14px system-ui}main{max-width:800px;margin:auto;padding:14px}h1{font-size:23px;margin:0}h2{font-size:16px}p{line-height:1.5;color:#c8bdcc;margin:8px 0}section{background:#241e2b;border:1px solid #493b51;border-radius:12px;margin:12px 0;padding:12px}canvas{display:block;width:100%;height:auto;max-width:540px;margin:auto;border-radius:8px;image-rendering:pixelated;background:#342c3c}button,select{font:inherit;background:#372c42;border:1px solid #67516e;color:#f5ebf5;border-radius:7px;padding:10px;cursor:pointer}button.primary{background:#765575;border-color:#ae87a7}button:disabled{opacity:.4;cursor:default}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px}.status{font-size:16px;font-weight:650;color:#f1d0e9}.readout{display:grid;grid-template-columns:1fr 1fr;gap:8px}.slot{padding:9px;background:#1a1621;border-radius:6px}.slot small{display:block;color:#b8a6c1;margin-bottom:4px}.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.steps button{text-align:left}.steps button.active{border-color:#d7b1d2;background:#63485f}.steps button.done{color:#b4c9bb}label{display:flex;align-items:center;gap:5px}progress{width:100%;accent-color:#c29ebc}.tiny{font-size:12px}.sheet{max-width:none}@media(max-width:450px){main{padding:8px}section{padding:9px}button,select{padding:8px}}
+</style></head><body><main><h1>Afterglow · Mix Lab v0.20.8</h1><p>v0.20 제조 자세 + 기존 v0.10 보행 · 병과 액체 표시 분리</p><section><label>칵테일 <select id="recipe" disabled><option>데이터 로딩 중</option></select></label><p id="guide" class="tiny"></p><canvas id="stage" width="250" height="132" aria-label="칵테일 제조 장면"></canvas><p id="status" class="status" role="status">로딩 중</p><progress id="progress" value="0" max="1"></progress><div class="controls"><button id="play" class="primary">만들어 주세요</button><button id="pause">일시정지</button><button id="prev">이전 자세</button><button id="next">다음 자세</button><button id="reset">초기화</button><label>배속 <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div><p class="tiny">재료를 먼저 진열장에서 작업대로 운반한 뒤 제조해. 기존 보행/제조 PNG 그대로. 재료 ID별 병 색상과 액체 흐름을 별도 레이어로 표시해.</p><p id="liquid" class="tiny"></p><div class="readout"><div class="slot"><small>화면 왼손</small><strong id="left">—</strong></div><div class="slot"><small>화면 오른손</small><strong id="right">—</strong></div><div class="slot"><small>작업대 위</small><span id="table">—</span></div><div class="slot"><small>제조 상태</small><strong id="mix">—</strong></div></div></section><section><h2>단계 선택</h2><div class="steps" id="steps"></div><p class="tiny">단계를 누르면 해당 자세부터 검수할 수 있어. 자동 제조 중 일시정지 후 앞뒤 프레임을 확인할 수 있어.</p></section><section><h2>고정 스프라이트 14종</h2><canvas id="sheet" class="sheet" width="672" height="256" aria-label="제조 스프라이트 원본"></canvas><p class="tiny">원본과 같은 96×128 셀, 얼굴·머리 및 하체 보존. v0.20 원본 아틀라스 그대로. 셰이크 제조 검수용. 이동 시 기존 v0.10 보행 PNG 사용. 실제 홈바 좌표, 스터링/빌드 미연동.</p></section></main><script type="module">
+import {loadRecipes,planRecipe} from "./recipe-pipeline.mjs";
+const assetURL=path=>path+'?rev='+Date.now();
+const ASSETS={poses:'../../../assets/current/poses.png',foreground:'../../../assets/current/foreground.png',props:'../../../assets/current/props.png'},META={"sourceCommit":"8516ced","sourceSha256":"300dcf053e3f01cb2c1ffc2778eb55fa7ab2cd30de76667428745eac64e1e307","cell":[96,128],"cols":7,"frames":[{"id":"idle","props":[],"stream":null,"mouths":[]},{"id":"measure_ready","props":[{"side":"left","kind":"bottle","grip":[40,55],"angle":0,"filled":false},{"side":"right","kind":"jigger","grip":[56,55],"angle":0,"filled":false}],"stream":null,"mouths":[[40,40],[56,49]]},{"id":"measure_tilt","props":[{"side":"left","kind":"bottle","grip":[43,43],"angle":-96,"filled":false},{"side":"right","kind":"jigger","grip":[56,55],"angle":0,"filled":false}],"stream":null,"mouths":[[58,45],[56,49]]},{"id":"measure_pour","props":[{"side":"left","kind":"bottle","grip":[43,43],"angle":-96,"filled":false},{"side":"right","kind":"jigger","grip":[56,55],"angle":0,"filled":true}],"stream":[0,1],"mouths":[[58,45],[56,49]]},{"id":"measure_done","props":[{"side":"left","kind":"bottle","grip":[40,55],"angle":0,"filled":false},{"side":"right","kind":"jigger","grip":[56,55],"angle":0,"filled":true}],"stream":null,"mouths":[[40,40],[56,49]]},{"id":"jigger_only","props":[{"side":"right","kind":"jigger","grip":[56,55],"angle":0,"filled":true}],"stream":null,"mouths":[[56,49]]},{"id":"transfer_ready","props":[{"side":"left","kind":"shaker","grip":[39,56],"angle":0,"filled":false},{"side":"right","kind":"jigger","grip":[56,55],"angle":0,"filled":true}],"stream":null,"mouths":[[39,47],[56,49]]},{"id":"transfer_pour","props":[{"side":"left","kind":"shaker","grip":[39,56],"angle":0,"filled":false},{"side":"right","kind":"jigger","grip":[52,43],"angle":105,"filled":true}],"stream":[1,0],"mouths":[[39,47],[46,45]]},{"id":"shaker_hold","props":[{"side":"left","kind":"shaker","grip":[47,54],"angle":0,"filled":true}],"stream":null,"mouths":[[47,39]]},{"id":"shake_high","props":[{"side":"left","kind":"shaker","grip":[45,47],"angle":-80,"filled":true}],"stream":null,"mouths":[[60,44]]},{"id":"shake_low","props":[{"side":"right","kind":"shaker","grip":[50,50],"angle":80,"filled":true}],"stream":null,"mouths":[[35,47]]},{"id":"strain_ready","props":[{"side":"left","kind":"shaker","grip":[40,55],"angle":0,"filled":false},{"side":"right","kind":"glass","grip":[57,55],"angle":0,"filled":false}],"stream":null,"mouths":[[40,46],[57,44]]},{"id":"strain_pour","props":[{"side":"left","kind":"shaker","grip":[43,44],"angle":-105,"filled":false},{"side":"right","kind":"glass","grip":[57,59],"angle":0,"filled":true}],"stream":[0,1],"mouths":[[52,46],[57,48]]},{"id":"serve","props":[{"side":"right","kind":"glass","grip":[56,53],"angle":0,"filled":true}],"stream":null,"mouths":[[56,42]]}],"props":{"bottle":{"col":0,"bottom":[12,25]},"jigger":{"col":1,"bottom":[12,22]},"shaker":{"col":2,"bottom":[12,26]},"glass":{"col":3,"bottom":[12,25]},"cocktail":{"col":4,"bottom":[12,25]}}};
+const $=id=>document.getElementById(id),ctx=$('stage').getContext('2d'),images=Object.fromEntries(Object.keys(ASSETS).map(k=>[k,new Image()]));const gait=new Image();const names={bottle:'술병',jigger:'지거',shaker:'셰이커',glass:'칵테일 잔',cocktail:'완성 잔'};
+// ownership is derived from the fixed pose. The only shared held object is the two-handed shaker.
+// Fixed v0.20 frames; only data and prop palette differ.
+let data=null,stages=[{frame:0,label:'로딩 중',ms:0,mix:'대기',contents:{},jigger:0,glass:0,ingredient:null}],groups=[0];
+function mixture(contents,ingredients){
+ const rgb=[0,0,0];let weight=0;for(const [id,ml] of Object.entries(contents)){const v=ingredients.find(i=>i.id===+id)?.liquid;if(!v)throw Error('액체 데이터 없음: '+id);const n=parseInt(v.color.slice(1),16),w=ml*v.opacity;[n>>16,(n>>8)&255,n&255].forEach((c,i)=>rgb[i]+=c*w);weight+=w;}
+ return weight?'#'+rgb.map(c=>Math.round(c/weight).toString(16).padStart(2,'0')).join(''):'#edf2ed';
+}
+const WORK_X=175, WORK_SHIFT=100;
+const sourceX=i=>22+i*25;
+const tableX=i=>21+i*12;
+const carryAnchors=[[55,54],[54,55],[55,54],[55,54],[55,54],[55,54],[55,55],[55,54]];
+function createStages(recipe,ingredients){
+ const plan=planRecipe(recipe,ingredients);
+ if(!plan.some(p=>p.action==='shake'))throw Error('이 제조법의 원본 자세는 아직 준비되지 않았습니다.');
+ const items=plan.filter(p=>p.action==='ingredient'),ids=items.map(p=>p.id);
+ if(ids.length>3)throw Error('현재 검수용 선반은 3개 병까지 지원합니다.');
+ const ss=[],contents={},bottles=Object.fromEntries(ids.map(id=>[id,250])),locations=Object.fromEntries(ids.map(id=>[id,'shelf']));
+ let ingredient=null,jigger=0,glass=0,shaker=0,ice=false,stream=null,travel=null,x=WORK_X;
+ function push(frame,label,ms,mix,done=false){ss.push({frame,label,ms,mix,done,ingredient,jigger,glass,shaker,ice,stream,bottles:{...bottles},locations:{...locations},ids:[...ids],contents:{...contents},glassColor:recipe.color,travel:travel?{...travel}:null});}
+ function walkTo(to,id,label){
+   const from=x,dir=to<from?-1:1,dist=Math.abs(to-from),n=Math.ceil(dist/7);
+   for(let k=1;k<=n;k++){x=from+dir*Math.min(dist,k*7);travel={x,dir,gaitFrame:(k-1)%8,heldId:id};push(0,label,110,'재료 운반');}
+ }
+ push(0,'대기',450,'준비');
+ for(const [i,p] of items.entries()){
+   if(!ingredients.find(it=>it.id===p.id)?.liquid)throw Error('액체 데이터 없음: '+p.name);
+   ingredient=p.id;
+   walkTo(sourceX(i)+23,null,p.name+' 쪽으로 이동');
+   locations[p.id]='hand';travel={x,dir:-1,gaitFrame:0,heldId:p.id,idle:true};
+   push(0,p.name+' 집기',350,'재료 운반');
+   walkTo(WORK_X,p.id,p.name+' 운반');
+   locations[p.id]='table';travel=null;push(0,p.name+' 작업대에 놓기',450,'운반 완료');
+ }
+ ingredient=null;push(0,'재료 준비 완료',400,'제조 준비');
+ for(const p of plan){
+  if(p.action==='ingredient'){
+   const it=ingredients.find(i=>i.id===p.id);ingredient=p.id;
+   for(let rem=p.amount;rem>0;){const ml=Math.min(rem,60);rem-=ml;locations[p.id]='hand';
+    push(1,p.name+' · 보유',500,'계량 준비');push(2,'병 기울이기',350,'계량 준비');
+    jigger=ml;bottles[p.id]-=ml;stream=it.liquid.color;push(3,p.name+' '+ml+'ml 따르기',Math.round(850*it.liquid.viscosity),'계량');
+    stream=null;push(4,'병 바로 세우기',350,'계량 완료');locations[p.id]='table';push(5,'병 내려놓기',350,'지거');
+    push(6,'셰이커 보유',350,'이동 준비');contents[p.id]=(contents[p.id]||0)+ml;shaker+=ml;jigger=0;stream=it.liquid.color;push(7,'지거 → 셰이커',850,'혼합');stream=null;push(8,'지거 내려놓기',350,'혼합');
+   }
+  }else if(p.action==='ice'){ice=true;push(8,'얼음 추가 · 상태 반영',400,'얼음 포함');}
+  else if(p.action==='shake'){for(let side=0;side<2;side++)for(let repeat=0;repeat<2;repeat++)for(let k=0;k<4;k++){push(9,'셰이킹',90,'혼합 중');ss.at(-1).shakeFrame=side*4+k;}}
+  else if(p.action==='strain'){push(11,'잔 보유',550,'따르기 준비');glass=shaker;shaker=0;stream=mixture(contents,ingredients);push(12,'잔에 걸러 따르기',1200,'완성');stream=null;}
+  else if(p.action==='serve'){push(13,'서빙',900,'완성');push(0,'완성 잔 내려놓기',0,'제조 완료',true);}
+  else throw Error('미지원 명령: '+p.action);
+ }
+ return ss;
+}
+
+const slots={jigger:{x:59,y:79},shaker:{x:107,y:74},glass:{x:126,y:77}};let index=0,playing=false,ready=false,timer=null,token=0;
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}// Palette replacement is limited to explicitly identified prop RGB values, never skin/body.
+const cellCache=new Map();
+const bottlePalette=new Map([['84,123,88',1],['69,102,77',.83],['145,168,121',1.25]]);
+const liquidPalette=new Map([['214,174,120',1],['184,139,87',.85],['205,131,108',1],['229,162,139',1.15]]);
+function rgb(c){let n=parseInt(c.slice(1),16);return [n>>16,(n>>8)&255,n&255]}
+function colored(im,sx,sy,w,h,bottleColor,liquidColor,key,body=true){
+ if(cellCache.has(key))return cellCache.get(key);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.drawImage(im,sx,sy,w,h,0,0,w,h);const img=q.getImageData(0,0,w,h),d=img.data;
+ for(let y=body?35:0;y<(body?76:h);y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(!d[i+3])continue;const k=[d[i],d[i+1],d[i+2]].join(',');const v=bottleColor&&bottlePalette.has(k)?[bottleColor,bottlePalette.get(k)]:liquidColor&&liquidPalette.has(k)?[liquidColor,liquidPalette.get(k)]:null;if(v)rgb(v[0]).forEach((p,j)=>d[i+j]=Math.min(255,Math.round(p*v[1])));}
+ q.putImageData(img,0,0);cellCache.set(key,c);return c;
+}
+const splitCache=new Map();
+// Separate only known prop pixels. Shared dark outline and all skin pixels remain in the original pose.
+// The prop silhouette is still fixed by each approved pose; no new character art.
+const bottleCap='198,173,119';
+function classifyPixel(f,x,y,k){
+ if([1,2,3,4].includes(f)&&y>=38&&y<=60&&x>=35&&x<=57&&(bottlePalette.has(k)||k===bottleCap))return 'bottle';
+ if(f===3&&k==='214,174,120'&&x>=56&&x<=58&&y>=46&&y<=49)return 'stream';
+ if([3,4,5,6].includes(f)&&k==='184,139,87'&&y===50&&x>=54&&x<=57)return 'fill';
+ if(f===7&&k==='214,174,120'&&y>=46&&y<=47&&x>=39&&x<=46)return 'stream';
+ if(f===7&&k==='184,139,87'&&x>=47&&x<=48&&y>=42&&y<=45)return 'fill';
+ if(f===12&&k==='229,162,139'&&x>=52&&x<=57&&y>=47&&y<=48)return 'stream';
+ if(f===12&&k==='205,131,108'&&x>=53&&x<=62&&y>=49&&y<=54)return 'fill';
+ if(f===13&&k==='205,131,108'&&x>=52&&x<=61&&y>=43&&y<=48)return 'fill';
+ return 'body';
+}
+function tintPixel(dest,i,color,mult){
+ rgb(color).forEach((v,j)=>dest[i+j]=Math.min(255,Math.round(v*mult)));
+}
+
+// Shared shaker art: match the approximately 9×17 pixel held shaker.
+function prepareShakerArt(){
+ const c=document.createElement('canvas');c.width=120;c.height=30;
+ const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(images.props,0,0);
+ const a=q.getImageData(48,0,24,30);let x0=24,y0=30,x1=-1,y1=-1;
+ for(let y=0;y<30;y++)for(let x=0;x<24;x++)if(a.data[(y*24+x)*4+3]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+ if(x1<x0)throw Error('셰이커 이미지 없음');
+ const art=document.createElement('canvas');art.width=9;art.height=17;const ac=art.getContext('2d');ac.imageSmoothingEnabled=false;ac.drawImage(images.props,48+x0,y0,x1-x0+1,y1-y0+1,0,0,9,17);
+ q.clearRect(48,0,24,30);q.drawImage(art,56,9);images.props=c;
+ // Replace only the metal pixels in the existing held-prop area; preserve skin, streams and clothing.
+ for(const key of ['poses','foreground']){
+ const src=images[key],out=document.createElement('canvas');out.width=672;out.height=256;const oc=out.getContext('2d');oc.drawImage(src,0,0);
+ for(const f of [6,7,8,11,12]){
+ const p=META.frames[f].props.find(p=>p.kind==='shaker');const [gx,gy]=p.grip;
+ const tile=document.createElement('canvas');tile.width=96;tile.height=128;const tc=tile.getContext('2d');tc.imageSmoothingEnabled=false;tc.translate(gx,gy);tc.rotate(p.angle*Math.PI/180);tc.drawImage(art,-4,-10);
+ const newPixels=tc.getImageData(0,0,96,128).data,fx=f%7*96,fy=Math.floor(f/7)*128,old=oc.getImageData(fx,fy,96,128);
+ for(let y=Math.max(0,gy-13);y<Math.min(128,gy+13);y++)for(let x=Math.max(0,gx-13);x<Math.min(96,gx+13);x++){
+ const i=(y*96+x)*4,[r,g,b,a]=old.data.subarray(i,i+4);
+ if(!a||!newPixels[i+3]||Math.max(r,g,b)-Math.min(r,g,b)>32||r<85||g<75||b<75)continue;
+ old.data.set(newPixels.subarray(i,i+4),i);
+ }
+ oc.putImageData(old,fx,fy);
+ }
+ images[key]=out;
+ }
+}
+
+function layers(im,f,bc,lc,sc,opacity){
+ const key=[im===images.poses?'body':'fg',f,bc,lc,sc,opacity].join('|');
+ if(splitCache.has(key))return splitCache.get(key);
+ const make=()=>{const c=document.createElement('canvas');c.width=96;c.height=128;return c;};
+ const body=make(),prop=make(),liquid=make(),q=body.getContext('2d'),p=prop.getContext('2d'),l=liquid.getContext('2d');
+ q.drawImage(im,(f%7)*96,Math.floor(f/7)*128,96,128,0,0,96,128);
+ const a=q.getImageData(0,0,96,128),b=p.createImageData(96,128),c=l.createImageData(96,128);
+ for(let y=35;y<76;y++)for(let x=0;x<96;x++){
+  const i=(y*96+x)*4,k=[a.data[i],a.data[i+1],a.data[i+2]].join(',');
+  if(!a.data[i+3])continue;
+  const kind=classifyPixel(f,x,y,k);
+  if(kind==='body')continue;
+  const dest=kind==='bottle'?b.data:c.data;
+  for(let j=0;j<4;j++)dest[i+j]=a.data[i+j];
+  a.data[i+3]=0;
+  if(kind==='bottle'&&bc&&bottlePalette.has(k))tintPixel(dest,i,bc,bottlePalette.get(k));
+  if(kind==='fill'&&lc)tintPixel(dest,i,lc,liquidPalette.get(k)||1);
+  if(kind==='stream'&&sc){
+    // Approximate transparency through color contrast, keeping the original stream shape.
+    const alpha=.45+.55*(opacity??1),col=rgb(sc),bg=[48,37,48];
+    col.forEach((v,j)=>dest[i+j]=Math.round(bg[j]*(1-alpha)+v*alpha));
+  }
+ }
+ q.putImageData(a,0,0);p.putImageData(b,0,0);l.putImageData(c,0,0);
+ const result={body,prop,liquid};splitCache.set(key,result);return result;
+}
+function ingredientFor(id){return data?.ingredients.find(i=>i.id===id);}
+function mixOpacity(contents){let ml=0,w=0;for(const [id,n] of Object.entries(contents||{})){ml+=n;w+=n*(ingredientFor(+id)?.liquid?.opacity??1)}return ml?w/ml:1}
+function sprite(im,f){const st=stages[index],liq=ingredientFor(st.ingredient)?.liquid;const bc=[1,2,3,4].includes(f)?liq?.bottleColor:null;const lc=[12,13].includes(f)?st.glassColor:liq?.color;const sc=st.stream;const opacity=f===12?mixOpacity(st.contents):liq?.opacity;const layer=layers(im,f,bc,lc,sc,opacity);ctx.drawImage(layer.body,27,3);ctx.drawImage(layer.prop,27,3);ctx.drawImage(layer.liquid,27,3);}
+function bottleArt(id,x,y){
+ const bc=ingredientFor(id)?.liquid?.bottleColor,m=META.props.bottle;
+ ctx.drawImage(colored(images.props,0,0,24,30,bc,null,['bottle',id,bc].join('|'),false),Math.round(x-m.bottom[0]),Math.round(y-m.bottom[1]));
+}
+function tableItems(){
+ const st=stages[index],m=META.frames[st.frame],held=new Set(m.props.map(p=>p.kind));
+ const bottles=(st.ids||[]).filter(id=>st.locations[id]==='table').map(id=>({kind:'bottle',art:'bottle',id,x:tableX(st.ids.indexOf(id)),y:77}));
+ return [...bottles,...Object.keys(slots).filter(k=>!held.has(k)).map(k=>({kind:k,art:k==='glass'&&st.done?'cocktail':k,...slots[k]}))];
+}
+function hands(){const st=stages[index],f=st.frame,m=META.frames[f],h={left:null,right:null};if(st.travel){if(st.travel.heldId!==null)h[st.travel.dir<0?'left':'right']='bottle';return h;}for(const p of m.props)h[p.side]=p.kind;if([8,9,10].includes(f))h.left=h.right='shaker';return h}
+function drawWalk(t){
+ const col=t.gaitFrame,row=t.idle?3:t.heldId===null?1:2,dx=Math.round(t.x)-32,flip=t.dir<0;
+ if(t.heldId!==null){const [hx,hy]=t.idle?[55,55]:carryAnchors[col];bottleArt(t.heldId,dx+(flip?63-hx:hx),3+hy+8);}
+ ctx.save();if(flip){ctx.translate(dx+64,3);ctx.scale(-1,1);ctx.drawImage(gait,col*64,row*128,64,128,0,0,64,128);}else ctx.drawImage(gait,col*64,row*128,64,128,dx,3,64,128);ctx.restore();
+}
+const shakeSheets=[new Image(),new Image()];
+const shakeReady=Promise.all(shakeSheets.map((im,i)=>new Promise((resolve,reject)=>{im.onload=()=>im.width===384&&im.height===128?resolve():reject(Error('셰이킹 이미지 규격 오류'));im.onerror=()=>reject(Error('셰이킹 이미지 로딩 실패'));im.src=assetURL('../../../assets/shared/'+['shake-high-4px.png','shake-left-4px.png'][i]);})));
+function draw(){
+ if(!ready)return;const st=stages[index];ctx.imageSmoothingEnabled=false;rect(0,0,250,132,'#352c3c');rect(0,126,250,6,'#211b28');
+ // A low test shelf aligns bottle bases with the existing carry hand.
+ rect(5,35,87,33,'#4c392f');rect(8,38,81,27,'#29232e');rect(5,65,87,4,'#a18063');
+ for(const [i,id] of (st.ids||[]).entries())if(st.locations[id]==='shelf')bottleArt(id,sourceX(i),65);
+ if(st.travel)drawWalk(st.travel);else{ctx.save();ctx.translate(WORK_SHIFT,0);if(st.shakeFrame!==undefined&&shakeSheets[st.shakeFrame>>2])ctx.drawImage(shakeSheets[st.shakeFrame>>2],(st.shakeFrame%4)*96,0,96,128,27,3,96,128);else sprite(images.poses,st.frame);ctx.restore();}
+ ctx.save();ctx.translate(WORK_SHIFT,0);
+ rect(12,67,126,15,'#765849');rect(12,67,126,1,'#b18b6b');rect(12,81,126,3,'#a18063');rect(12,84,126,47,'#4c392f');rect(16,88,118,39,'#594337');rect(16,88,118,1,'#765945');rect(18,91,2,33,'#705443');rect(130,91,2,33,'#705443');
+ for(const p of tableItems().sort((a,b)=>a.y-b.y)){rect(p.x-5,p.y,10,1,'#533d32');if(p.kind==='bottle'){bottleArt(p.id,p.x,p.y);continue;}const m=META.props[p.art],lc=p.art==='cocktail'?st.glassColor:null;ctx.drawImage(colored(images.props,m.col*24,0,24,30,null,lc,['prop',p.art,lc].join('|'),false),p.x-m.bottom[0],p.y-m.bottom[1]);}
+ if(!st.travel){ctx.save();ctx.beginPath();ctx.rect(12,67,126,15);ctx.clip();if(st.shakeFrame===undefined||!shakeSheets[st.shakeFrame>>2])sprite(images.foreground,st.frame);ctx.restore();}
+ ctx.restore();
+}
+
+function sync(){let s=stages[index],h=hands();$('status').textContent=s.label;$('progress').value=index;$('progress').max=stages.length-1;$('left').textContent=names[h.left]||'빈손';$('right').textContent=names[h.right]||'빈손';$('table').textContent=tableItems().map(i=>i.kind==='bottle'?ingredientFor(i.id)?.name:names[i.art]).join(' · ')||'없음';$('mix').textContent=s.mix;$('liquid').textContent='지거 '+s.jigger+'ml · 셰이커 '+(s.shaker||0)+'ml · 완성 잔 '+s.glass+'ml'+(s.glass?' · 기존 레시피 색상 '+s.glassColor:'');if(s.stream)$('liquid').textContent+=' · 따르는 액체 '+s.stream;$('liquid').textContent+=' · '+Object.entries(s.bottles||{}).map(([id,ml])=>ingredientFor(+id)?.name+' '+ml+'ml').join(' / ');$('recipe').disabled=!ready||playing;$('play').disabled=!ready||playing;$('pause').disabled=!playing;$('prev').disabled=!ready||playing||index===0;$('next').disabled=!ready||playing||index===stages.length-1;for(const b of $('steps').children){let n=+b.dataset.i;b.disabled=playing||!ready;b.classList.toggle('active',n===groups.filter(g=>g<=index).at(-1));b.classList.toggle('done',n<index)}draw()}
+function stop(){playing=false;token++;clearTimeout(timer);sync()}function jump(i){if(!ready)return;stop();index=Math.max(0,Math.min(stages.length-1,i));sync()}function schedule(t){if(!playing||t!==token)return;if(index===stages.length-1){stop();return}timer=setTimeout(()=>{if(!playing||t!==token)return;index++;sync();schedule(t)},Math.max(20,stages[index].ms/+$('speed').value))}function play(){if(!ready||playing)return;if(index===stages.length-1)index=0;playing=true;sync();schedule(++token)}
+function setupButtons(){$('steps').replaceChildren();for(const i of groups){const b=document.createElement('button');b.dataset.i=i;b.textContent=stages[i].label;b.onclick=()=>jump(i);$('steps').append(b)}}$('play').onclick=play;$('pause').onclick=stop;$('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);$('reset').onclick=()=>jump(0);$('speed').onchange=()=>{if(playing){clearTimeout(timer);schedule(++token)}};
+window.mixLab={jump,play,stop,get stages(){return stages},get snapshot(){return {index,frame:stages[index].frame,playing,ready,hands:hands(),table:tableItems(),done:!!stages[index].done,locations:{...stages[index].locations},bottles:{...stages[index].bottles},travel:stages[index].travel,feet:{x:stages[index].travel?.x??WORK_X,y:127}}}};
+Promise.all([loadRecipes(),shakeReady,new Promise((r,j)=>{gait.onload=r;gait.onerror=j;gait.src=assetURL('../../../assets/shared/walk-v010.png')}),...Object.entries(images).map(([k,im])=>new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=assetURL(ASSETS[k])}))]).then(([loaded])=>{if(images.props.width!==120||images.props.height!==30)throw Error('props.png: 120×30 필요');prepareShakerArt();if(gait.width!==512||gait.height!==512)throw Error('기존 보행 PNG 규격 오류');if(images.poses.width!==672||images.poses.height!==256||images.foreground.width!==672||images.foreground.height!==256||images.props.width!==120)throw Error('asset dimensions');data=loaded;const supported=data.recipes.filter(r=>planRecipe(r,data.ingredients).some(p=>p.action==='shake'));const el=$('recipe');el.replaceChildren();for(const r of supported){const opt=document.createElement('option');opt.value=r.slug;opt.textContent=r.name;el.append(opt)}if(!supported.length)throw Error('셰이크 레시피 없음');el.value=supported[0].slug;function choose(){const r=supported.find(r=>r.slug===el.value);stages=createStages(r,data.ingredients);groups=stages.map((_,i)=>i).filter(i=>i===0||stages[i].label!==stages[i-1].label);index=0;$('guide').textContent=r.guide.join(' / ');setupButtons();sync()}el.onchange=choose;ready=true;$('sheet').getContext('2d').drawImage(images.poses,0,0);choose()}).catch(e=>{$('status').textContent='에셋 로딩 실패: '+e.message});sync();
+</script></body></html>
