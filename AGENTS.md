@@ -34,3 +34,6 @@
 - 고정 실행 주소는 labs/simulator.html이다. 신규 실험 HTML은 고유 경로로 보존하고 versions.json의 entries에 id, group, title, path를 등록한다. path는 labs 기준 상대 경로다. defaultId는 검수 후 변경한다.
 - 기존 승인 스프라이트와 과거 실행본을 덮어쓰지 않는다. 신규 에셋은 버전별 경로를 사용한다. 메인 앱과 실험 페이지를 구분한다.
 - 작업 후 DEVLOG.md에 변경사항, 데이터 구조, 알려진 문제 및 테스트 결과를 기록한다.
+
+## 구버전 정리 원칙
+- prototypes/afterglow/history에 버전별 HTML을 다시 생성하지 않는다. 과거 버전은 Git 커밋 이력으로 관리한다.
