@@ -517,3 +517,10 @@ Afterglow는 집에 있는 재료로 지금 만들 수 있는 칵테일을 찾�
 - labs/art/shake-high-reference.png 시안 보관. 팔·양손·세로 셰이커를 정면 0번에 합성한 shake-high.png(96×128)를 15번째 자세로 추가. labs/mix-lab-v0205.html#high 또는 어깨 위 자세 버튼으로 정지 검수.
 - 기존 14개 셀과 반복 모션, 저장 데이터 유지. ASSETS.high 추가. 새 자세의 연속 동작은 미적용.
 - 얼굴 영역(0,0 기준 55×32) 차이 0, Node 구문 및 171단계·85ml 검사 통과. 모바일 실기기 미검증.
+
+
+## 2026-12-19 · Simulator Hub v0.1.0
+- 메인 앱 버전 유지. labs/simulator.html 및 labs/versions.json 추가. 기존 24개 제조/운반/모션/아트 검수 HTML을 분류별 등록하고 기본값은 Mix Lab v0.20.5로 설정.
+- 버전 선택, iframe 실행, 다시 실행, 새 탭, URL v 파라미터를 지원한다. 데이터 구조 schema 1: defaultId, entries(id, group, title, path). 기존 HTML, 아트, 앱 데이터는 변경하거나 삭제하지 않았다.
+- AGENTS.md에 타 개발 환경 공통 등록 및 보존 규칙을 추가한다.
+- 알려진 제한: 현재 허브는 기존 실행본을 연결하는 단계이며 공통 모션 엔진 통합 및 과거 에셋 독립화는 미완료. HTTP 서버가 필요하다. Pages 배포 및 브라우저 실행 테스트는 미실시.
