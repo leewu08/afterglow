@@ -1,7 +1,13 @@
 {
   "schema": 1,
-  "defaultId": "mix-lab-v0205",
+  "defaultId": "mix-lab-v0207",
   "entries": [
+    {
+      "id": "mix-lab-v0207",
+      "group": "제조",
+      "title": "Mix Lab v0.20.7 · 외부 아트 참조",
+      "path": "archive/experiments/mix-lab-v0207.html"
+    },
     {
       "id": "mix-lab-v0206",
       "group": "제조",
