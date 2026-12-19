@@ -3,6 +3,12 @@
   "defaultId": "mix-lab-v0205",
   "entries": [
     {
+      "id": "mix-lab-v0206",
+      "group": "제조",
+      "title": "Mix Lab v0.20.6 · 셰이킹 검수",
+      "path": "archive/experiments/mix-lab-v0206.html"
+    },
+    {
       "id": "mix-lab-v0205",
       "group": "제조",
       "title": "Mix Lab v0.20.5",
