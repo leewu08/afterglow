@@ -21,6 +21,44 @@
       "path": "archive/experiments/mix-lab-v0203.html"
     },
     {
+      "id": "grab-lab-v0193",
+      "group": "작업대",
+      "title": "grab-lab-v0193",
+      "path": "archive/bartender-redesign/grab-lab-v0193.html"
+    },
+    {
+      "id": "furniture-lab-v016",
+      "group": "작업대",
+      "title": "furniture-lab-v016",
+      "path": "archive/bartender-redesign/furniture-lab-v016.html"
+    },
+    {
+      "id": "reach-sprite-lab-v013",
+      "group": "집기",
+      "title": "reach-sprite-lab-v013",
+      "path": "archive/bartender-redesign/reach-sprite-lab-v013.html"
+    },
+    {
+      "id": "motion-lab",
+      "group": "모션",
+      "title": "motion-lab",
+      "path": "archive/motion-lab/motion-lab.html"
+    },
+    {
+      "id": "review-v010-test",
+      "group": "아트 검수",
+      "title": "review-v010-test",
+      "path": "archive/bartender-redesign/review-v010-test.html"
+    },
+    {
+      "id": "afterglow-auto-mixing",
+      "group": "기타 실험",
+      "title": "afterglow-auto-mixing",
+      "path": "archive/experiments/afterglow-auto-mixing.html"
+    }
+  ],
+  "trash": [
+    {
       "id": "mix-lab-v0202",
       "group": "제조",
       "title": "mix-lab-v0202",
@@ -51,12 +89,6 @@
       "path": "archive/experiments/shake-original-preview.html"
     },
     {
-      "id": "grab-lab-v0193",
-      "group": "작업대",
-      "title": "grab-lab-v0193",
-      "path": "archive/bartender-redesign/grab-lab-v0193.html"
-    },
-    {
       "id": "workbench-lab-v018",
       "group": "작업대",
       "title": "workbench-lab-v018",
@@ -67,12 +99,6 @@
       "group": "작업대",
       "title": "workbench-lab-v017",
       "path": "archive/bartender-redesign/workbench-lab-v017.html"
-    },
-    {
-      "id": "furniture-lab-v016",
-      "group": "작업대",
-      "title": "furniture-lab-v016",
-      "path": "archive/bartender-redesign/furniture-lab-v016.html"
     },
     {
       "id": "furniture-lab-v015",
@@ -87,12 +113,6 @@
       "path": "archive/bartender-redesign/furniture-lab-v014.html"
     },
     {
-      "id": "reach-sprite-lab-v013",
-      "group": "집기",
-      "title": "reach-sprite-lab-v013",
-      "path": "archive/bartender-redesign/reach-sprite-lab-v013.html"
-    },
-    {
       "id": "reach-sprite-lab-v012",
       "group": "집기",
       "title": "reach-sprite-lab-v012",
@@ -103,18 +123,6 @@
       "group": "집기",
       "title": "reach-sprite-lab-v011",
       "path": "archive/bartender-redesign/reach-sprite-lab-v011.html"
-    },
-    {
-      "id": "motion-lab",
-      "group": "모션",
-      "title": "motion-lab",
-      "path": "archive/motion-lab/motion-lab.html"
-    },
-    {
-      "id": "review-v010-test",
-      "group": "아트 검수",
-      "title": "review-v010-test",
-      "path": "archive/bartender-redesign/review-v010-test.html"
     },
     {
       "id": "review-v09-test",
@@ -145,12 +153,6 @@
       "group": "아트 검수",
       "title": "review",
       "path": "archive/bartender-redesign/review.html"
-    },
-    {
-      "id": "afterglow-auto-mixing",
-      "group": "기타 실험",
-      "title": "afterglow-auto-mixing",
-      "path": "archive/experiments/afterglow-auto-mixing.html"
     },
     {
       "id": "afterglow-lab-fixed",
