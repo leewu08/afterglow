@@ -1,0 +1,300 @@
+{
+  "version": "0.13",
+  "cell": {
+    "w": 96,
+    "h": 128,
+    "anchorX": 40,
+    "anchorY": 124
+  },
+  "frames": [
+    {
+      "row": 0,
+      "from": -1,
+      "to": 2,
+      "fraction": 0.333,
+      "col": 0,
+      "facing": "side"
+    },
+    {
+      "row": 0,
+      "from": -1,
+      "to": 2,
+      "fraction": 0.667,
+      "col": 1,
+      "facing": "side"
+    },
+    {
+      "row": 0,
+      "from": 2,
+      "to": 1,
+      "fraction": 0.333,
+      "col": 2,
+      "facing": "side"
+    },
+    {
+      "row": 0,
+      "from": 2,
+      "to": 1,
+      "fraction": 0.667,
+      "col": 3,
+      "facing": "side"
+    },
+    {
+      "row": 0,
+      "from": 1,
+      "to": 0,
+      "fraction": 0.333,
+      "col": 4,
+      "facing": "side"
+    },
+    {
+      "row": 0,
+      "from": 1,
+      "to": 0,
+      "fraction": 0.667,
+      "col": 5,
+      "facing": "side"
+    },
+    {
+      "row": 0,
+      "from": -1,
+      "to": 3,
+      "fraction": 0.333,
+      "col": 6,
+      "facing": "side"
+    },
+    {
+      "row": 0,
+      "from": -1,
+      "to": 3,
+      "fraction": 0.667,
+      "col": 7,
+      "facing": "side"
+    },
+    {
+      "row": 1,
+      "from": 3,
+      "to": 4,
+      "fraction": 0.333,
+      "col": 0,
+      "facing": "side"
+    },
+    {
+      "row": 1,
+      "from": 3,
+      "to": 4,
+      "fraction": 0.667,
+      "col": 1,
+      "facing": "side"
+    },
+    {
+      "row": 1,
+      "from": 4,
+      "to": 5,
+      "fraction": 0.333,
+      "col": 2,
+      "facing": "side"
+    },
+    {
+      "row": 1,
+      "from": 4,
+      "to": 5,
+      "fraction": 0.667,
+      "col": 3,
+      "facing": "side"
+    },
+    {
+      "row": 1,
+      "from": 3,
+      "to": 2,
+      "fraction": 0.333,
+      "col": 4,
+      "facing": "side"
+    },
+    {
+      "row": 1,
+      "from": 3,
+      "to": 2,
+      "fraction": 0.667,
+      "col": 5,
+      "facing": "side"
+    },
+    {
+      "row": 1,
+      "from": -1,
+      "to": 2,
+      "fraction": 0.333,
+      "col": 6,
+      "facing": "back"
+    },
+    {
+      "row": 1,
+      "from": -1,
+      "to": 2,
+      "fraction": 0.667,
+      "col": 7,
+      "facing": "back"
+    },
+    {
+      "row": 2,
+      "from": 2,
+      "to": 1,
+      "fraction": 0.333,
+      "col": 0,
+      "facing": "back"
+    },
+    {
+      "row": 2,
+      "from": 2,
+      "to": 1,
+      "fraction": 0.667,
+      "col": 1,
+      "facing": "back"
+    },
+    {
+      "row": 2,
+      "from": 1,
+      "to": 0,
+      "fraction": 0.333,
+      "col": 2,
+      "facing": "back"
+    },
+    {
+      "row": 2,
+      "from": 1,
+      "to": 0,
+      "fraction": 0.667,
+      "col": 3,
+      "facing": "back"
+    },
+    {
+      "row": 2,
+      "from": -1,
+      "to": 3,
+      "fraction": 0.333,
+      "col": 4,
+      "facing": "back"
+    },
+    {
+      "row": 2,
+      "from": -1,
+      "to": 3,
+      "fraction": 0.667,
+      "col": 5,
+      "facing": "back"
+    },
+    {
+      "row": 2,
+      "from": 3,
+      "to": 4,
+      "fraction": 0.333,
+      "col": 6,
+      "facing": "back"
+    },
+    {
+      "row": 2,
+      "from": 3,
+      "to": 4,
+      "fraction": 0.667,
+      "col": 7,
+      "facing": "back"
+    },
+    {
+      "row": 3,
+      "from": 4,
+      "to": 5,
+      "fraction": 0.333,
+      "col": 0,
+      "facing": "back"
+    },
+    {
+      "row": 3,
+      "from": 4,
+      "to": 5,
+      "fraction": 0.667,
+      "col": 1,
+      "facing": "back"
+    },
+    {
+      "row": 3,
+      "from": 3,
+      "to": 2,
+      "fraction": 0.333,
+      "col": 2,
+      "facing": "back"
+    },
+    {
+      "row": 3,
+      "from": 3,
+      "to": 2,
+      "fraction": 0.667,
+      "col": 3,
+      "facing": "back"
+    },
+    {
+      "row": 3,
+      "from": 2,
+      "to": 6,
+      "fraction": 0.333,
+      "col": 4,
+      "facing": "side"
+    },
+    {
+      "row": 3,
+      "from": 2,
+      "to": 6,
+      "fraction": 0.667,
+      "col": 5,
+      "facing": "side"
+    },
+    {
+      "row": 3,
+      "from": -1,
+      "to": 6,
+      "fraction": 0.333,
+      "col": 6,
+      "facing": "side"
+    },
+    {
+      "row": 3,
+      "from": -1,
+      "to": 6,
+      "fraction": 0.667,
+      "col": 7,
+      "facing": "side"
+    }
+  ],
+  "paths": {
+    "0": [
+      -1,
+      2,
+      1,
+      0
+    ],
+    "1": [
+      -1,
+      2,
+      1
+    ],
+    "2": [
+      -1,
+      2
+    ],
+    "3": [
+      -1,
+      3
+    ],
+    "4": [
+      -1,
+      3,
+      4
+    ],
+    "5": [
+      -1,
+      3,
+      4,
+      5
+    ]
+  },
+  "frameMs": 85
+}

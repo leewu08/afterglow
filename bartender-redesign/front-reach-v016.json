@@ -1,0 +1,210 @@
+{
+  "poses": [
+    {
+      "id": "front_reach_up",
+      "row": 2,
+      "col": 0,
+      "hand": {
+        "x": 48,
+        "y": 10
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "front_reach_high",
+      "row": 2,
+      "col": 1,
+      "hand": {
+        "x": 43,
+        "y": 32
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "front_reach_mid",
+      "row": 2,
+      "col": 2,
+      "hand": {
+        "x": 42,
+        "y": 49
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "front_reach_low",
+      "row": 2,
+      "col": 3,
+      "hand": {
+        "x": 42,
+        "y": 74
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "front_reach_down",
+      "row": 2,
+      "col": 4,
+      "hand": {
+        "x": 42,
+        "y": 94
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    },
+    {
+      "id": "front_crouch_pick",
+      "row": 2,
+      "col": 5,
+      "hand": {
+        "x": 42,
+        "y": 120
+      },
+      "foot": {
+        "x": 40,
+        "y": 124
+      }
+    }
+  ],
+  "frames": [
+    {
+      "facing": "front",
+      "from": -1,
+      "to": 2,
+      "fraction": 0.333,
+      "col": 0,
+      "row": 1,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": -1,
+      "to": 2,
+      "fraction": 0.667,
+      "col": 1,
+      "row": 1,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": 2,
+      "to": 1,
+      "fraction": 0.333,
+      "col": 2,
+      "row": 1,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": 2,
+      "to": 1,
+      "fraction": 0.667,
+      "col": 3,
+      "row": 1,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": 1,
+      "to": 0,
+      "fraction": 0.333,
+      "col": 4,
+      "row": 1,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": 1,
+      "to": 0,
+      "fraction": 0.667,
+      "col": 5,
+      "row": 1,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": -1,
+      "to": 3,
+      "fraction": 0.333,
+      "col": 6,
+      "row": 1,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": -1,
+      "to": 3,
+      "fraction": 0.667,
+      "col": 7,
+      "row": 1,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": 3,
+      "to": 4,
+      "fraction": 0.333,
+      "col": 0,
+      "row": 2,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": 3,
+      "to": 4,
+      "fraction": 0.667,
+      "col": 1,
+      "row": 2,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": 4,
+      "to": 5,
+      "fraction": 0.333,
+      "col": 2,
+      "row": 2,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": 4,
+      "to": 5,
+      "fraction": 0.667,
+      "col": 3,
+      "row": 2,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": 3,
+      "to": 2,
+      "fraction": 0.333,
+      "col": 4,
+      "row": 2,
+      "front": true
+    },
+    {
+      "facing": "front",
+      "from": 3,
+      "to": 2,
+      "fraction": 0.667,
+      "col": 5,
+      "row": 2,
+      "front": true
+    }
+  ]
+}
