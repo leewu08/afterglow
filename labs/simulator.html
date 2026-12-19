@@ -10,39 +10,108 @@
 <header>
 <h1>AFTERGLOW · Simulator</h1>
 <nav>
-<a id="toggle" href="?archive=1">보관함</a>
-<span id="archive" hidden>
-<select id="group" aria-label="분류">
-</select>
-<select id="version" aria-label="버전">
-</select>
+<button id="toggle" disabled>짬통 (0)</button>
+<span id="archive">
+<select id="group" aria-label="분류"></select>
+<select id="version" aria-label="버전"></select>
 </span>
-<button id="reload">다시 실행</button>
-<a id="direct" target="_blank" rel="noopener">새 탭</a>
+<button id="reload" disabled>다시 실행</button>
+<a id="direct" target="_blank" rel="noopener" hidden>새 탭</a>
+<button id="move" disabled>짬통으로 보내기</button>
 </nav>
 <div id="status" role="status">버전 목록 불러오는 중</div>
 </header>
-<iframe id="preview" title="선택한 시뮬레이터">
-</iframe>
-<details id="management" hidden>
-<summary>개발 및 버전 관리</summary>
-<p>이전 실행본은 archive에 보관합니다. 버전 목록에서 defaultId가 가리키는 최신판은 보관함에서 제외됩니다.</p>
+<iframe id="preview" title="선택한 시뮬레이터"></iframe>
+<details>
+<summary>버전 관리 안내</summary>
+<p>선택한 버전만 이 브라우저의 짬통으로 옮깁니다. 짬통에서도 실행하거나 복원할 수 있습니다. 사이트 데이터를 지우면 분류가 초기화됩니다.</p>
 <a href="../DEVLOG.md">개발 이력</a> <a href="versions.json">버전 목록 JSON</a>
 </details>
 <script>
-const $=id=>document.getElementById(id);let entries=[];
-function options(el,items){el.replaceChildren(...items.map(([value,label])=>new Option(label,value)))}
-function openEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;const url=new URL(e.path,location.href);if(url.origin!==location.origin||!url.pathname.startsWith(new URL('../',location.href).pathname)){ $('status').textContent='잘못된 실행 경로';return;} $('preview').src=url.href;$('direct').href=url.href;$('status').textContent=e.group+' · '+e.title;if(!$('archive').hidden){const here=new URL(location.href);here.searchParams.set('v',id);history.replaceState(null,'',here);}}
-function filter(id){const list=entries.filter(e=>$('group').value==='all'||e.group===$('group').value);options($('version'),list.map(e=>[e.id,e.title]));if(list.some(e=>e.id===id))$('version').value=id;openEntry($('version').value)}
-$('group').onchange=()=>filter();$('version').onchange=()=>openEntry($('version').value);$('reload').onclick=()=>openEntry($('version').value);
-fetch('versions.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(m=>{entries=m.entries;if(!Array.isArray(entries)||!entries.length)throw Error('빈 버전 목록');const params=new URLSearchParams(location.search);const archive=params.get('archive')==='1';$('archive').hidden=!archive;$('management').hidden=!archive;const toggle=$('toggle');
-if(archive){
- toggle.href='simulator.html';toggle.textContent='최신판으로';
- entries=entries.filter(e=>e.id!==m.defaultId);
- options($('group'),[['all','전체'],...[...new Set(entries.map(e=>e.group))].map(g=>[g,g])]);
- const id=params.get('v');
- filter(entries.some(e=>e.id===id)?id:entries[0]?.id);
-}else openEntry(m.defaultId)}).catch(e=>{$('status').textContent='버전 목록 로딩 실패: '+e.message+' (GitHub Pages 또는 로컬 서버에서 열어 주세요)'});
+const $ = id => document.getElementById(id);
+const key = 'afterglow.simulator.trash.v1';
+const params = new URLSearchParams(location.search);
+let trash = new Set(), entries = [], defaultId;
+let inTrash = params.get('trash') === '1';
+let selected;
+try {
+  const ids = JSON.parse(localStorage.getItem(key));
+  if (Array.isArray(ids)) trash = new Set(ids);
+} catch { /* 저장소를 사용할 수 없어도 실행은 허용한다. */ }
+
+function options(el, items) {
+  el.replaceChildren(...items.map(([id, name]) => new Option(name, id)));
+}
+
+function openEntry(entry) {
+  selected = entry;
+  $('move').disabled = $('reload').disabled = !entry;
+  $('direct').hidden = !entry;
+  const here = new URL(location.href);
+  here.searchParams.delete('archive');
+  if (inTrash) here.searchParams.set('trash', '1');
+  else here.searchParams.delete('trash');
+  if (entry) here.searchParams.set('v', entry.id);
+  else here.searchParams.delete('v');
+  history.replaceState(null, '', here);
+  if (!entry) {
+    $('preview').src = 'about:blank';
+    $('status').textContent = inTrash ? '짬통이 비어 있어요.' : '짬통에서 버전을 복원할 수 있어요.';
+    return;
+  }
+  const url = new URL(entry.path, location.href);
+  if (url.origin !== location.origin || !url.pathname.startsWith(new URL('../', location.href).pathname)) {
+    throw Error('잘못된 실행 경로');
+  }
+  $('version').value = entry.id;
+  $('preview').src = $('direct').href = url.href;
+  $('status').textContent = (inTrash ? '짬통 · ' : '') + entry.group + ' · ' + entry.title;
+}
+
+function render(id, group = 'all') {
+  const pool = entries.filter(e => trash.has(e.id) === inTrash);
+  const groups = new Set(pool.map(e => e.group));
+  options($('group'), [['all', '전체'], ...Array.from(groups, g => [g, g])]);
+  if (groups.has(group)) $('group').value = group;
+  const list = pool.filter(e => $('group').value === 'all' || e.group === group);
+  options($('version'), list.map(e => [e.id, e.title]));
+  const count = entries.filter(e => trash.has(e.id)).length;
+  $('toggle').textContent = inTrash ? '버전 목록으로' : '짬통 (' + count + ')';
+  $('move').textContent = inTrash ? '목록으로 복원' : '짬통으로 보내기';
+  openEntry(list.find(e => e.id === id) || list.find(e => e.id === defaultId) || list[0]);
+}
+
+$('toggle').onclick = () => { inTrash = !inTrash; render(); };
+$('group').onchange = () => render(null, $('group').value);
+$('version').onchange = () => openEntry(entries.find(e => e.id === $('version').value));
+$('reload').onclick = () => openEntry(selected);
+$('move').onclick = () => {
+  if (!selected) return;
+  const next = new Set(trash);
+  if (inTrash) next.delete(selected.id);
+  else next.add(selected.id);
+  try {
+    localStorage.setItem(key, JSON.stringify([...next]));
+  } catch {
+    $('status').textContent = '브라우저 저장소에 접근할 수 없어 목록을 변경하지 못했어요.';
+    return;
+  }
+  trash = next;
+  const restored = inTrash ? selected.id : null;
+  inTrash = false;
+  render(restored, $('group').value);
+};
+
+fetch('versions.json', {cache:'no-store'}).then(r => {
+  if (!r.ok) throw Error('HTTP ' + r.status);
+  return r.json();
+}).then(m => {
+  entries = m.entries;
+  defaultId = m.defaultId;
+  if (!Array.isArray(entries) || !entries.length) throw Error('빈 버전 목록');
+  $('toggle').disabled = false;
+  render(params.get('v'));
+}).catch(e => { $('status').textContent = '버전 목록 로딩 실패 · ' + e.message; });
 </script>
 </body>
 </html>

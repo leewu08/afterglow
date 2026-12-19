@@ -3,10 +3,12 @@
 ## 프로젝트 바로가기
 
 - [메인 앱](https://leewu08.github.io/afterglow/)
-- [최신 시뮬레이터](https://leewu08.github.io/afterglow/labs/simulator.html)
-- [이전 버전 보관함](https://leewu08.github.io/afterglow/labs/simulator.html?archive=1) · [보관 파일](labs/archive/)
+- [시뮬레이터 전체 버전](https://leewu08.github.io/afterglow/labs/simulator.html)
+- [짬통](https://leewu08.github.io/afterglow/labs/simulator.html?trash=1) · [이전 실행 파일](labs/archive/)
 - [시뮬레이터 PNG](assets/) · [버전 목록](labs/versions.json)
 - [개발 이력](DEVLOG.md) · [개발 규칙](AGENTS.md)
+
+모든 등록 버전은 기본 목록에 표시한다. 짬통으로 보낸 항목만 이 브라우저에서 숨겨지며, 짬통에서 실행하거나 복원할 수 있다. 파일은 삭제되지 않는다.
 
 시뮬레이터는 저장소 루트에서 `python -m http.server 8000`을 실행하고 [허브](http://localhost:8000/labs/simulator.html)를 연다. 최신판은 `labs/current.html`과 `assets/`를 함께 사용한다.
 

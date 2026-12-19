@@ -30,6 +30,7 @@
 
 
 ## Simulator Hub 공통 규칙
+- 모든 등록 버전을 기본 목록에 표시한다. archive 폴더는 실행 파일 보존용이다. 버전 번호나 경로를 기준으로 짬통을 자동 분류하지 않는다.
 - 개발 시작 전 DEVLOG.md 및 labs/versions.json을 확인한다.
 - 고정 실행 주소는 labs/simulator.html이다. 최신 실행본은 labs/current.html에 둔다. 교체 전 이전 HTML과 필요한 에셋을 labs/archive 및 assets/archive의 고유 경로로 보존하고 상대 경로를 확인한다. 신규 버전은 versions.json의 entries에 id, group, title, path를 등록한다. path는 labs 기준 상대 경로다. defaultId는 검수 후 변경한다.
 - 공유 PNG는 assets/shared에 버전별로 보관한다. 기존 승인 스프라이트와 과거 실행본을 덮어쓰지 않는다. 신규 에셋은 버전별 경로를 사용한다. 메인 앱과 실험 페이지를 구분한다.

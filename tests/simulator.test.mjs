@@ -30,3 +30,49 @@ test('시뮬레이터의 로컬 PNG와 모듈 경로가 유효하다', () => {
     }
   }
 });
+
+import { runInNewContext } from 'node:vm';
+
+test('짬통은 선택한 ID만 숨기고 재방문과 복원을 지원한다', async () => {
+  const html = readFileSync(new URL('simulator.html', labs), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const saved = new Map();
+  async function visit(search = '') {
+    const controls = {};
+    runInNewContext(script, {
+      URL, URLSearchParams, location: new URL('https://example.org/labs/simulator.html' + search),
+      localStorage: {getItem: k => saved.get(k), setItem: (k, v) => saved.set(k, v)},
+      history: {replaceState() {}},
+      fetch: async () => ({ok: true, json: () => ({entries, defaultId})}),
+      Option: class { constructor(label, value) { this.value = value; } },
+      document: {getElementById: id => controls[id] ??= {
+        replaceChildren(...items) { this.items = items; this.value = items[0]?.value; }
+      }}
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    return controls;
+  }
+  const old = entries.find(e => e.id !== defaultId);
+  let ui = await visit('?archive=1&v=' + old.id);
+  assert.equal(ui.version.items.length, entries.length);
+  assert.equal(ui.version.value, old.id);
+  ui.move.onclick();
+  ui = await visit();
+  assert.equal(ui.version.items.length, entries.length - 1);
+  assert.equal(ui.version.value, defaultId);
+  ui.toggle.onclick();
+  assert.equal(ui.version.items.length, 1);
+  assert.equal(ui.version.value, old.id);
+  ui.move.onclick();
+  assert.equal(ui.version.value, old.id);
+  ui = await visit();
+  assert.equal(ui.version.items.length, entries.length);
+  ui.move.onclick();
+  assert.notEqual((await visit()).version.value, defaultId);
+  ui = await visit('?trash=1');
+  assert.equal(ui.version.value, defaultId);
+  ui.move.onclick();
+  ui.toggle.onclick();
+  assert.equal(ui.move.disabled, true);
+  assert.equal(ui.preview.src, 'about:blank');
+});
