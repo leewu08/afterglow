@@ -3,6 +3,12 @@
   "defaultId": "mix-lab-v0207",
   "entries": [
     {
+      "id": "mix-lab-v0208",
+      "group": "제조",
+      "title": "Mix Lab v0.20.8 · 셰이커 통일 검수",
+      "path": "archive/experiments/mix-lab-v0208.html"
+    },
+    {
       "id": "mix-lab-v0207",
       "group": "제조",
       "title": "Mix Lab v0.20.7 · 외부 아트 참조",
