@@ -1,6 +1,6 @@
 {
   "version": "0.5",
-  "atlas": "motions.png",
+  "atlas": "../../../assets/archive/motions.png",
   "cell": {
     "width": 64,
     "height": 128

@@ -23,6 +23,6 @@ export function planRecipe(recipe, ingredients) {
 }
 export async function loadRecipes(){
   const load=async path=>{const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw new Error('데이터 로딩 실패: '+path);return r.json()};
-  const [recipes,ingredients]=await Promise.all([load('../src/data/recipes.json'),load('../src/data/ingredients.json')]);
+  const [recipes,ingredients]=await Promise.all([load('../../../src/data/recipes.json'),load('../../../src/data/ingredients.json')]);
   return {recipes:recipes.filter(r=>strategies[r.slug]),ingredients};
 }

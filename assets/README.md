@@ -1,23 +1,7 @@
-# PNG 에셋 목록
+# 시뮬레이터 PNG
 
-원본 위치를 유지하는 그래픽 관리 목록입니다. 이미지 수정 전 사용처와 승인된 원본을 확인하세요. 기존 파일을 이동하거나 복제하지 않습니다.
+- [current](current/) · 최신 Mix Lab의 자세, 전경, 소품, 셰이킹
+- [shared](shared/) · 여러 버전이 공유하는 보행 시트. 교체 시 새 이름으로 추가해 과거 버전을 유지한다.
+- [archive](archive/) · 이전 버전 전용 이미지와 참고 원본
 
-- [front-reach-v016.png](../bartender-redesign/front-reach-v016.png) — `bartender-redesign/front-reach-v016.png`
-- [grab-poses-v0193.png](../bartender-redesign/grab-poses-v0193.png) — `bartender-redesign/grab-poses-v0193.png`
-- [motions-v010-test.png](../bartender-redesign/motions-v010-test.png) — `bartender-redesign/motions-v010-test.png`
-- [motions.png](../bartender-redesign/motions.png) — `bartender-redesign/motions.png`
-- [reach-poses-v011.png](../bartender-redesign/reach-poses-v011.png) — `bartender-redesign/reach-poses-v011.png`
-- [reach-poses-v012.png](../bartender-redesign/reach-poses-v012.png) — `bartender-redesign/reach-poses-v012.png`
-- [reach-transitions-v013.png](../bartender-redesign/reach-transitions-v013.png) — `bartender-redesign/reach-transitions-v013.png`
-- [reference.png](../bartender-redesign/reference.png) — `bartender-redesign/reference.png`
-- [workbench-arms-v017.png](../bartender-redesign/workbench-arms-v017.png) — `bartender-redesign/workbench-arms-v017.png`
-- [workbench-arms-v018.png](../bartender-redesign/workbench-arms-v018.png) — `bartender-redesign/workbench-arms-v018.png`
-- [workbench-body-v017.png](../bartender-redesign/workbench-body-v017.png) — `bartender-redesign/workbench-body-v017.png`
-- [shake-high-reference.png](../labs/art/shake-high-reference.png) — `labs/art/shake-high-reference.png`
-- [shake-high.png](../labs/art/shake-high.png) — `labs/art/shake-high.png`
-- [carry-sprites.png](../labs/carry-sprites.png) — `labs/carry-sprites.png`
-- [mix-walk-v010.png](../labs/mix-walk-v010.png) — `labs/mix-walk-v010.png`
-- [bartender-sprites.png](../motion-lab/bartender-sprites.png) — `motion-lab/bartender-sprites.png`
-- [bartender-sprites.png](../prototypes/afterglow/bartender-sprites.png) — `prototypes/afterglow/bartender-sprites.png`
-
-최신 제조 시뮬레이터에는 HTML 내장 PNG도 존재합니다. 이 목록은 독립 PNG 파일만 포함합니다.
+기존 mix-walk-v010.png와 motions-v010-test.png는 내용이 같아서 shared/walk-v010.png 하나로 관리한다. 메인 앱과 과거 독립 실행본의 내장 이미지는 유지한다.

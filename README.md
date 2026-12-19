@@ -1,8 +1,20 @@
 # Afterglow
 
+## 프로젝트 바로가기
+
+- [메인 앱](https://leewu08.github.io/afterglow/)
+- [최신 시뮬레이터](https://leewu08.github.io/afterglow/labs/simulator.html)
+- [이전 버전 보관함](https://leewu08.github.io/afterglow/labs/simulator.html?archive=1) · [보관 파일](labs/archive/)
+- [시뮬레이터 PNG](assets/) · [버전 목록](labs/versions.json)
+- [개발 이력](DEVLOG.md) · [개발 규칙](AGENTS.md)
+
+시뮬레이터는 저장소 루트에서 `python -m http.server 8000`을 실행하고 [허브](http://localhost:8000/labs/simulator.html)를 연다. 최신판은 `labs/current.html`과 `assets/`를 함께 사용한다.
+
+## 소개
+
 집에 있는 재료로 어떤 칵테일을 만들 수 있을까? Afterglow는 보유 재료로 만들 수 있는 메뉴를 보여주고, 직접 만든 배합을 저장해 다시 꺼내 볼 수 있는 개인용 홈바 앱이다.
 
-**v0.40.1** · 레시피 102종 · 재료 153개 · 단일 HTML
+**v0.40.2** · 레시피 102종 · 재료 153개 · 단일 HTML
 
 홈바와 레시피 상세, 자유 제조 화면에서 같은 재료는 같은 픽셀 그림으로 표시된다.
 
@@ -240,10 +252,3 @@ RECIPE나 MENU에서 Next Drink를 열거나 레시피 상세의 이 메뉴 기�
 BAR에서 캐릭터를 터치해 대화 및 Next Drink를 이용한다. 홈바 꾸미기 또는 MENU → 바텐더 설정에서 표시 여부, 위치, 크기를 바꾼다. 기본 생성 캐릭터는 웹 및 단일 HTML에서 등록 없이 나타난다. 개인 이미지가 있으면 기존 등록을 우선하며, 명시적으로 제거한 경우에는 기본 캐릭터 복원 버튼으로 다시 표시할 수 있다. 바텐더 설정에서 `afterglow-bartender` v1 JSON 팩(PNG 6종, 512px 이하)을 등록한다. 설정과 이미지는 별도 브라우저 저장소에 기록되고 기존 백업에는 포함되지 않는다.
 
 개인 팩이 있는 경우 `node build-private.mjs 개인팩.json 개인용.html`로 별도 실행본을 생성할 수 있다. 개인 이미지 팩과 실행본은 공개 저장소에 올리지 않는다. `python tests/browser_bartender.py [개인팩.json]`으로 선택적 Chromium 테스트를 실행한다.
-
-## 프로젝트 바로가기
-
-- [메인 앱](https://leewu08.github.io/afterglow/)
-- [최신 시뮬레이터](https://leewu08.github.io/afterglow/labs/simulator.html)
-- [PNG 에셋 관리 목록](assets/README.md)
-- [개발 이력](DEVLOG.md) · [개발 규칙](AGENTS.md)

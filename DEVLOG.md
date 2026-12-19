@@ -534,3 +534,11 @@ Afterglow는 집에 있는 재료로 지금 만들 수 있는 칵테일을 찾�
 
 ## 2026-12-19 · 저장소 정리 2단계
 - prototypes/afterglow/history의 구버전 HTML 15개를 현재 트리에서 제거. 이전 커밋 6e8ebce4534d84bb2adc2ff3436e7affda299825에서 복구 가능. 최신 prototype 및 메인 앱, labs, PNG 유지. 데이터 변경 없음. 과거 버전은 Git 이력으로 관리. 브라우저 및 전체 빌드 미검증.
+
+## 2026-12-19 · Simulator Hub 보관함 (Mix Lab v0.20.5, 앱 v0.40.2 유지)
+
+- labs/simulator.html은 기본으로 current.html만 연다. 보관함에서 이전 실험 31개를 분류별로 고를 수 있다. 기존 ID와 archive=1&v= 링크를 유지하고 누락된 실험 8개를 등록했다.
+- labs/archive에 과거 실험, 명세, 당시 기록을 보관한다. 이전 개별 HTML 주소는 이동했다. 과거 프로토타입 15개는 기존 Git 이력에 유지한다.
+- 개별 PNG를 assets/current, shared, archive로 옮겼다. 최신판의 내장 PNG 5개를 외부화하고 동일 보행 시트를 통합했다. 최신 HTML만 복사하면 이미지가 뜨지 않는다. 보관본과 메인 앱의 내장 이미지는 유지했다.
+- versions.json 스키마 1 유지, 경로와 항목 갱신. 사용자 데이터, 레시피, 메인 앱 빌드 결과 변경 없음.
+- Node 24 빌드와 테스트 117개 통과. Node 모의 DOM에서 기본 진입, 보관본 31개 선택, 최신판 PNG 크기와 171단계 이동, 재생 및 초기화 확인. Chromium 실행 파일 부재로 모바일 및 데스크톱 실제 렌더링 미검증. Pages 배포 미확인.

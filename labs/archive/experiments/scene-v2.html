@@ -33,7 +33,7 @@ const demoButtons=()=>document.querySelectorAll('[data-demo],#carryRight,#carryL
 function checkAssets(){ready=atlas.naturalWidth===1280&&atlas.naturalHeight>=2112&&carryAtlas.naturalWidth===1152&&carryAtlas.naturalHeight===384;$('asset').textContent=ready?'● CARRY SPRITES READY':'● LOADING SPRITES';$('run').disabled=!ready;demoButtons().forEach(b=>b.disabled=!ready)}
 function assetError(){$('asset').textContent='● SPRITE LOAD ERROR';$('message').textContent='스프라이트를 불러오지 못했어. 새로고침해 줘.';$('run').disabled=true;demoButtons().forEach(b=>b.disabled=true)}
 atlas.onload=carryAtlas.onload=checkAssets;atlas.onerror=carryAtlas.onerror=assetError;
-atlas.src='https://raw.githubusercontent.com/leewu08/afterglow/808b76842e5c2d5baefd77a3409653f906f71ebf/motion-lab/bartender-sprites.png';carryAtlas.src='./carry-sprites.png';
+atlas.src='../../../assets/archive/motion-bartender-sprites.png';carryAtlas.src='../../../assets/archive/carry-sprites.png';
 const clips={shelf:[53],table:[62],carry:[104],carryIdleLeft:[113],carryWalkRight:[105,106,107,108,109,110,111,112],carryWalkLeft:[114,115,116,117,118,119,120,121],idle:[13,14,15,16,17,18,19,20,21],walkRight:[22,23,24,25,26,27,28,29],walkLeft:[30,31,32,33,34,35,36],reach:[52,53,53,52],shake:[75,76,77,78,79,80],stir:[81,82,83,84,85,86,87],pour:[88,89,90,91,92,93,94]};
 const slots={bottle1:{x:260,y:229},bottle2:{x:279,y:229},bottle3:{x:299,y:229},jigger:{x:335,y:231},shaker:{x:361,y:232},mix:{x:390,y:233},glass:{x:420,y:235},ice:{x:204,y:227}};
 const sources={'화이트 럼':{x:45,y:170,kind:0},'테킬라':{x:69,y:170,kind:0},'트리플 섹':{x:117,y:170,kind:1},'진':{x:165,y:170,kind:2},'드라이 베르무트':{x:213,y:170,kind:3},'라임즙':{x:558,y:164,kind:4,cold:true},'콜라':{x:592,y:164,kind:1,cold:true}};

@@ -455,7 +455,7 @@ async function run(all){
 $('go').onclick=()=>run(true);$('step').onclick=()=>run(false);$('reset').onclick=reset;$('s').onchange=reset;$('mode').onchange=reset;$('recipe').onchange=reset;$('kind').onchange=reset;$('obstacle').onchange=reset;$('preset').onchange=()=>{const p=presets[+$('preset').value];if(p){layoutIds.forEach((id,i)=>$(id).value=String(p[i]));reset()}};for(const id of layoutIds)$(id).oninput=()=>{$('preset').value='custom';reset()};
 img.onload=()=>{ready=img.naturalWidth>=1280&&img.naturalHeight>=2112;if(!ready)loadError='스프라이트 크기 오류';status()};
 img.onerror=()=>{loadError='스프라이트 로드 실패';status()};
-img.src='../motion-lab/bartender-sprites.png';reset();draw();
+img.src='../../../assets/archive/motion-bartender-sprites.png';reset();draw();
 loadRecipes().then(data=>{recipeData=data;const el=$('recipe');el.replaceChildren();for(const r of data.recipes){const o=document.createElement('option');o.value=r.slug;o.textContent=r.name;el.append(o)}if(!data.recipes.length)throw Error('지원 레시피 없음');el.value=data.recipes[0].slug;if(!busy&&$('mode').value==='craft')reset();else status()}).catch(e=>{recipeData=null;recipeError=e.message;if(!busy&&$('mode').value==='craft')reset()});
 window.recipeCarryLab={run,reset,get snapshot(){return {ready,busy,error,planError,done:done(),recipe:craft?.recipe.slug,method:craft?.method,phase,jobIndex,step:craft?.index,steps:craft?.steps.length,total:craft?.total,served:craft?.served,stream:craft?.stream,objects:craft?.objects.map(o=>({id:o.id,ml:o.ml,contents:{...o.contents},x:o.x,y:o.y,angle:o.angle})),glassColor:craft?blend(craft.glass.contents,lookupLiquid).color:null}}};
 </script></html>
