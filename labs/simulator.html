@@ -8,7 +8,7 @@
 </head>
 <body>
 <header>
-<h1>AFTERGLOW · Simulator · v0.42.3</h1>
+<h1>AFTERGLOW · Simulator · v0.42.4</h1>
 <nav>
 <button id="toggle" disabled>짬통 (0)</button>
 <span id="archive">
@@ -60,6 +60,7 @@ function openEntry(entry) {
     return;
   }
   const url = new URL(entry.path, location.href);
+  url.searchParams.set('build','0.42.4');
   if (url.origin !== location.origin || !url.pathname.startsWith(new URL('../', location.href).pathname)) {
     throw Error('잘못된 실행 경로');
   }
