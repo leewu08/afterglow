@@ -5,7 +5,8 @@ function art(d) {
     number: String(d.i + 1).padStart(2, "0"),
   });
 }
-function paint(el) {
+function paint(el) { return paintRecipeCard(el); }
+function paintRecipeCard(el, transparent=false) {
   let i = +el.dataset.art,
     d = D[i],
     ctx = el.getContext("2d"),
@@ -19,9 +20,11 @@ function paint(el) {
         r(x - l, y + j, l * 2 + 1, 1, c);
       }
     };
+  if(!transparent) {
   for (let j = 0; j < 25; j++)
     r((j * 43 + 3) % 110, (j * j * 13 + 17) % 79, 1, 1, "#fff6");
   for (let j = 0; j < 4; j++) r(26 + j * 7, 82 + j, 58 - 14 * j, 1, d.c + "40");
+  }
   let rocks = /패션드|록스|뮬 컵/.test(d.g[0]),
     high = /하이볼|줄렙|텀블러|콜린스|티키|내열|허리케인/.test(d.g[0]),
     round = /와인|고블릿/.test(d.g[0]),
