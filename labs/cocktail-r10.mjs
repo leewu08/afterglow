@@ -13,6 +13,21 @@ const WORK_X=175, WORK_SHIFT=100;
 const sourceX=i=>22+i*25;
 const tableX=i=>21+i*12;
 const carryAnchors=[[55,54],[54,55],[55,54],[55,54],[55,54],[55,54],[55,55],[55,54]];
+const poseLabels={1:'병·지거 보유',2:'병 기울이기',3:'병 → 지거',4:'병 바로 세우기',5:'병 내려놓기',6:'제조 도구 준비',7:'지거 → 제조 도구',8:'지거 내려놓기',9:'셰이킹',11:'잔 보유',12:'잔에 따르기',13:'서빙',14:'얼음 스쿱 잡기',15:'얼음 추가',16:'스터링'};
+const poseKey='afterglow.unfinishedPoses.r10';
+let unfinishedPoseFrames=new Set([5,8]);
+try{const saved=JSON.parse(localStorage.getItem(poseKey));if(Array.isArray(saved))unfinishedPoseFrames=new Set(saved.filter(n=>Object.hasOwn(poseLabels,n)))}catch{}
+function installPoseChecks(rebuild){
+ const panel=document.createElement('details');const summary=document.createElement('summary');panel.append(summary);
+ const update=()=>summary.textContent='미완성 자세 체크 ('+unfinishedPoseFrames.size+'개 · 재생 생략)';
+ update();
+ for(const [id,name] of Object.entries(poseLabels)){
+ const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=unfinishedPoseFrames.has(+id);
+ input.onchange=()=>{stop();if(input.checked)unfinishedPoseFrames.add(+id);else unfinishedPoseFrames.delete(+id);try{localStorage.setItem(poseKey,JSON.stringify([...unfinishedPoseFrames]))}catch{}update();rebuild()};
+ label.append(input,document.createTextNode(name));panel.append(label);
+ }
+ const b=document.createElement('button');b.textContent='미완성 자세 JSON 내보내기';b.onclick=()=>{const payload={schemaVersion:1,unfinishedPoses:[...unfinishedPoseFrames].sort((a,b)=>a-b).map(frame=>({frame,name:poseLabels[frame],status:'unfinished',skipPlayback:true}))};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='unfinished-poses.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};panel.append(b);$('sim').append(panel);
+}
 function createStages(recipe,ingredients){
  const plan=planRecipe(recipe,ingredients);
  const vessel=plan.find(p=>p.action==='ingredient').target
@@ -74,7 +89,6 @@ function createStages(recipe,ingredients){
   }else throw Error('미지원 명령 '+p.action)
  }
  // Unfinished release/placement poses: retain state snapshots, omit visual playback.
- const unfinishedPoseFrames=new Set([5,8]);
  return ss.filter(stage=>!unfinishedPoseFrames.has(stage.frame))
 }
 const slots={jigger:{x:59,y:79},shaker:{x:107,y:74},glass:{x:126,y:77}};let index=0,playing=false,ready=false,timer=null,token=0;
@@ -230,7 +244,7 @@ async function boot(){
   stages=createStages(r,data.ingredients);groups=stages.map((_,i)=>i).filter(i=>i===0||stages[i].label!==stages[i-1].label)
   index=0;preview=null;$('guide').textContent=r.guide.join(' / ');setupButtons();sync()
  }
- el.onchange=choose;ready=true;choose()
+ el.onchange=choose;ready=true;choose();installPoseChecks(choose)
 }
 sync()
 boot().catch(e=>{$('status').textContent='로딩 실패 · '+e.message})
