@@ -1,7 +1,8 @@
 {
   "schema": 1,
-  "defaultId": "mix-lab-v0207",
+  "defaultId": "cocktail-r10",
   "entries": [
+    {"id":"cocktail-r10","group":"제조","title":"Cocktail Lab · 통합 제조와 실시간 파츠 검수","path":"current.html"},
     {"id":"parts-r10","group":"제조","title":"팔 파츠 검수 r10 · 개별 검수와 자유 조합","path":"parts-r10.html"},
     {"id":"parts-r9","group":"제조","title":"팔 파츠 검수 r9 · 좌우 배치","path":"parts-r9.html"},
     {
@@ -26,7 +27,7 @@
       "id": "mix-lab-v0205",
       "group": "제조",
       "title": "Mix Lab v0.20.5",
-      "path": "current.html"
+      "path": "archive/r10/mix-v0205.html"
     },
     {
       "id": "mix-lab-v0204",

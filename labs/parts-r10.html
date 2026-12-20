@@ -1,6 +1,7 @@
 <!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Afterglow r10</title><style>body{background:#171923;color:#eee;font:16px system-ui;margin:16px}button,select,input{font:inherit;padding:8px;background:#292c39;color:white;border:1px solid #666;border-radius:6px}button{cursor:pointer}main{display:flex;flex-wrap:wrap;gap:20px}canvas{width:min(100%,444px);height:auto;image-rendering:pixelated;background:repeating-conic-gradient(#343642 0 25%,#292b36 0 50%) 0/20px 20px;touch-action:none}aside{max-width:440px}label{display:block;margin:8px 0}input[type=number]{width:90px}h2{margin:10px 0}button{margin:4px} 
 *{box-sizing:border-box}body{max-width:1050px;margin:18px auto;padding:0 12px;font-size:14px}h2{font-size:20px;color:#ffca9f}main{margin-top:14px;align-items:flex-start}#stage{width:min(100%,510px);overflow:hidden;border-radius:12px;background:#302c38}#c{width:100%;display:block}#stage.upper{aspect-ratio:1}#stage.upper canvas{width:160%;margin:-16% 0 0 -30%}aside{min-width:0;flex:1 1 300px;padding:14px;background:#21232f;border-radius:12px}select,input{max-width:100%}label{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}button:hover,.on{border-color:#ffc28e;color:#ffc28e}#status{color:#8ce3c3}#fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}#fields label{margin:0}#editor:not([hidden])~#combiner{display:none}
 @media(max-width:860px){main{gap:8px}#stage{width:min(100%,420px)}aside{max-width:100%}button,select,input{padding:6px}}
+@media(min-width:460px) and (max-width:850px){body{margin:4px auto}#stage{max-width:45%}main{align-items:start}aside{flex:1 1 180px;padding:5px}#fields{grid-template-columns:1fr}button,select,input{padding:5px}h2{font-size:16px}}
 </style><h2>Afterglow · 파츠 검수 r10</h2><button id=edit>① 개별 팔 검수</button><button id=combo>② 자유 조합</button><button id=zoom>전신 보기</button><main><div id=stage class=upper><canvas id=c width=444 height=592></canvas></div><aside><div id=editor hidden><label>팔 방향 <select id=side><option value=left>왼팔 (화면 왼쪽)</option><option value=right>오른팔 (화면 오른쪽)</option></select></label><label>파츠 <select id=part></select></label><div id=fields></div><label><input type=checkbox id=flip> 좌우 반전</label><button id=approve>배치 확정</button><button id=next>다음 미검수</button></div><div id=combiner><label>제조 동작 <select id=motion></select></label><button id=swap>양팔 교환</button><label>왼팔 <select id=l></select></label><label>오른팔 <select id=r></select></label><button id=saveMotion>조합 JSON 저장</button><p>이 화면에서는 좌표를 변경하지 않습니다.</p></div><p id=status>원본을 불러오는 중…</p><button id=export>parts.json 저장</button><label>기존 JSON 불러오기 <input type=file id=import accept=.json></label></aside></main><script>async function start(){
 const root='../assets/shared/arms-r9/'
 async function read(path){let r=await fetch(path);if(!r.ok)throw Error(path);return r.json()}
@@ -8,16 +9,39 @@ const [defaults,motions]=await Promise.all([read('../assets/shared/arms-r10/part
 let data=structuredClone(defaults),mode='combo';const $=id=>document.getElementById(id),c=$('c'),q=c.getContext('2d');const body=new Image(),sheet=new Image();body.src=root+defaults.body;sheet.src=root+defaults.sheet;
 await Promise.all([body.decode(),sheet.decode()])
 if(body.width!==444||body.height!==592||sheet.width!==1493||sheet.height!==640)throw Error('아트 크기')
-const keys=Object.keys(data.parts);try{let old=JSON.parse(localStorage.getItem('afterglow.parts.r10'));if(old?.atlas===data.atlas)data=old}catch{};for(const id of ['part','l','r']){if(id!='part')$(id).add(new Option('없음',''));for(const k of keys)$(id).add(new Option(data.parts[k].name,k))} $('l').value='bottle_tilt';$('r').value='jigger_receive';const fields=['x','y','scale','rotation'];for(const f of fields){let label=document.createElement('label');label.textContent=f+' ';let input=document.createElement('input');input.type='number';input.step=f==='scale'?'.01':'1';input.id=f;label.append(input);$('fields').append(label);input.onchange=()=>{if(Number.isFinite(input.valueAsNumber)){cur()[f]=f==='scale'?Math.max(.01,input.valueAsNumber):input.valueAsNumber;changed()}}}const cur=()=>data.parts[$('part').value][$('side').value];function persist(){try{localStorage.setItem('afterglow.parts.r10',JSON.stringify(data))}catch{}}
+const keys=Object.keys(data.parts);try{let old=JSON.parse(localStorage.getItem('afterglow.parts.r10'));if(old?.atlas===data.atlas)data=old}catch{};for(const id of ['part','l','r']){if(id!='part')$(id).add(new Option('없음',''));for(const k of keys)$(id).add(new Option(data.parts[k].name,k))} $('l').value='bottle_tilt';$('r').value='jigger_receive';function follow(pair){
+  if(!Array.isArray(pair)||!pair.some(Boolean)||!pair.every(k=>!k||keys.includes(k)))return
+  $('l').value=pair[0]||'';$('r').value=pair[1]||''
+}
+if(location.search.includes('live=1')){
+  follow( new URLSearchParams(location.search).get('pose')?.split(','))
+  window.addEventListener('message',e=>{
+    if(e.source===parent&&e.origin===location.origin&&e.data?.type==='follow'){
+      switchMode('combo');follow(e.data.pair);render()
+    }
+  })
+}
+const fields=['x','y','scale','rotation'];for(const f of fields){let label=document.createElement('label');label.textContent=f+' ';let input=document.createElement('input');input.type='number';input.step=f==='scale'?'.01':'1';input.id=f;label.append(input);$('fields').append(label);input.onchange=()=>{if(Number.isFinite(input.valueAsNumber)){cur()[f]=f==='scale'?Math.max(.01,input.valueAsNumber):input.valueAsNumber;changed()}}}const cur=()=>data.parts[$('part').value][$('side').value];function persist(){try{localStorage.setItem('afterglow.parts.r10',JSON.stringify(data))}catch{}}
 function changed(){cur().approved=false;persist();render()}
 function draw(k,s){if(!k)return;let p=data.parts[k],a=p[s], [x,y,w,h]=p.crop;q.save();q.translate(a.x,a.y);q.rotate(a.rotation*Math.PI/180);q.scale(a.flipX?-1:1,1);q.drawImage(sheet,x,y,w,h,-w*a.scale/2,-h*a.scale/2,w*a.scale,h*a.scale);q.restore()}
+
 function render(){
+ if(window.parent!==window&&location.search.includes("live=1")){
+   const preview=mode==='combo'?[$('l').value,$('r').value]:[$('side').value==='left'?$('part').value:null,$('side').value==='right'?$('part').value:null]
+   window.parent.postMessage({type:'parts-r10',parts:data,preview,mode},location.origin)
+ }
+
 $('combo').className=mode==='combo'?'on':''
 $('edit').className=mode==='edit'?'on':''
 $('motion').value=Object.keys(motions).find(k=>motions[k].leftArm===$('l').value&&motions[k].rightArm===$('r').value)||''
 if(!body.complete||!sheet.complete||!body.naturalWidth||!sheet.naturalWidth)return;q.clearRect(0,0,444,592);q.imageSmoothingEnabled=false;q.drawImage(body,145,0,150,592,145,0,150,592);if(mode==='edit'){draw($('part').value,$('side').value);for(const f of fields)$(f).value=cur()[f];$('flip').checked=cur().flipX;$('approve').textContent=cur().approved?'확정됨 ✓':'배치 확정'}else{draw($('l').value,'left');draw($('r').value,'right')}let n=keys.reduce((n,k)=>n+Number(data.parts[k].left.approved)+Number(data.parts[k].right.approved),0);$('status').textContent=n+'/30 확정 · '+(mode==='combo'?'미확정 파츠도 미리보기 가능':'선택한 팔 하나만 표시')}body.onload=sheet.onload=render;for(const id of ['part','side','l','r'])$(id).onchange=render;$('flip').onchange=()=>{cur().flipX=$('flip').checked;changed()};
 $('approve').onclick=()=>{cur().approved=true;persist();render()};
-$('next').onclick=()=>{for(const k of keys)for(const s of ['left','right'])if(!data.parts[k][s].approved){$('part').value=k;$('side').value=s;render();return}};function switchMode(m){
+$('next').onclick=()=>{for(const k of keys)for(const s of ['left','right'])if(!data.parts[k][s].approved){$('part').value=k;$('side').value=s;render();return}};
+window.addEventListener('storage',e=>{
+ if(e.key!=='afterglow.parts.r10')return
+ try{const next=JSON.parse(e.newValue)||defaults;if(next.atlas===defaults.atlas&&keys.every(k=>next.parts[k]?.left&&next.parts[k]?.right)){data=next;render()}}catch{}
+})
+function switchMode(m){
 if(m==='edit'&&mode==='combo'){
  const k=$('side').value==='left'?$('l').value:$('r').value
  if(k)$('part').value=k
