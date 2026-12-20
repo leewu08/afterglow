@@ -14756,6 +14756,10 @@ function mountBarStage(host) {
   const edit = $("#stageEdit"), settings = $("#stageSettings"), part = $("#stagePart");
   const face = $("#stageFace"), size = $("#stageSize"), layer = $("#stageLayer");
   const bar = activeBar();
+  const storageNav=document.createElement("div");
+  storageNav.style.cssText="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0";
+  for(const [zone,label] of [["shelf","진열장 관리"],["pantry","수납장 관리"],["fridge","냉장고 관리"]]){const button=document.createElement("button");button.type="button";button.className="chip";button.textContent=label;button.onclick=()=>{if(!frame)openStorage(zone)};storageNav.append(button);}
+  root.append(storageNav);
   const loadImage = src => Object.assign(new Image(), {src});
   const [gait, idle, props, high, low] = stageSprites.map(loadImage);
   // Furniture Lab v0.16 projection and layer geometry.
@@ -14867,7 +14871,7 @@ function drawWalk(t){
     const total=stock.filter(s=>s.id===id).length;
     const actualCols=Math.max(cols,Math.ceil(total/rows));
     const col=Math.floor(slot/rows), f=furniture[id];
-    return project(id,f.access==="side_access_left"?sw*(.12+.10*(col+.5)/actualCols):f.access==="side_access_right"?sw*(.78+.10*(col+.5)/actualCols):sw*(col+.5)/actualCols,slots[slot%rows]);
+    return project(id,sw*(.12+.76*(col+.5)/actualCols),slots[slot%rows]);
   }
   function target(i) {
     return project("counter",600*(.09+.57*i/Math.max(1,batch.length-1)),24);
@@ -15014,13 +15018,14 @@ function drawWalk(t){
     return {x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*270/r.height};
   }
   canvas.onpointerdown=e=>{
-    if(settings.hidden || drag) return;
+    if(frame || drag) return;
     const {x,y}=pointer(e);
     const id=ids.slice().reverse().sort((a,b)=>furniture[b].z-furniture[a].z).find(k=>{
       const g=geometry(k);
       return x>=g.left && x<=g.x+g.extent && y>=g.y && y<=g.y+g.h+g.depth;
     });
     if(!id)return;
+    if(settings.hidden){const zone={rack:"shelf",fridge:"fridge",cabinet:"pantry"}[id];if(zone)openStorage(zone);return;}
     part.value=id;
     drag={x:x-furniture[id].x,y:y-furniture[id].dy,id:e.pointerId};
     canvas.setPointerCapture(e.pointerId);
