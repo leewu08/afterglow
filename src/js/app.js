@@ -1,4 +1,7 @@
-if (appConfig.apiBase) $("#local").textContent = "● LOCAL + API";
+$("#local").textContent = "v"+APP_VERSION+" · "+(appConfig.apiBase?"LOCAL + API":"OFFLINE");
+$("#local").style.cssText="white-space:nowrap;font-weight:700;color:#ff90ce;cursor:pointer";
+$("#local").title="현재 버전 · 클릭하여 최신 페이지 다시 불러오기";
+$("#local").onclick=()=>{const u=new URL(location.href);u.searchParams.set("refresh",Date.now());location.href=u.href;};
 function currentView() {
   if (inRoom()) return barHome();
   switch (page) {
