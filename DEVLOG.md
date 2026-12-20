@@ -608,3 +608,8 @@ Afterglow는 집에 있는 재료로 지금 만들 수 있는 칵테일을 찾�
 ## 2026-12-21 · Cocktail Lab r10.2
 - 미완성 포즈 프레임 5(병 내려놓기), 8(지거 내려놓기)를 단계 생성 후 재생 목록에서 제외. 내부 상태 계산 및 후속 단계 스냅샷 유지. unfinishedPoseFrames 목록에서 추후 활성화 가능.
 - 원본 아트, 검수 좌표, 저장 구조 및 나머지 동작 유지. 미완성 범위는 우선 두 내려놓기 자세로 한정. 브라우저 및 전체 재생 테스트 미실시.
+
+## 2026-12-21 · Cocktail Lab r10.3
+- 제조 포즈 15종 체크 목록, 체크 시 재생 제외 및 레시피 재생 목록 즉시 재생성(처음부터), 해제 시 복원. 기본 5/8 유지. 이동·운반·대기는 제외 대상 아님.
+- localStorage afterglow.unfinishedPoses.r10에 프레임 ID 배열 저장. unfinished-poses.json 내보내기(schemaVersion, unfinishedPoses: frame/name/status/skipPlayback). 기존 아트 및 좌표 유지.
+- 코드 반영 확인, 실제 브라우저 및 전체 재생 테스트 미실시.
