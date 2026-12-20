@@ -100,29 +100,26 @@ function drawWalk(t){
   function bottleArt(k,x,y) {
     ctx.drawImage(colored(props,0,0,24,30,mixColor(k),null,k,false),Math.round(x)-12,Math.round(y)-25);
   }
-  let ready=false, drag=null, frame=0, current, batch, stock=[];
-  const recipes = D.filter(d=>d?.k.length && !d.deleted);
-  for (const d of recipes) {
-    const preview = d.k.some(k=>!has(d,k));
-    recipe.add(new Option(d.n + (preview?" · 미리보기":""),d.i));
-  }
-  // 보유 재료(S.bag) 전체를 보관 위치(storeOf)에 맞는 가구에 진열한다.
-  // 레시피에 필요하지만 없는 재료는 반투명(ghost) 미리보기로 같은 가구에 붙는다.
+  let ready=false, drag=null, frame=0, current, batch=[], stock=[], recipes=[];
   const STORE_FURNITURE={shelf:"rack",fridge:"fridge",pantry:"cabinet"};
   function rackCols(id){return Math.max(1,Math.floor(geometry(id).w/26))}
   function fits({id,slot}){return Math.floor(slot/FURNITURE_DEFS[id].slots.length)<rackCols(id)}
-
   function prepare() {
     if(frame) return;
-    current = recipes[recipe.selectedIndex];
-    const need = current.k.map(k=>options(current,k).find(x=>S.bag.includes(x)) ?? k);
-    const extra = [...new Set(need.filter(x=>!S.bag.includes(x)))];
-    stock = [...S.bag, ...extra].map(item=>({
-      item, id:STORE_FURNITURE[storeOf(item)], ghost:!S.bag.includes(item)
-    })).filter(s=>s.id);
+    const previous=recipe.value;
+    stock=[...new Set(S.bag)].map(item=>({item,id:STORE_FURNITURE[storeOf(item)]})).filter(s=>s.id);
     const counts={};
-    for(const s of stock) s.slot = counts[s.id] = (counts[s.id] ?? -1) + 1;
-    batch = need.map(item=>stock.find(s=>s.item===item)).filter(Boolean);
+    for(const s of stock) s.slot=counts[s.id]=(counts[s.id]??-1)+1;
+    const available=new Set(stock.map(s=>s.item));
+    const resolve=d=>d.k.map(k=>options(d,k).find(x=>available.has(x)));
+    recipes=D.filter(d=>d?.k.length&&!d.deleted&&resolve(d).every(x=>x!==undefined));
+    recipe.replaceChildren(...recipes.map(d=>new Option(d.n,d.i)));
+    if(recipes.some(d=>String(d.i)===previous))recipe.value=previous;
+    current=recipes[recipe.selectedIndex];
+    batch=current?[...new Set(resolve(current))].map(item=>stock.find(s=>s.item===item)):[];
+    if(!current)recipe.replaceChildren(new Option("제조 가능한 레시피 없음",""));
+    recipe.disabled=!current;
+    play.disabled=!current;
     paint();
   }
   root.refreshStock = prepare;
@@ -155,7 +152,7 @@ function drawWalk(t){
           const bi=batch.indexOf(s);
           if(bi>=0 && (bi<count || (bi===count && (walk?.heldId!=null || reach?.held)))) return;
           const p=source(s);
-          ctx.globalAlpha=s.ghost?.45:1;
+          ctx.globalAlpha=1;
           bottleArt(s.item,p.x,p.y);
           ctx.globalAlpha=1;
           shown++;
@@ -173,7 +170,7 @@ function drawWalk(t){
     if(reach?.held && reach.p.facing==="front") bottleArt(reach.item,reach.p.x+reach.a.h.x-40,100+reach.a.h.y+8);
     batch.slice(0,count).forEach((b,i)=>{
       const p=target(i);
-      ctx.globalAlpha=b.ghost?.45:1;
+      ctx.globalAlpha=1;
       bottleArt(b.item,p.x,p.y);
       ctx.globalAlpha=1;
     });
@@ -181,13 +178,15 @@ function drawWalk(t){
       const p=project("counter",500,24);
       ctx.drawImage(colored(props,96,0,24,30,null,current.c,"glass"+current.c,false),Math.round(p.x)-12,Math.round(p.y)-25);
     }
-    const owned=stock.filter(s=>!s.ghost).length;
-    status.textContent=label || (settings.hidden
+    const owned=stock.length;
+    status.textContent=label || (!current && settings.hidden ? "보유 재료로 제조 가능한 레시피가 없어요." : settings.hidden
       ? "v0.16 가구·잡기 연동 · 재료 "+batch.length+"종 · 집기 → 운반 → 셰이킹"+(shown<owned?" · 진열 "+shown+"/"+owned+"종":"")
       : "가구를 끌어 옮기면 자동으로 저장돼요.");
   }
   function controls(running) {
-    recipe.disabled=edit.disabled=running;
+    edit.disabled=running;
+    recipe.disabled=running||!current;
+    play.disabled=!running&&!current;
     play.textContent=running?"중지":"제조 시작";
   }
   function run() {
@@ -197,6 +196,8 @@ function drawWalk(t){
       controls(false);
       return paint();
     }
+    prepare();
+    if(!current || !batch.length) return;
     settings.hidden=true;
     sync();
     controls(true);
@@ -296,6 +297,6 @@ function drawWalk(t){
   recipe.onchange=prepare;
   play.onclick=run;
   Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,...Object.values(furnitureImages)].map(im=>im.decode()))
-    .then(()=>{ready=true;prepare();play.disabled=false})
+    .then(()=>{ready=true;prepare()})
     .catch(err=>{status.textContent="바 로딩 실패 · 페이지를 새로고침해 주세요.";console.error(err)});
 }
