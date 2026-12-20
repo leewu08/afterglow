@@ -14864,8 +14864,10 @@ function drawWalk(t){
 
   function source({id,slot}) {
     const {sw,slots}=FURNITURE_DEFS[id], rows=slots.length, cols=rackCols(id);
-    const col=Math.min(Math.floor(slot/rows),cols-1), f=furniture[id];
-    return project(id,f.access==="side_access_left"?sw*.17:f.access==="side_access_right"?sw*.83:sw*(col+.5)/cols,slots[slot%rows]);
+    const total=stock.filter(s=>s.id===id).length;
+    const actualCols=Math.max(cols,Math.ceil(total/rows));
+    const col=Math.floor(slot/rows), f=furniture[id];
+    return project(id,f.access==="side_access_left"?sw*(.12+.10*(col+.5)/actualCols):f.access==="side_access_right"?sw*(.78+.10*(col+.5)/actualCols):sw*(col+.5)/actualCols,slots[slot%rows]);
   }
   function target(i) {
     return project("counter",600*(.09+.57*i/Math.max(1,batch.length-1)),24);
@@ -14886,9 +14888,9 @@ function drawWalk(t){
           ctx.strokeRect(g.left,g.y,g.extent,g.h+g.depth);
         }
         stock.forEach(s=>{
-          if(s.id!==id || (!fits(s) && !batch.includes(s))) return;
+          if(s.id!==id) return;
           const bi=batch.indexOf(s);
-          if(bi>=0 && (bi<count || (bi===count && (walk?.heldId!=null || reach?.held)))) return;
+          if(bi>=0 && (bi<count || (bi===count && (walk?.heldId===s.item || (reach?.held && reach.item===s.item))))) return;
           const p=source(s);
           ctx.globalAlpha=1;
           bottleArt(s.item,p.x,p.y);
@@ -15032,7 +15034,7 @@ function drawWalk(t){
   canvas.onlostpointercapture=e=>{
     if(drag?.id===e.pointerId){drag=null;change({})}
   };
-  recipe.onchange=prepare;
+  recipe.onchange=()=>{current=recipes[recipe.selectedIndex];batch=current?[...new Set(current.k.map(k=>options(current,k).find(x=>stock.some(s=>s.item===x))))].map(item=>stock.find(s=>s.item===item)).filter(Boolean):[];paint();};
   play.onclick=run;
   Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,...Object.values(furnitureImages)].map(im=>im.decode()))
     .then(()=>{ready=true;prepare()})
