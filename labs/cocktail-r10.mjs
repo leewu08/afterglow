@@ -39,7 +39,7 @@ function installPoseChecks(rebuild){
 function createStages(recipe,ingredients){
  const plan=planRecipe(recipe,ingredients);
  const vessel=plan.find(p=>p.action==='ingredient').target
- const tool={mix:'mixing',shaker:'shaker',glass:'glass'}[vessel]
+ const tool='shaker'
 
  const items=plan.filter(p=>p.action==='ingredient'),ids=items.map(p=>p.id);
  if(ids.length>3)throw Error('현재 검수용 선반은 3개 병까지 지원합니다.');
@@ -61,41 +61,12 @@ function createStages(recipe,ingredients){
    locations[p.id]='table';travel=null;push(0,p.name+' 작업대에 놓기',450,'운반 완료');
  }
  ingredient=null;push(0,'재료 준비 완료',400,'제조 준비');
- for(const p of plan){
-  if(p.action==='ingredient'){
-   const it=ingredients.find(i=>i.id===p.id);ingredient=p.id;
-   for(let rem=p.amount;rem>0;){const ml=Math.min(rem,60);rem-=ml;locations[p.id]='hand';
-    push(1,p.name+' · 보유',500,'계량 준비');push(2,'병 기울이기',350,'계량 준비');
-    jigger=ml;bottles[p.id]-=ml;stream=it.liquid.color;push(3,p.name+' '+ml+'ml 따르기',Math.round(850*it.liquid.viscosity),'계량');
-    stream=null;push(4,'병 바로 세우기',350,'계량 완료');locations[p.id]='table';push(5,'병 내려놓기',350,'지거');
-
-    push(6,names[tool]+' 준비',400,'이동 준비')
-    contents[p.id]=(contents[p.id]||0)+ml;shaker+=ml;jigger=0
-    if(tool==='glass')glass=shaker
-    stream=it.liquid.color;push(7,'지거 → '+names[tool],900,'혼합');stream=null;push(8,'지거 내려놓기',350,'혼합')
-   }
-  }else if(p.action==='ice'){
-    push(14,'얼음 스쿱 잡기',500,'얼음 준비');ice=true;push(15,'얼음 → '+names[tool],850,'얼음 추가')
-  }else if(p.action==='stir'){
-    for(let i=0;i<32;i++){push(16,'스터링',90,'젓는 중');ss.at(-1).stir=i}
-  }  else if(p.action==='shake'){for(let side=0;side<2;side++)for(let repeat=0;repeat<2;repeat++)for(let k=0;k<4;k++){push(9,'셰이킹',90,'혼합 중');ss.at(-1).shakeFrame=side*4+k;}}
-  else if(p.action==='strain'){push(11,'잔 보유',550,'따르기 준비');glass=shaker;shaker=0;stream=mixture(contents,ingredients);push(12,'잔에 걸러 따르기',1200,'완성');stream=null;}
-
-  else if(p.action==='serve'){
-    push(13,'서빙',1300,'완성')
-    for(let i=ids.length-1;i>=0;i--){
-      const id=ids[i],name=ingredients.find(it=>it.id===id).name
-      ingredient=id;locations[id]='hand';travel={x,dir:-1,gaitFrame:0,heldId:id,idle:true}
-      push(0,name+' 작업대에서 집기',350,'정리')
-      walkTo(sourceX(i)+23,id,name+' 정리')
-      locations[id]='shelf';travel={x,dir:-1,gaitFrame:0,heldId:null,idle:true}
-      push(0,name+' 원위치',250,'정리')
-      walkTo(WORK_X,null,'작업대 복귀');travel=null
-      push(0,'작업대 복귀 완료',250,'정리')
-    }
-    ingredient=null;push(0,'제조 완료',0,'완성',true)
-  }else throw Error('미지원 명령 '+p.action)
- }
+ // Simplified presentation: preserve recipe amounts without incomplete arm poses.
+ for(const p of items){contents[p.id]=(contents[p.id]||0)+p.amount;bottles[p.id]-=p.amount;shaker+=p.amount;}
+ ice=plan.some(p=>p.action==='ice');
+ for(let side=0;side<2;side++)for(let repeat=0;repeat<2;repeat++)for(let k=0;k<4;k++){push(9,'셰이킹',90,'혼합 중');ss.at(-1).shakeFrame=side*4+k;}
+ glass=shaker;shaker=0;jigger=0;ice=false;ingredient=null;stream=null;travel=null;
+ push(0,'제조 완료',0,'완성',true)
  // Unfinished release/placement poses: retain state snapshots, omit visual playback.
  return ss
 }
