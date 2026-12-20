@@ -626,3 +626,7 @@ Afterglow는 집에 있는 재료로 지금 만들 수 있는 칵테일을 찾�
 - 제조 상태 아래 현재 합성 동작 미완성 체크/해제. 좌우 파츠 ID 쌍 별도 저장(afterglow.unfinishedCombos.r10), 자동 재생 중 체크 즉시 다음 정상 단계로 진행. 수동 검수 유지. 기존 개별 프레임 체크 유지.
 - JSON schemaVersion 2: unfinishedCombinations 및 unfinishedPoses. 기존 아트와 제조 상태 계산 유지. 전용 시트 동작은 기존 프레임 체크 사용.
 - 코드 반영 확인, 브라우저 및 Pages 배포 미검증.
+
+## 2026-12-21 · Cocktail Lab r10.7
+- 제조 상태 영역의 합성 동작 체크 바로 아래 JSON 저장 버튼 추가. 기존 schemaVersion 2 내보내기 함수 공유. 데이터 및 아트 변경 없음.
+- 코드 확인, 실제 브라우저 다운로드 및 Pages 배포 미검증.
