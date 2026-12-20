@@ -6,7 +6,6 @@ function barHome() {
     cold: storedIn("fridge").length,
     dry: storedIn("pantry").length,
     barName: activeBar().name,
-    stageSwitch: classicBar ? "제조 바" : "기존 홈바",
     bartenderAccess: '<button class="bartenderAccess" onclick="'+(bartenderArt&&bartenderConfig.visible?'bartenderTalk()':'bartenderSetup()')+'">바텐더</button>',
     shortcut: typeof menuShortcutHTML==="function" ? menuShortcutHTML():"",
   });
