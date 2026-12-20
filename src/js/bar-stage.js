@@ -101,8 +101,27 @@ function drawWalk(t){
  if(t.heldId!==null){const [hx,hy]=t.idle?[55,55]:carryAnchors[col];bottleArt(t.heldId,dx+(flip?63-hx:hx),100+hy+8);}
  ctx.save();if(flip){ctx.translate(dx+64,100);ctx.scale(-1,1);ctx.drawImage(gait,col*64,row*128,64,128,0,0,64,128);}else ctx.drawImage(gait,col*64,row*128,64,128,dx,100,64,128);ctx.restore();
 }
+  // Use the same ingredient artwork as the inventory, not a recolored generic bottle.
+  const stageIngredientArt = new Map();
+  function ingredientImage(k) {
+    const svg=graphic(k).match(/<svg\b[\s\S]*?<\/svg>/)?.[0];
+    if(!svg)return null;
+    if(stageIngredientArt.has(svg))return stageIngredientArt.get(svg);
+    const dims=svg.match(/viewBox="0 0 (\d+) (\d+)"/);
+    if(!dims)return null;
+    const w=+dims[1],h=+dims[2],im=new Image();
+    const entry={im,w,h,loaded:false};
+    stageIngredientArt.set(svg,entry);
+    im.onload=()=>{entry.loaded=true;if(ready&&!frame&&root.isConnected)paint()};
+    im.onerror=()=>{console.warn("Ingredient art load failed",k)};
+    im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" '));
+    return entry;
+  }
   function bottleArt(k,x,y) {
-    ctx.drawImage(colored(props,0,0,24,30,mixColor(k),null,k,false),Math.round(x)-12,Math.round(y)-25);
+    const art=ingredientImage(k);
+    if(!art?.loaded)return;
+    const w=Math.round(art.w/2),h=Math.round(art.h/2);
+    ctx.drawImage(art.im,Math.round(x-w/2),Math.round(y)-h+2,w,h);
   }
   let ready=false, drag=null, frame=0, current, batch=[], stock=[], recipes=[];
   const STORE_FURNITURE={shelf:"rack",fridge:"fridge",pantry:"cabinet"};
