@@ -1,0 +1,385 @@
+{
+  "version": 1,
+  "atlas": "arms-r9",
+  "body": "body.webp",
+  "sheet": "sheet.webp",
+  "width": 444,
+  "height": 592,
+  "parts": {
+    "bottle_hold": {
+      "name": "술병 잡기",
+      "crop": [
+        49,
+        42,
+        138,
+        158
+      ],
+      "left": {
+        "x": 191,
+        "y": 211,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      },
+      "right": {
+        "x": 253,
+        "y": 209,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      }
+    },
+    "jigger_hold": {
+      "name": "지거 잡기",
+      "crop": [
+        298,
+        42,
+        132,
+        152
+      ],
+      "left": {
+        "x": 189,
+        "y": 210,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      },
+      "right": {
+        "x": 255,
+        "y": 209,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      }
+    },
+    "shaker_hold": {
+      "name": "셰이커 잡기",
+      "crop": [
+        546,
+        42,
+        141,
+        152
+      ],
+      "left": {
+        "x": 191,
+        "y": 210,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      },
+      "right": {
+        "x": 253,
+        "y": 207,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      }
+    },
+    "mixing_hold": {
+      "name": "믹싱글라스 잡기",
+      "crop": [
+        794,
+        42,
+        140,
+        152
+      ],
+      "left": {
+        "x": 192,
+        "y": 208,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      },
+      "right": {
+        "x": 255,
+        "y": 209,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      }
+    },
+    "glass_hold": {
+      "name": "잔 잡기",
+      "crop": [
+        1042,
+        42,
+        146,
+        152
+      ],
+      "left": {
+        "x": 193,
+        "y": 209,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      },
+      "right": {
+        "x": 253,
+        "y": 207,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      }
+    },
+    "scoop_hold": {
+      "name": "스쿱 잡기",
+      "crop": [
+        1290,
+        42,
+        178,
+        158
+      ],
+      "left": {
+        "x": 203,
+        "y": 209,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      },
+      "right": {
+        "x": 241,
+        "y": 207,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      }
+    },
+    "bottle_tilt": {
+      "name": "술병 기울이기",
+      "crop": [
+        160,
+        263,
+        176,
+        118
+      ],
+      "left": {
+        "x": 167,
+        "y": 162,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      },
+      "right": {
+        "x": 279,
+        "y": 167,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      }
+    },
+    "jigger_tilt": {
+      "name": "지거 기울이기",
+      "crop": [
+        458,
+        270,
+        129,
+        111
+      ],
+      "left": {
+        "x": 150,
+        "y": 166,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      },
+      "right": {
+        "x": 293,
+        "y": 164,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      }
+    },
+    "shaker_tilt": {
+      "name": "셰이커 기울이기",
+      "crop": [
+        690,
+        270,
+        146,
+        111
+      ],
+      "left": {
+        "x": 155,
+        "y": 162,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      },
+      "right": {
+        "x": 289,
+        "y": 167,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      }
+    },
+    "mixing_tilt": {
+      "name": "믹싱글라스 기울이기",
+      "crop": [
+        944,
+        275,
+        140,
+        106
+      ],
+      "left": {
+        "x": 152,
+        "y": 164,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      },
+      "right": {
+        "x": 292,
+        "y": 161,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      }
+    },
+    "scoop_tilt": {
+      "name": "스쿱 기울이기",
+      "crop": [
+        1167,
+        281,
+        168,
+        100
+      ],
+      "left": {
+        "x": 159,
+        "y": 167,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      },
+      "right": {
+        "x": 280,
+        "y": 167,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      }
+    },
+    "jigger_receive": {
+      "name": "지거 받기",
+      "crop": [
+        298,
+        453,
+        132,
+        159
+      ],
+      "left": {
+        "x": 189,
+        "y": 209,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      },
+      "right": {
+        "x": 255,
+        "y": 209,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      }
+    },
+    "shaker_receive": {
+      "name": "셰이커 받기",
+      "crop": [
+        546,
+        453,
+        141,
+        159
+      ],
+      "left": {
+        "x": 192,
+        "y": 208,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      },
+      "right": {
+        "x": 255,
+        "y": 209,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      }
+    },
+    "mixing_receive": {
+      "name": "믹싱글라스 받기",
+      "crop": [
+        794,
+        453,
+        140,
+        159
+      ],
+      "left": {
+        "x": 193,
+        "y": 206,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      },
+      "right": {
+        "x": 255,
+        "y": 209,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      }
+    },
+    "glass_receive": {
+      "name": "잔 받기",
+      "crop": [
+        1042,
+        453,
+        146,
+        159
+      ],
+      "left": {
+        "x": 195,
+        "y": 207,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": false,
+        "approved": true
+      },
+      "right": {
+        "x": 255,
+        "y": 209,
+        "scale": 0.59,
+        "rotation": 0,
+        "flipX": true,
+        "approved": true
+      }
+    }
+  }
+}

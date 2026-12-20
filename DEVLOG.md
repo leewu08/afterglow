@@ -586,3 +586,8 @@ Afterglow는 집에 있는 재료로 지금 만들 수 있는 칵테일을 찾�
 - assets/shared/arms-r9/ 원본 두 장은 그대로 보존. 444×592 몸체 중앙부와 시트 15개 영역 사용. parts.json은 화면 좌우별 파츠 중심 x/y(px), scale(1=100%), rotation(시계방향 도), flipX와 approved 기록. motions.json은 두 팔 ID만 참조. 브라우저 자동 저장 및 JSON 입출력. 검수 결과는 JSON으로 내보낸 뒤 버전 관리 필요.
 - 다른 화면에서 arms-r9.js를 로드하고 const rig = await ArmRig('../assets/shared/arms-r9/'); rig.draw(canvas, rig.defaults, 'bottle_to_jigger') 또는 rig.draw(canvas, rig.defaults, {leftArm:'jigger_tilt',rightArm:'shaker_receive'}) 호출. 한쪽 ID 생략 가능.
 - 초기 30개 전부 미검수. 기울인 팔 소매 일부가 짧아 접합과 도구 접점 보정 필요. Node 모의 DOM 검사로 30개 전환, 좌우 독립 수정, 저장·복원 및 JSON 재적용, 7개 조합 통과. 합성 샘플 시각 검사. 로컬 Chromium 실행 파일 부재 및 원격 브라우저의 localhost 연결 거부. 모바일 실기기, 메인 빌드 및 npm test 미실시.
+
+## 2026-12-21 · Parts r10
+- 첨부 r10 기반 labs/parts-r10.html을 독립 검수 페이지로 등록. 기본 자유 조합, 상체와 전신 보기, 기존 제조 7종과 좌우 교환, 단일 팔 편집. 기존 앱, r9, 셰이킹 및 허브 기본값 유지.
+- assets/shared/arms-r10/parts.json은 사용자 검수본 30개 그대로 사용. 시트와 몸체, motions.json은 arms-r9 경로 공유. 화면 좌우와 중심 기준 유지. 개별 배치는 afterglow.parts.r10 자동 저장, 조합은 두 ID만 내보냄. 조합별 좌표 변경 없음.
+- 원본 치수와 합성 샘플 확인. Node 모의 DOM에서 초기 좌표, 7종 양방향, 단일 팔 전환 통과. 지거→셰이커 등 입구 간격과 어깨 접합은 추가 검수 필요. 커밋 시점 Pages, 모바일 실기기와 메인 앱 빌드 미검증.

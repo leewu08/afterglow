@@ -2,6 +2,7 @@
   "schema": 1,
   "defaultId": "mix-lab-v0207",
   "entries": [
+    {"id":"parts-r10","group":"제조","title":"팔 파츠 검수 r10 · 개별 검수와 자유 조합","path":"parts-r10.html"},
     {"id":"parts-r9","group":"제조","title":"팔 파츠 검수 r9 · 좌우 배치","path":"parts-r9.html"},
     {
       "id": "mix-lab-v0208",
