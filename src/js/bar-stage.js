@@ -127,7 +127,7 @@ function drawWalk(t){
       paintRecipeCard(art,true);
       finishedArt.set(key,art);
     }
-    ctx.drawImage(finishedArt.get(key),0,0,110,83,Math.round(x)-22,Math.round(y)-33,44,33);
+    ctx.drawImage(finishedArt.get(key),0,0,110,83,Math.round(x)-14,Math.round(y)-21,28,21);
   }
   function bottleArt(k,x,y) {
     const art=ingredientImage(k);
