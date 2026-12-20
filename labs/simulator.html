@@ -8,7 +8,7 @@
 </head>
 <body>
 <header>
-<h1>AFTERGLOW · Simulator</h1>
+<h1>AFTERGLOW · Simulator · v0.42.2</h1>
 <nav>
 <button id="toggle" disabled>짬통 (0)</button>
 <span id="archive">
@@ -29,10 +29,10 @@
 </details>
 <script>
 const $ = id => document.getElementById(id);
-const key = 'afterglow.simulator.trash.v1';
+const key = 'afterglow.simulator.trash.v2';
 const params = new URLSearchParams(location.search);
 let trash = new Set(), entries = [], defaultId;
-let inTrash = params.get('trash') === '1';
+let inTrash = false;
 let selected;
 try {
   const ids = JSON.parse(localStorage.getItem(key));
@@ -107,6 +107,7 @@ fetch('versions.json', {cache:'no-store'}).then(r => {
   return r.json();
 }).then(m => {
   entries = m.entries;
+  trash = new Set([...trash].filter(id=>entries.some(e=>e.id===id)));
   defaultId = m.defaultId;
   if (!Array.isArray(entries) || !entries.length) throw Error('빈 버전 목록');
   $('toggle').disabled = false;
