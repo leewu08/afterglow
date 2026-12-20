@@ -117,6 +117,18 @@ function drawWalk(t){
     im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" '));
     return entry;
   }
+  const finishedArt=new Map();
+  function drawFinishedCocktail(d,x,y) {
+    if(!d)return;
+    const key=JSON.stringify([d.i,d.c,d.g,d.k,d.v,d.n]);
+    if(!finishedArt.has(key)){
+      const art=document.createElement("canvas");
+      art.width=110;art.height=92;art.dataset.art=d.i;
+      paintRecipeCard(art,true);
+      finishedArt.set(key,art);
+    }
+    ctx.drawImage(finishedArt.get(key),0,0,110,83,Math.round(x)-22,Math.round(y)-33,44,33);
+  }
   function bottleArt(k,x,y) {
     const art=ingredientImage(k);
     if(!art?.loaded)return;
@@ -203,7 +215,7 @@ function drawWalk(t){
     });
     if(done || returning) {
       const p=project("counter",500,24);
-      ctx.drawImage(colored(props,96,0,24,30,null,current.c,"glass"+current.c,false),Math.round(p.x)-12,Math.round(p.y)-25);
+      drawFinishedCocktail(current,p.x,p.y);
     }
     const owned=stock.length;
     status.textContent=label || (!current && settings.hidden ? "보유 재료로 제조 가능한 레시피가 없어요." : settings.hidden
