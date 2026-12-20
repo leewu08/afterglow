@@ -2,9 +2,24 @@
   "schema": 1,
   "defaultId": "cocktail-r10",
   "entries": [
-    {"id":"cocktail-r10","group":"제조","title":"Cocktail Lab · 통합 제조와 실시간 파츠 검수","path":"current.html"},
-    {"id":"parts-r10","group":"제조","title":"팔 파츠 검수 r10 · 개별 검수와 자유 조합","path":"parts-r10.html"},
-    {"id":"parts-r9","group":"제조","title":"팔 파츠 검수 r9 · 좌우 배치","path":"parts-r9.html"},
+    {
+      "id": "cocktail-r10",
+      "group": "제조",
+      "title": "Cocktail Lab · 통합 제조와 실시간 파츠 검수",
+      "path": "current.html"
+    },
+    {
+      "id": "parts-r10",
+      "group": "제조",
+      "title": "팔 파츠 검수 r10 · 개별 검수와 자유 조합",
+      "path": "parts-r10.html"
+    },
+    {
+      "id": "parts-r9",
+      "group": "제조",
+      "title": "팔 파츠 검수 r9 · 좌우 배치",
+      "path": "parts-r9.html"
+    },
     {
       "id": "mix-lab-v0208",
       "group": "제조",
@@ -78,144 +93,5 @@
       "path": "archive/experiments/afterglow-auto-mixing.html"
     }
   ],
-  "trash": [
-    {
-      "id": "mix-lab-v0202",
-      "group": "제조",
-      "title": "mix-lab-v0202",
-      "path": "archive/experiments/mix-lab-v0202.html"
-    },
-    {
-      "id": "mix-lab-v020",
-      "group": "제조",
-      "title": "mix-lab-v020",
-      "path": "archive/experiments/mix-lab-v020.html"
-    },
-    {
-      "id": "recipe-carry-v0201",
-      "group": "제조",
-      "title": "recipe-carry-v0201",
-      "path": "archive/experiments/recipe-carry-v0201.html"
-    },
-    {
-      "id": "shake-v2",
-      "group": "셰이킹",
-      "title": "shake-v2",
-      "path": "archive/experiments/shake-v2.html"
-    },
-    {
-      "id": "shake-original-preview",
-      "group": "셰이킹",
-      "title": "shake-original-preview",
-      "path": "archive/experiments/shake-original-preview.html"
-    },
-    {
-      "id": "workbench-lab-v018",
-      "group": "작업대",
-      "title": "workbench-lab-v018",
-      "path": "archive/bartender-redesign/workbench-lab-v018.html"
-    },
-    {
-      "id": "workbench-lab-v017",
-      "group": "작업대",
-      "title": "workbench-lab-v017",
-      "path": "archive/bartender-redesign/workbench-lab-v017.html"
-    },
-    {
-      "id": "furniture-lab-v015",
-      "group": "작업대",
-      "title": "furniture-lab-v015",
-      "path": "archive/bartender-redesign/furniture-lab-v015.html"
-    },
-    {
-      "id": "furniture-lab-v014",
-      "group": "작업대",
-      "title": "furniture-lab-v014",
-      "path": "archive/bartender-redesign/furniture-lab-v014.html"
-    },
-    {
-      "id": "reach-sprite-lab-v012",
-      "group": "집기",
-      "title": "reach-sprite-lab-v012",
-      "path": "archive/bartender-redesign/reach-sprite-lab-v012.html"
-    },
-    {
-      "id": "reach-sprite-lab-v011",
-      "group": "집기",
-      "title": "reach-sprite-lab-v011",
-      "path": "archive/bartender-redesign/reach-sprite-lab-v011.html"
-    },
-    {
-      "id": "review-v09-test",
-      "group": "아트 검수",
-      "title": "review-v09-test",
-      "path": "archive/bartender-redesign/review-v09-test.html"
-    },
-    {
-      "id": "review-v08-test",
-      "group": "아트 검수",
-      "title": "review-v08-test",
-      "path": "archive/bartender-redesign/review-v08-test.html"
-    },
-    {
-      "id": "review-v07-test",
-      "group": "아트 검수",
-      "title": "review-v07-test",
-      "path": "archive/bartender-redesign/review-v07-test.html"
-    },
-    {
-      "id": "review-v06-test",
-      "group": "아트 검수",
-      "title": "review-v06-test",
-      "path": "archive/bartender-redesign/review-v06-test.html"
-    },
-    {
-      "id": "review",
-      "group": "아트 검수",
-      "title": "review",
-      "path": "archive/bartender-redesign/review.html"
-    },
-    {
-      "id": "afterglow-lab-fixed",
-      "group": "기타 실험",
-      "title": "afterglow-lab-fixed",
-      "path": "archive/experiments/afterglow-lab-fixed.html"
-    },
-    {
-      "id": "afterglow-motion",
-      "group": "기타 실험",
-      "title": "afterglow-motion",
-      "path": "archive/experiments/afterglow-motion.html"
-    },
-    {
-      "id": "afterglow-walnut",
-      "group": "기타 실험",
-      "title": "afterglow-walnut",
-      "path": "archive/experiments/afterglow-walnut.html"
-    },
-    {
-      "id": "afterglow-workstation",
-      "group": "기타 실험",
-      "title": "afterglow-workstation",
-      "path": "archive/experiments/afterglow-workstation.html"
-    },
-    {
-      "id": "mobile-preview",
-      "group": "기타 실험",
-      "title": "mobile-preview",
-      "path": "archive/experiments/mobile-preview.html"
-    },
-    {
-      "id": "scene-v2",
-      "group": "기타 실험",
-      "title": "scene-v2",
-      "path": "archive/experiments/scene-v2.html"
-    },
-    {
-      "id": "prototype-v04018",
-      "group": "기타 실험",
-      "title": "prototype-v04018",
-      "path": "archive/prototypes/afterglow/index.html"
-    }
-  ]
+  "trash": []
 }
