@@ -104,6 +104,7 @@ function applyBag(next) {
   bottleKey = -1;
   if (draft) draft = S.bag.slice();
   addedNow(added);
+  $("#barStage")?.refreshStock?.();
   return true;
 }
 function bulkBag(next) {
