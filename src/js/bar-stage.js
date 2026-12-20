@@ -22,6 +22,15 @@ function mountBarStage(host) {
   storageNav.style.cssText="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0";
   for(const [zone,label] of [["shelf","진열장 관리"],["pantry","수납장 관리"],["fridge","냉장고 관리"]]){const button=document.createElement("button");button.type="button";button.className="chip";button.textContent=label;button.onclick=()=>{if(!frame)openStorage(zone)};storageNav.append(button);}
   root.append(storageNav);
+  let traySheet=null;
+  const artInput=document.createElement("input");artInput.type="file";artInput.accept="image/png,image/webp";artInput.hidden=true;
+  const artButton=document.createElement("button");artButton.className="chip";artButton.textContent="쟁반 모션 아트 불러오기";
+  storageNav.append(artButton,artInput);artButton.onclick=()=>{if(!frame)artInput.click()};
+  function setTraySheet(src){const im=new Image();im.onload=()=>{if(im.width!==768||im.height!==512){status.textContent="768×512 정렬된 스프라이트가 필요합니다.";return}traySheet=im;artButton.textContent="쟁반 모션 적용됨";if(ready&&!frame)paint()};im.src=src}
+  artInput.onchange=()=>{if(frame||!artInput.files[0])return;const reader=new FileReader();reader.onload=()=>{setTraySheet(reader.result);try{localStorage.setItem("afterglowTraySheet",reader.result)}catch(e){}};reader.readAsDataURL(artInput.files[0])};
+  try{const saved=localStorage.getItem("afterglowTraySheet");if(saved)setTraySheet(saved)}catch(e){}
+  function trayCell(a){if(a.r===2)return null;if(a.kind==="inbetween")return [a.col,a.row];if(a.kind==="idle"||a.kind==="carry")return a.r===1?[6,1]:[0,0];const cells=a.r===1?[[4,2],[3,2],[2,2],[5,2],[7,2],[1,3]]:[[5,0],[4,0],[2,0],[0,1],[2,1],[3,1]];return cells[a.k]||null}
+
   const loadImage = src => Object.assign(new Image(), {src});
   const [gait, idle, props, high, low] = stageSprites.map(loadImage);
   // Furniture Lab v0.16 projection and layer geometry.
@@ -74,9 +83,11 @@ function reachPlan(id,p){
  const x=target.x-sign*(pose.hand.x-40);
  return {x,facing,pose,target,ok:x>=24&&x<=876&&Math.abs(100+pose.hand.y-target.y)<=14};
 }
-function drawReach(r){
+function drawReach(r,useTray=false){
  const {a,p,item,held}=r, f=p.facing, sign=f==='left'?-1:1;
  if(held) bottleArt(item,p.x+sign*(a.h.x-40),100+a.h.y+8);
+ const cell=useTray&&traySheet?trayCell(a):null;
+ if(cell){ctx.save();ctx.translate(Math.round(p.x),100);ctx.scale(sign,1);ctx.drawImage(traySheet,cell[0]*96,cell[1]*128,96,128,-40,0,96,128);ctx.restore();return;}
  let im,col,row,w,anchor;
  if(a.kind==='idle'){im=reference;col=a.r===2?0:a.r===1?3:2;row=0;w=64;anchor=32}
  else if(a.kind==='carry'){im=atlas;col=0;row=3;w=64;anchor=32}
@@ -198,7 +209,7 @@ function drawWalk(t){
       }
     };
     drawLevel(-1);
-    if(reach) drawReach(reach);
+    if(reach) drawReach(reach,tray);
     else if(walk) drawWalk(walk);
     else {
       const sheet=shake==null?idle:shake<8?high:low;
@@ -211,8 +222,8 @@ function drawWalk(t){
       const cy=walk?100+carryAnchors[walk.gaitFrame][1]+10:160;
       const cargo=batch.slice(0,count).filter(b=>b.item!==held);
       const w=Math.max(34,cargo.length*13+8);
-      ctx.fillStyle='#342b38';ctx.fillRect(Math.round(cx-w/2),Math.round(cy)-3,w,5);
-      ctx.fillStyle='#b4a0a0';ctx.fillRect(Math.round(cx-w/2),Math.round(cy)-3,w,1);
+      if(!(reach&&traySheet&&trayCell(reach.a))){ctx.fillStyle='#342b38';ctx.fillRect(Math.round(cx-w/2),Math.round(cy)-3,w,5);
+      ctx.fillStyle='#b4a0a0';ctx.fillRect(Math.round(cx-w/2),Math.round(cy)-3,w,1);}
       cargo.forEach((b,j)=>bottleArt(b.item,cx+(j-(cargo.length-1)/2)*13,cy-3));
     }
     if(!tray) batch.slice(0,count).forEach((b,i)=>{
