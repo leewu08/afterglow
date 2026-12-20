@@ -630,3 +630,7 @@ Afterglow는 집에 있는 재료로 지금 만들 수 있는 칵테일을 찾�
 ## 2026-12-21 · Cocktail Lab r10.7
 - 제조 상태 영역의 합성 동작 체크 바로 아래 JSON 저장 버튼 추가. 기존 schemaVersion 2 내보내기 함수 공유. 데이터 및 아트 변경 없음.
 - 코드 확인, 실제 브라우저 다운로드 및 Pages 배포 미검증.
+
+## 2026-12-21 · r10.7 검수 결과 보존
+- 사용자 제출 unfinished-poses.json(schemaVersion 1)을 assets/shared/arms-r10/unfinished-poses.json에 보존. 미완성 프레임 1,4,5,6,8,13,14 총 7개. 좌우 조합 정보 없음.
+- 재제작 대기 목록이며 실행 코드, 기본 재생 설정, 아트 및 좌표 변경 없음. JSON 구조 확인, 실행 테스트 대상 변경 없음.
