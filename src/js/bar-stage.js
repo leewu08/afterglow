@@ -200,6 +200,7 @@ function drawWalk(t){
       ctx.drawImage(sheet,((shake||0)%4)*96,0,96,128,workX()-48,100,96,128);
     }
     drawLevel(1);
+    if(reach?.held && reach.p.facing==="front") bottleArt(reach.item,reach.p.x+reach.a.h.x-40,100+reach.a.h.y+8);
     batch.slice(0,count).forEach((b,i)=>{
       const p=target(i);
       ctx.globalAlpha=b.ghost?.45:1;
@@ -212,7 +213,7 @@ function drawWalk(t){
     }
     const owned=stock.filter(s=>!s.ghost).length;
     status.textContent=label || (settings.hidden
-      ? "재료 "+batch.length+"종 · 운반 → 셰이킹 → 완성"+(shown<owned?" · 진열 "+shown+"/"+owned+"종":"")
+      ? "v0.16 잡기 연동 · 재료 "+batch.length+"종 · 집기 → 운반 → 셰이킹"+(shown<owned?" · 진열 "+shown+"/"+owned+"종":"")
       : "가구를 끌어 옮기면 자동으로 저장돼요.");
   }
   function controls(running) {
@@ -246,7 +247,7 @@ function drawWalk(t){
       const [p,q]=plans[i], name=displayItem(b.item);
       trip(p.x,null,i,FURNITURE_DEFS[b.id].label+" · "+name);
       motion(p,reachSequence(p.pose),b.item,false,i,name+" 손 뻗기");
-      motion(p,[keyPose(p.pose.row,p.pose.col)],b.item,true,i,name+" 집기");
+      motion(p,[keyPose(p.pose.row,p.pose.col),keyPose(p.pose.row,p.pose.col)],b.item,true,i,name+" 집기");
       motion(p,retractSequence(p.pose),b.item,true,i,name+" 자세 복귀");
       trip(q.x,b.item,i,name+" 운반 중");
       motion(q,retractSequence(q.pose).reverse(),b.item,true,i,name+" 내려놓기");
