@@ -14703,10 +14703,7 @@ function bartenderGeometry(r,p=bartenderConfig,c=bartenderCounter(r)?.[1]){
   const center=Math.max(-wallOrigin+w/2,Math.min(wallSpan-wallOrigin-w/2,desired));
   return {left:100*(wallOrigin+center-w/2)/wallSpan,width:100*w/wallSpan,height:Math.max(0,Math.min(100,c.y/H*100))};
 }
-function bartenderScene(r){
-  if(!bartenderConfig.visible||!bartenderArt)return '';
-  return `<div class="bartenderStage" hidden>${layout?`<div class="bartenderSprite">${bartenderPortrait()}</div>`:`<button type="button" class="bartenderSprite" aria-label="바텐더와 대화" onclick="bartenderTalk()">${bartenderPortrait()}</button>`}</div>`;
-}
+function bartenderScene(r){return '';}
 function placeBartender(r,wall){
   const stage=wall.querySelector('.bartenderStage');
   if(!stage)return;
@@ -14737,7 +14734,7 @@ function bartenderTalk(){if(!bartenderArt)return bartenderSetup();closeBottlePop
 function bartenderQuestionArt(){return bartenderConfig.visible?bartenderPortrait('thinking','bartenderQuestionArt'):'';}
 function bartenderResultArt(){return bartenderConfig.visible?bartenderPortrait('recommend','bartenderQuestionArt'):'';}
 
-;
+
 // src/js/bar-stage.js
 function openSimulator() {
   const modal = stockDialog("시뮬레이터",
