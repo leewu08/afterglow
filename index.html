@@ -7156,6 +7156,7 @@ function applyBag(next) {
   bottleKey = -1;
   if (draft) draft = S.bag.slice();
   addedNow(added);
+  $("#barStage")?.refreshStock?.();
   return true;
 }
 function bulkBag(next) {
@@ -7460,6 +7461,7 @@ function renderStockRecipes() {
 }
 
 ;
+
 // src/js/ingredient-art.js
 // v0.6.0 · 재료 번호 → 병형, 윗단, 반폭, 유리/내용물, 마개, 라벨, 문양, 장식
 // 화면 표시 전용. 재료 번호나 저장 상태에 디자인 정보를 섞지 않는다.
@@ -14766,6 +14768,10 @@ function mountBarStage(host) {
 const FURNITURE_DEFS={rack:{label:'진열장',asset:'src/assets/cabinets/liquor-cabinet.svg',sw:360,sh:430,h:145,slots:[124,215,306]},fridge:{label:'냉장고',asset:'src/assets/fridges/fridge-base.svg',sw:240,sh:430,h:142,slots:[113,195,277,359]},cabinet:{label:'수납장',asset:'src/assets/cabinets/low.svg',sw:360,sh:230,h:88,slots:[64,112,160]},counter:{label:'작업대',asset:'src/assets/counters/bar-counter.svg',sw:600,sh:230,h:76,slots:[]}};
 const FURNITURE_DEFAULTS={rack:{x:45,size:100,dy:0,access:'front_access'},fridge:{x:235,size:100,dy:0,access:'front_access'},cabinet:{x:425,size:100,dy:0,access:'side_access_left'},counter:{x:650,size:100,dy:0,access:'foreground_access'}};
 for(const f of Object.values(FURNITURE_DEFAULTS))f.z=f.access==='foreground_access'?1:-1;
+  // 가구 방향은 앞·뒤·왼쪽·오른쪽 4가지만 사용한다.
+  const FACES=[['front_access','앞'],['back_access','뒤'],['side_access_left','왼쪽'],['side_access_right','오른쪽']];
+  face.replaceChildren(...FACES.map(([v,l])=>new Option(l,v)));
+
   const furniture = structuredClone(FURNITURE_DEFAULTS), ids = Object.keys(furniture);
   const furnitureImages = {};
   for (const id of ids) {
@@ -14776,10 +14782,39 @@ for(const f of Object.values(FURNITURE_DEFAULTS))f.z=f.access==='foreground_acce
         [-1,1].includes(f.z) && ["foreground_access", ...Array.from(face.options,o=>o.value)].includes(f.access))
       furniture[id] = {...f};
   }
-function geometry(id,f=furniture[id]){const d=FURNITURE_DEFS[id],h=d.h*f.size/100,w=h*d.sw/d.sh,side=f.access==='side_access_left'||f.access==='side_access_right',sign=f.access==='side_access_right'?-1:1,fw=side?w*.54:w,depth=side?Math.min(16,w*.16):0,top=218+f.dy-h-(side?depth:0)+(f.z===1?16:0);return{x:f.x,y:top,z:f.z,h,w:fw,depth,sign,side,extent:fw+(side&&sign===1?12:0),left:f.x-(side&&sign===-1?12:0)}}
-function project(id,u,v){const d=FURNITURE_DEFS[id],g=geometry(id);let t=u/d.sw;return{x:g.x+g.w*t,y:g.y+g.h*v/d.sh+(g.side?(g.sign===1?t:1-t)*g.depth:0)}}
-function drawFurniture(id){const g=geometry(id),im=furnitureImages[id];ctx.save();if(g.side){ctx.fillStyle='#30252b';let edge=g.sign===1?g.x+g.w:g.x;let edgeY=g.y+g.depth;ctx.beginPath();ctx.moveTo(edge,edgeY);ctx.lineTo(edge+g.sign*12,edgeY-7);ctx.lineTo(edge+g.sign*12,edgeY+g.h-7);ctx.lineTo(edge,edgeY+g.h);ctx.closePath();ctx.fill();ctx.transform(1,g.sign*g.depth/g.w,0,1,g.x,g.y+(g.sign===-1?g.depth:0));ctx.drawImage(im,0,0,g.w,g.h)}else ctx.drawImage(im,g.x,g.y,g.w,g.h);ctx.restore();ctx.fillStyle='#d8c5bd';ctx.font='10px sans-serif';ctx.fillText(FURNITURE_DEFS[id].label,g.x,g.y-5)}
-const carryAnchors=[[55,54],[54,55],[55,54],[55,54],[55,54],[55,54],[55,55],[55,54]];
+function geometry(id,f=furniture[id]){
+    const d=FURNITURE_DEFS[id], h=d.h*f.size/100, w=h*d.sw/d.sh;
+    const side=f.access==='side_access_left'||f.access==='side_access_right';
+    const back=f.access==='back_access';
+    const sign=f.access==='side_access_right'?-1:1;
+    const fw=side?w*.54:w;
+    const top=218+f.dy-h+(f.z===1?16:0);
+    return{x:f.x,y:top,z:f.z,h,w:fw,depth:0,sign,side,back,
+      extent:fw+(side&&sign===1?12:0),left:f.x-(side&&sign===-1?12:0)};
+  }
+  function project(id,u,v){
+    const d=FURNITURE_DEFS[id],g=geometry(id);
+    let t=u/d.sw;
+    if(g.back)t=1-t;
+    return{x:g.x+g.w*t,y:g.y+g.h*v/d.sh};
+  }
+  function drawFurniture(id){
+    const g=geometry(id),im=furnitureImages[id];
+    ctx.save();
+    if(g.side){
+      ctx.fillStyle='#30252b';
+      ctx.fillRect(g.sign===1?g.x+g.w:g.x-12,g.y,12,g.h);
+    }
+    if(g.back){
+      ctx.translate(g.x+g.w,g.y);
+      ctx.scale(-1,1);
+      ctx.drawImage(im,0,0,g.w,g.h);
+    }else ctx.drawImage(im,g.x,g.y,g.w,g.h);
+    ctx.restore();
+    ctx.fillStyle='#d8c5bd';ctx.font='10px sans-serif';
+    ctx.fillText(FURNITURE_DEFS[id].label,g.x,g.y-5);
+  }
+  const carryAnchors=[[55,54],[54,55],[55,54],[55,54],[55,54],[55,54],[55,55],[55,54]];
 const cellCache=new Map();
 const bottlePalette=new Map([['84,123,88',1],['69,102,77',.83],['145,168,121',1.25]]);
 const liquidPalette=new Map([['214,174,120',1],['184,139,87',.85],['205,131,108',1],['229,162,139',1.15]]);
@@ -14798,27 +14833,37 @@ function drawWalk(t){
   function bottleArt(k,x,y) {
     ctx.drawImage(colored(props,0,0,24,30,mixColor(k),null,k,false),Math.round(x)-12,Math.round(y)-25);
   }
-  let ready=false, drag=null, frame=0, current, batch;
+  let ready=false, drag=null, frame=0, current, batch, stock=[];
   const recipes = D.filter(d=>d?.k.length && !d.deleted);
   for (const d of recipes) {
     const preview = d.k.some(k=>!has(d,k));
     recipe.add(new Option(d.n + (preview?" · 미리보기":""),d.i));
   }
+  // 보유 재료(S.bag) 전체를 보관 위치(storeOf)에 맞는 가구에 진열한다.
+  // 레시피에 필요하지만 없는 재료는 반투명(ghost) 미리보기로 같은 가구에 붙는다.
+  const STORE_FURNITURE={shelf:"rack",fridge:"fridge",pantry:"cabinet"};
+  function rackCols(id){return Math.max(1,Math.floor(geometry(id).w/26))}
+  function fits({id,slot}){return Math.floor(slot/FURNITURE_DEFS[id].slots.length)<rackCols(id)}
+
   function prepare() {
+    if(frame) return;
     current = recipes[recipe.selectedIndex];
-    const counts = {};
-    batch = current.k.map(k=>{
-      const item = options(current,k).find(x=>S.bag.includes(x)) ?? k;
-      const id = {shelf:"rack",fridge:"fridge",pantry:"cabinet"}[storeOf(item)];
-      const slot = counts[id] || 0;
-      counts[id] = slot+1;
-      return {item,id,slot};
-    });
+    const need = current.k.map(k=>options(current,k).find(x=>S.bag.includes(x)) ?? k);
+    const extra = [...new Set(need.filter(x=>!S.bag.includes(x)))];
+    stock = [...S.bag, ...extra].map(item=>({
+      item, id:STORE_FURNITURE[storeOf(item)], ghost:!S.bag.includes(item)
+    })).filter(s=>s.id);
+    const counts={};
+    for(const s of stock) s.slot = counts[s.id] = (counts[s.id] ?? -1) + 1;
+    batch = need.map(item=>stock.find(s=>s.item===item)).filter(Boolean);
     paint();
   }
+  root.refreshStock = prepare;
+
   function source({id,slot}) {
-    const {sw,slots} = FURNITURE_DEFS[id];
-    return project(id,sw*(.2+.2*Math.floor(slot/slots.length)),slots[slot%slots.length]);
+    const {sw,slots}=FURNITURE_DEFS[id], rows=slots.length, cols=rackCols(id);
+    const col=Math.min(Math.floor(slot/rows),cols-1);
+    return project(id,sw*(col+.5)/cols,slots[slot%rows]);
   }
   function target(i) {
     return project("counter",600*(.09+.57*i/Math.max(1,batch.length-1)),24);
@@ -14827,6 +14872,7 @@ function drawWalk(t){
   function paint(state={}) {
     if (!ready) return;
     const {count=0,walk,shake,done,label} = state;
+    let shown=0;
     ctx.clearRect(0,0,900,270);
     const drawLevel = z=>{
       for(const id of ids) {
@@ -14837,11 +14883,15 @@ function drawWalk(t){
           ctx.strokeStyle="#edbc90";
           ctx.strokeRect(g.left,g.y,g.extent,g.h+g.depth);
         }
-        batch.forEach((b,i)=>{
-          if(b.id===id && i>=count && !(i===count && walk?.heldId!=null)){
-            const p=source(b);
-            bottleArt(b.item,p.x,p.y);
-          }
+        stock.forEach(s=>{
+          if(s.id!==id || (!fits(s) && !batch.includes(s))) return;
+          const bi=batch.indexOf(s);
+          if(bi>=0 && (bi<count || (bi===count && walk?.heldId!=null))) return;
+          const p=source(s);
+          ctx.globalAlpha=s.ghost?.45:1;
+          bottleArt(s.item,p.x,p.y);
+          ctx.globalAlpha=1;
+          shown++;
         });
       }
     };
@@ -14854,13 +14904,18 @@ function drawWalk(t){
     drawLevel(1);
     batch.slice(0,count).forEach((b,i)=>{
       const p=target(i);
+      ctx.globalAlpha=b.ghost?.45:1;
       bottleArt(b.item,p.x,p.y);
+      ctx.globalAlpha=1;
     });
     if(done) {
       const p=project("counter",500,24);
       ctx.drawImage(colored(props,96,0,24,30,null,current.c,"glass"+current.c,false),Math.round(p.x)-12,Math.round(p.y)-25);
     }
-    status.textContent=label || (settings.hidden?"재료 "+batch.length+"종 · 운반 → 셰이킹 → 완성":"가구를 끌어 옮기면 자동으로 저장돼요.");
+    const owned=stock.filter(s=>!s.ghost).length;
+    status.textContent=label || (settings.hidden
+      ? "재료 "+batch.length+"종 · 운반 → 셰이킹 → 완성"+(shown<owned?" · 진열 "+shown+"/"+owned+"종":"")
+      : "가구를 끌어 옮기면 자동으로 저장돼요.");
   }
   function controls(running) {
     recipe.disabled=edit.disabled=running;
@@ -14969,6 +15024,7 @@ function drawWalk(t){
 }
 
 ;
+
 // src/js/app.js
 if (appConfig.apiBase) $("#local").textContent = "● LOCAL + API";
 function currentView() {
