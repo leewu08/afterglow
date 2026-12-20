@@ -18,7 +18,7 @@ const poseKey='afterglow.unfinishedPoses.r10';
 let unfinishedPoseFrames=new Set([5,8]);
 try{const saved=JSON.parse(localStorage.getItem(poseKey));if(Array.isArray(saved))unfinishedPoseFrames=new Set(saved.filter(n=>Object.hasOwn(poseLabels,n)))}catch{}
 function installPoseChecks(rebuild){
- const panel=document.createElement('details');const summary=document.createElement('summary');panel.append(summary);
+ const panel=document.createElement('details');panel.open=true;const summary=document.createElement('summary');panel.append(summary);
  const update=()=>summary.textContent='미완성 자세 체크 ('+unfinishedPoseFrames.size+'개 · 재생 생략)';
  update();
  for(const [id,name] of Object.entries(poseLabels)){
@@ -26,7 +26,7 @@ function installPoseChecks(rebuild){
  input.onchange=()=>{stop();if(input.checked)unfinishedPoseFrames.add(+id);else unfinishedPoseFrames.delete(+id);try{localStorage.setItem(poseKey,JSON.stringify([...unfinishedPoseFrames]))}catch{}update();rebuild()};
  label.append(input,document.createTextNode(name));panel.append(label);
  }
- const b=document.createElement('button');b.textContent='미완성 자세 JSON 내보내기';b.onclick=()=>{const payload={schemaVersion:1,unfinishedPoses:[...unfinishedPoseFrames].sort((a,b)=>a-b).map(frame=>({frame,name:poseLabels[frame],status:'unfinished',skipPlayback:true}))};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='unfinished-poses.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};panel.append(b);$('sim').append(panel);
+ const b=document.createElement('button');b.textContent='미완성 자세 JSON 내보내기';b.onclick=()=>{const payload={schemaVersion:1,unfinishedPoses:[...unfinishedPoseFrames].sort((a,b)=>a-b).map(frame=>({frame,name:poseLabels[frame],status:'unfinished',skipPlayback:true}))};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='unfinished-poses.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};panel.append(b);$('poseList').replaceChildren(panel);
 }
 function createStages(recipe,ingredients){
  const plan=planRecipe(recipe,ingredients);
