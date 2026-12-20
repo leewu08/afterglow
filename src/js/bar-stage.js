@@ -1,4 +1,3 @@
-let classicBar = false;
 function openSimulator() {
   const modal = stockDialog("시뮬레이터",
     '<button class="stageLink">가구 배치 · 바텐더 제조</button>' +
@@ -6,7 +5,6 @@ function openSimulator() {
   if (location.protocol === "file:") modal.querySelector("a").href = "https://leewu08.github.io/afterglow/labs/simulator.html";
   modal.querySelector(".stageLink").onclick = () => {
     modal.close();
-    if (classicBar) { classicBar = false; render(); }
     $("#stageRecipe").focus();
   };
 }
@@ -299,5 +297,5 @@ function drawWalk(t){
   play.onclick=run;
   Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,...Object.values(furnitureImages)].map(im=>im.decode()))
     .then(()=>{ready=true;prepare();play.disabled=false})
-    .catch(err=>{status.textContent="바 로딩 실패 · 기존 홈바를 이용해 주세요.";console.error(err)});
+    .catch(err=>{status.textContent="바 로딩 실패 · 페이지를 새로고침해 주세요.";console.error(err)});
 }
