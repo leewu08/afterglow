@@ -73,7 +73,9 @@ function createStages(recipe,ingredients){
     ingredient=null;push(0,'제조 완료',0,'완성',true)
   }else throw Error('미지원 명령 '+p.action)
  }
- return ss
+ // Unfinished release/placement poses: retain state snapshots, omit visual playback.
+ const unfinishedPoseFrames=new Set([5,8]);
+ return ss.filter(stage=>!unfinishedPoseFrames.has(stage.frame))
 }
 const slots={jigger:{x:59,y:79},shaker:{x:107,y:74},glass:{x:126,y:77}};let index=0,playing=false,ready=false,timer=null,token=0;
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}// Palette replacement is limited to explicitly identified prop RGB values, never skin/body.
