@@ -580,3 +580,9 @@ Afterglow는 집에 있는 재료로 지금 만들 수 있는 칵테일을 찾�
 - 데이터 구조: 저장소 레시피/재고 및 `afterglow1` 변경 없음. QC JSON schema 1은 원본 크롭, 프레임별 보정, 실제 픽셀 bbox, 기준점 null, 검수 상태와 임시 Y-band 마스크를 별도 기록. 기존 런타임 팔 합성 코드는 이번 단계에서 변경하지 않음.
 - 실제 확인: `main` 최신 원본 헤드 `5687b831`을 기준으로 `DEVLOG.md`, `AGENTS.md`, `labs/versions.json` 및 에셋 경로 확인. 현재 제조 포즈 PNG는 GitHub PNG 헤더 기준 672×256, 96×128 × 7열 × 2행으로 기록되고 Mix Lab v0.20.8의 14개 포즈 식별자와 대응함. 이 정보는 시트 구조에 대한 확인이며 픽셀 기준점 실측값은 아님.
 - 미완성/제약: PNG 바이너리를 로컬 분석 환경으로 직접 전달하지 못해 얼굴/발/어깨 좌표의 실제 픽셀 측정과 고정 영역 차분 0 달성은 미검증. 기본 상·하단 Y 마스크는 임시값으로 확정된 고정 영역이 아님. Playwright/Chromium에서 file:// 및 localhost 탐색이 실행환경 정책에 의해 차단되어 실제 렌더링 동작 검증 실패; GitHub Pages 배포 결과, 모바일, Safari, 전체 빌드/npm test도 미검증. 원본 파일 또는 승인된 영역 마스크 확보 후 실제 픽셀 검수 및 재정렬이 필요함.
+
+## 2026-12-21 · 팔 파츠 검수 r9
+- 독립 labs/parts-r9.html 및 arms-r9.js 추가. 검수 도구로 허브에 등록. 기존 기본 동작, 셰이킹, current.html 및 앱 저장 데이터 유지. r8.2 자유 편집 도구는 별도 유지.
+- assets/shared/arms-r9/ 원본 두 장은 그대로 보존. 444×592 몸체 중앙부와 시트 15개 영역 사용. parts.json은 화면 좌우별 파츠 중심 x/y(px), scale(1=100%), rotation(시계방향 도), flipX와 approved 기록. motions.json은 두 팔 ID만 참조. 브라우저 자동 저장 및 JSON 입출력. 검수 결과는 JSON으로 내보낸 뒤 버전 관리 필요.
+- 다른 화면에서 arms-r9.js를 로드하고 const rig = await ArmRig('../assets/shared/arms-r9/'); rig.draw(canvas, rig.defaults, 'bottle_to_jigger') 또는 rig.draw(canvas, rig.defaults, {leftArm:'jigger_tilt',rightArm:'shaker_receive'}) 호출. 한쪽 ID 생략 가능.
+- 초기 30개 전부 미검수. 기울인 팔 소매 일부가 짧아 접합과 도구 접점 보정 필요. Node 모의 DOM 검사로 30개 전환, 좌우 독립 수정, 저장·복원 및 JSON 재적용, 7개 조합 통과. 합성 샘플 시각 검사. 로컬 Chromium 실행 파일 부재 및 원격 브라우저의 localhost 연결 거부. 모바일 실기기, 메인 빌드 및 npm test 미실시.

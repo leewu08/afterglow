@@ -1,0 +1,37 @@
+{
+  "bottle_to_jigger": {
+    "name": "술병 → 지거",
+    "leftArm": "bottle_tilt",
+    "rightArm": "jigger_receive"
+  },
+  "jigger_to_shaker": {
+    "name": "지거 → 셰이커",
+    "leftArm": "jigger_tilt",
+    "rightArm": "shaker_receive"
+  },
+  "jigger_to_mixing": {
+    "name": "지거 → 믹싱글라스",
+    "leftArm": "jigger_tilt",
+    "rightArm": "mixing_receive"
+  },
+  "scoop_to_shaker": {
+    "name": "스쿱 → 셰이커",
+    "leftArm": "scoop_tilt",
+    "rightArm": "shaker_receive"
+  },
+  "scoop_to_mixing": {
+    "name": "스쿱 → 믹싱글라스",
+    "leftArm": "scoop_tilt",
+    "rightArm": "mixing_receive"
+  },
+  "shaker_to_glass": {
+    "name": "셰이커 → 잔",
+    "leftArm": "shaker_tilt",
+    "rightArm": "glass_receive"
+  },
+  "mixing_to_glass": {
+    "name": "믹싱글라스 → 잔",
+    "leftArm": "mixing_tilt",
+    "rightArm": "glass_receive"
+  }
+}
