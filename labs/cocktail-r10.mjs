@@ -62,12 +62,15 @@ function createStages(recipe,ingredients){
     push(13,'서빙',1300,'완성')
     for(let i=ids.length-1;i>=0;i--){
       const id=ids[i],name=ingredients.find(it=>it.id===id).name
-      ingredient=id;locations[id]='hand'
+      ingredient=id;locations[id]='hand';travel={x,dir:-1,gaitFrame:0,heldId:id,idle:true}
+      push(0,name+' 작업대에서 집기',350,'정리')
       walkTo(sourceX(i)+23,id,name+' 정리')
       locations[id]='shelf';travel={x,dir:-1,gaitFrame:0,heldId:null,idle:true}
       push(0,name+' 원위치',250,'정리')
+      walkTo(WORK_X,null,'작업대 복귀');travel=null
+      push(0,'작업대 복귀 완료',250,'정리')
     }
-    walkTo(WORK_X,null,'작업대 복귀');travel=null;push(0,'제조 완료',0,'완성',true)
+    ingredient=null;push(0,'제조 완료',0,'완성',true)
   }else throw Error('미지원 명령 '+p.action)
  }
  return ss
@@ -195,7 +198,7 @@ window.addEventListener('storage',e=>{if(e.key===key)refresh(JSON.parse(e.newVal
 window.addEventListener('message',e=>{
  if(!ready||e.origin!==location.origin||e.source!==$('lab').contentWindow||e.data?.type!=='parts-r10'||!valid(e.data.parts))return
  parts=e.data.parts
- if(!playing&&!$('editor').hidden&&e.data.preview?.some(Boolean)&&e.data.preview.every(k=>!k||Object.hasOwn(parts.parts,k))){const requested=e.data.preview;preview=e.data.mode==="edit"?requested.map((k,i)=>k||preview?.[i]||null):requested}
+ if(!playing&&!$('editor').hidden&&e.data.preview?.some(Boolean)&&e.data.preview.every(k=>!k||Object.hasOwn(parts.parts,k))){const requested=e.data.preview;preview=[...requested]}
  sync()
 })
 $('toggle').onclick=()=>{
