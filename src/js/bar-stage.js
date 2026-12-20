@@ -141,7 +141,8 @@ function drawWalk(t){
   function workX(){return Math.round(project("counter",300,24).x)}
   function paint(state={}) {
     if (!ready) return;
-    const {count=0,walk,reach,shake,done,label} = state;
+    const {count=0,walk,reach,shake,done,label,returning=false} = state;
+    const held=walk?.heldId ?? (reach?.held?reach.item:null);
     let shown=0;
     ctx.clearRect(0,0,900,270);
     const drawLevel = z=>{
@@ -156,7 +157,7 @@ function drawWalk(t){
         stock.forEach(s=>{
           if(s.id!==id) return;
           const bi=batch.indexOf(s);
-          if(bi>=0 && (bi<count || (bi===count && (walk?.heldId===s.item || (reach?.held && reach.item===s.item))))) return;
+          if(bi>=0 && (bi<count || held===s.item)) return;
           const p=source(s);
           ctx.globalAlpha=1;
           bottleArt(s.item,p.x,p.y);
@@ -175,12 +176,13 @@ function drawWalk(t){
     drawLevel(1);
     if(reach?.held && reach.p.facing==="front") bottleArt(reach.item,reach.p.x+reach.a.h.x-40,100+reach.a.h.y+8);
     batch.slice(0,count).forEach((b,i)=>{
+      if(held===b.item)return;
       const p=target(i);
       ctx.globalAlpha=1;
       bottleArt(b.item,p.x,p.y);
       ctx.globalAlpha=1;
     });
-    if(done) {
+    if(done || returning) {
       const p=project("counter",500,24);
       ctx.drawImage(colored(props,96,0,24,30,null,current.c,"glass"+current.c,false),Math.round(p.x)-12,Math.round(p.y)-25);
     }
@@ -233,6 +235,23 @@ function drawWalk(t){
     const count=batch.length;
     trip(workX(),null,count,"작업대");
     steps.push({ms:16*90,at:t=>({count,shake:Math.floor(t/90),label:"셰이킹"})});
+    // Return the same stock objects in reverse order, preserving their original slots.
+    const returnStart=steps.length;
+    for(let i=count-1;i>=0;i--){
+      const b=batch[i], [p,q]=plans[i], name=displayItem(b.item);
+      trip(q.x,null,i+1,name+" · 작업대에서 회수");
+      motion(q,reachSequence(q.pose),b.item,false,i+1,name+" 손 뻗기");
+      motion(q,[keyPose(q.pose.row,q.pose.col),keyPose(q.pose.row,q.pose.col)],b.item,true,i,name+" 다시 집기");
+      motion(q,retractSequence(q.pose),b.item,true,i,name+" 자세 복귀");
+      trip(p.x,b.item,i,name+" 원위치 운반");
+      motion(p,retractSequence(p.pose).reverse(),b.item,true,i,name+" 선반에 내려놓기");
+      motion(p,reachSequence(p.pose).reverse(),b.item,false,i,name+" 정리 완료");
+    }
+    trip(workX(),null,0,"작업대 복귀");
+    for(const step of steps.slice(returnStart)){
+      const at=step.at;
+      step.at=t=>({...at(t),returning:true});
+    }
     let start=performance.now();
     function tick(now) {
       if(!root.isConnected) return;
@@ -240,7 +259,7 @@ function drawWalk(t){
       if(!steps.length) {
         frame=0;
         controls(false);
-        return paint({count,done:true,label:current.n+" 완성"});
+        return paint({count:0,done:true,label:current.n+" 완성 · 재료 원위치 정리 완료"});
       }
       paint(steps[0].at(Math.max(0,now-start)));
       frame=requestAnimationFrame(tick);
