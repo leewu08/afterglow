@@ -1,0 +1,13 @@
+.atBar #rack:has(#barStage){margin:auto;overflow:auto;min-height:0}
+#barStage{width:min(96%,1320px);margin:auto;color:#eadad0;text-align:center}
+#barStage canvas{width:100%;display:block;image-rendering:pixelated;border-radius:12px;background:linear-gradient(#211b28,#55404a 80%,#31242b 81%,#17141c)}
+#barStage.editing canvas{touch-action:none;cursor:grab}
+#barStage output{display:block;padding:12px;font-size:14px}
+.stageTools:not([hidden]){display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:6px;margin:8px auto;font-size:13px}
+.stageTools :is(button,select),.stageLink{border:1px solid #514451;border-radius:10px;background:#302a34;color:#fce9d8;padding:9px;font-size:13px}
+.stageTools select{max-width:42%;min-width:0}
+.stageTools input{width:90px;vertical-align:middle}
+.stageTools button:disabled{opacity:.55}
+#stagePlay,.stageTools [aria-expanded=true]{background:#efc19c;color:#231d26;font-weight:bold}
+.stageLink{display:block;text-align:center;margin-top:12px}
+@media(max-width:650px){.stageTools :is(button,select){padding:8px 6px;font-size:12px}.atBar .barActions{display:flex;flex-wrap:wrap;gap:4px}.atBar .barActions>button{width:auto!important;white-space:nowrap}}

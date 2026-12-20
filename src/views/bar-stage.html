@@ -1,0 +1,16 @@
+<section id="barStage">
+  <div class="stageTools">
+    <button id="stageEdit" aria-expanded="false">가구 배치</button>
+    <select id="stageRecipe" aria-label="칵테일"></select>
+    <button id="stagePlay" disabled>제조 시작</button>
+  </div>
+  <div class="stageTools" id="stageSettings" hidden>
+    <select aria-label="가구" id="stagePart"><option value="rack">진열장</option><option value="fridge">냉장고</option><option value="cabinet">수납장</option><option value="counter">작업대</option></select>
+    <select aria-label="방향" id="stageFace"><option value="front_access">정면</option><option value="side_access_left">왼쪽</option><option value="side_access_right">오른쪽</option></select>
+    <label>크기 <input type="range" min="70" max="125" id="stageSize"></label>
+    <button id="stageLayer"></button>
+    <button id="stageReset">배치 초기화</button>
+  </div>
+  <canvas width="900" height="270" aria-label="바텐더와 가구"></canvas>
+  <output id="stageStatus">바 준비 중…</output>
+</section>
