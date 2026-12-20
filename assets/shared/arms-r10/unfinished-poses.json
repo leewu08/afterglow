@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "unfinishedPoses": [
+    {
+      "frame": 1,
+      "name": "병·지거 보유",
+      "status": "unfinished",
+      "skipPlayback": true
+    },
+    {
+      "frame": 4,
+      "name": "병 바로 세우기",
+      "status": "unfinished",
+      "skipPlayback": true
+    },
+    {
+      "frame": 5,
+      "name": "병 내려놓기",
+      "status": "unfinished",
+      "skipPlayback": true
+    },
+    {
+      "frame": 6,
+      "name": "제조 도구 준비",
+      "status": "unfinished",
+      "skipPlayback": true
+    },
+    {
+      "frame": 8,
+      "name": "지거 내려놓기",
+      "status": "unfinished",
+      "skipPlayback": true
+    },
+    {
+      "frame": 13,
+      "name": "서빙",
+      "status": "unfinished",
+      "skipPlayback": true
+    },
+    {
+      "frame": 14,
+      "name": "얼음 스쿱 잡기",
+      "status": "unfinished",
+      "skipPlayback": true
+    }
+  ]
+}
