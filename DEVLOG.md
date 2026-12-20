@@ -613,3 +613,7 @@ Afterglow는 집에 있는 재료로 지금 만들 수 있는 칵테일을 찾�
 - 제조 포즈 15종 체크 목록, 체크 시 재생 제외 및 레시피 재생 목록 즉시 재생성(처음부터), 해제 시 복원. 기본 5/8 유지. 이동·운반·대기는 제외 대상 아님.
 - localStorage afterglow.unfinishedPoses.r10에 프레임 ID 배열 저장. unfinished-poses.json 내보내기(schemaVersion, unfinishedPoses: frame/name/status/skipPlayback). 기존 아트 및 좌표 유지.
 - 코드 반영 확인, 실제 브라우저 및 전체 재생 테스트 미실시.
+
+## 2026-12-21 · Cocktail Lab r10.4
+- 상단 미완성 자세 체크 버튼과 독립 패널 추가. 모바일 검수 모드에서도 숨기지 않음. 목록 기본 펼침, JSON 내보내기 유지. 모듈 캐시 버전 갱신. 데이터 변경 없음.
+- HTML/JS 연결 ID 확인. 실제 브라우저 및 Pages 배포 미검증.
