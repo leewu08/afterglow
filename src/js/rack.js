@@ -196,7 +196,7 @@ function rack() {
   if (draft && storageFilter) return;
   let host = $("#rack");
   if (!host) return;
-  if (inRoom() && !classicBar) return mountBarStage(host);
+  if (inRoom()) return mountBarStage(host);
   const bottles = S.bag,
     shown = bottles,
     liquor = bottles.filter((k) => alcohol.has(k)).length;
