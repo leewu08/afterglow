@@ -9,6 +9,12 @@
       "path": "current.html"
     },
     {
+      "id": "glass-asset-lab-r18",
+      "group": "아트 검수",
+      "title": "잔과 가니쉬 배치 검수 r18",
+      "path": "glass-asset-lab-r18.html"
+    },
+    {
       "id": "sprite-asset-lab-r7",
       "group": "아트 검수",
       "title": "Sprite Asset Lab r7 · 원본 비교 및 합성 편집기",

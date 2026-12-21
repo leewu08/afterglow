@@ -2,6 +2,8 @@
 
 ## 프로젝트 바로가기
 
+- [잔과 가니쉬 검수 r18](labs/glass-asset-lab-r18.html) · 첫 실행 시 r17 검수값 적용. 개별 설정은 그룹 승인 후에도 유지되며 그룹 복사 버튼으로만 일괄 변경한다.
+
 - [메인 앱](https://leewu08.github.io/afterglow/)
 - [시뮬레이터 전체 버전](https://leewu08.github.io/afterglow/labs/simulator.html)
 - [짬통](https://leewu08.github.io/afterglow/labs/simulator.html?trash=1) · [이전 실행 파일](labs/archive/)
