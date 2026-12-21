@@ -853,6 +853,10 @@ function playStep(only = false, serving = false) {
   }
   if (serving) {
     scene(seq.at(-1), 1, true, drawTime + 100);
+    const completed=document.createElement("canvas");
+    completed.width=110;completed.height=92;completed.dataset.art=d.i;
+    paintRecipeCard(completed,true);
+    ctx.clearRect(0,0,220,126);ctx.drawImage(completed,34,0,152,126);
     deliver(el, d);
     return;
   }

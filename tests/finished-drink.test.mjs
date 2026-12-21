@@ -18,6 +18,10 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
   ].join('\n'),{ctx,Image:class{async decode(){}},document:{querySelectorAll:()=>[],createElement:()=>el}});
   await renderer.ready;
   assert.equal(Object.keys(art.pairs).length,684);
+  const ice=D.map(d=>renderer.servingIce(d,art.assets.find(a=>a.name===d.g[0]))).filter(Boolean);
+  assert.equal(ice.length,43);
+  assert.ok(ice.every(x=>x.record.status==="approved"));
+  assert.equal(new Set(ice.map(x=>x.index)).size,6);
   for(const d of D){
     const g=art.assets.find(a=>a.name===d.g[0]);
     assert.ok(g);

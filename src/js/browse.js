@@ -5,8 +5,13 @@ function art(d) {
     number: String(d.i + 1).padStart(2, "0"),
   });
 }
-function paint(el) { return paintRecipeCard(el); }
-function paintRecipeCard(el, transparent=false) {
+function paint(el) {
+  try { paintRecipeCard(el); } catch(err) {
+    console.warn('레시피 아트 오류',el.dataset.art,err);
+    try { paintRecipeCard(el,false,true); } catch(fallbackErr) { console.warn(fallbackErr); }
+  }
+}
+function paintRecipeCard(el, transparent=false, legacy=false) {
   let i = +el.dataset.art,
     d = D[i],
     ctx = el.getContext("2d"),
@@ -20,13 +25,14 @@ function paintRecipeCard(el, transparent=false) {
         r(x - l, y + j, l * 2 + 1, 1, c);
       }
     };
+  ctx.reset?.();
   ctx.clearRect(0,0,110,92);
   if(!transparent) {
   for (let j = 0; j < 25; j++)
     r((j * 43 + 3) % 110, (j * j * 13 + 17) % 79, 1, 1, "#fff6");
   for (let j = 0; j < 4; j++) r(26 + j * 7, 82 + j, 58 - 14 * j, 1, d.c + "40");
   }
-  if (finishedDrink.paint(ctx,d)) return;
+  if (!legacy && finishedDrink.paint(ctx,d)) return;
   let rocks = /패션드|록스|뮬 컵/.test(d.g[0]),
     high = /하이볼|줄렙|텀블러|콜린스|티키|내열|허리케인/.test(d.g[0]),
     round = /와인|고블릿/.test(d.g[0]),
@@ -194,7 +200,7 @@ function statusText(d) {
     : "<span class=ok>✓ 제작 가능</span>";
 }
 function draw() {
-  $$("canvas[data-art]").forEach(paint);
+  $$("canvas[data-art]").forEach(el=>paint(el));
 }
 const $$ = (s) => document.querySelectorAll(s);
 let expanded = "";

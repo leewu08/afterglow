@@ -88,15 +88,15 @@ const TRAY_POSES = {
     {col:3,row:1,hand:[65,119],tray:[70,101]}
   ],
   back: [
-    {col:3,row:2,hand:[43,12],tray:[29,65]},
-    {col:4,row:2,hand:[24,28],tray:[55,66]},
-    {col:2,row:3,hand:[26,48],tray:[29,66]},
-    {col:5,row:2,hand:[28,74],tray:[27,69]},
-    {col:7,row:2,hand:[32,96],tray:[57,86]},
-    {col:1,row:3,hand:[42,119],tray:[28,110]}
+    {col:3,row:2,hand:[43,12],tray:[20,43]},
+    {col:4,row:2,hand:[56,28],tray:[21,49],normalize:true},
+    {col:2,row:3,hand:[26,48],tray:[21,51]},
+    {col:5,row:2,hand:[28,74],tray:[21,51]},
+    {col:7,row:2,hand:[48,96],tray:[24,65],normalize:true},
+    {col:1,row:3,hand:[42,119],tray:[30,89]}
   ]
 };
-const TRAY_IDLE={side:{col:0,row:0,tray:[66,51]},back:{col:6,row:1,tray:[45,48]}};
+const TRAY_IDLE={side:{col:0,row:0,tray:[66,51]},back:{col:6,row:1,tray:[23,46]}};
 function trayFrame(a){
   if(a.r===2)return null;
   const pose=a.r===1?'back':'side';
@@ -106,7 +106,12 @@ function trayFrame(a){
 }
 function drawTrayCell(p,x,sign=1,walkFrame=null){
   ctx.save();ctx.translate(Math.round(x),100);ctx.scale(sign,1);
-  if(walkFrame===null)ctx.drawImage(trayArt,p.col*96,p.row*128,96,128,-40,0,96,128);
+  if(walkFrame===null){
+    // Normalize the two opposite-handed source cells around the character anchor.
+    // Back-facing direction remains fixed; hand and cargo anchors are normalized too.
+    if(p.normalize){ctx.scale(-1,1);ctx.drawImage(trayArt,p.col*96,p.row*128,96,128,-40,0,96,128);}
+    else ctx.drawImage(trayArt,p.col*96,p.row*128,96,128,-40,0,96,128);
+  }
   else{
     // Preserve the tray and hands together, and animate only the approved gait's lower body.
     ctx.drawImage(trayArt,p.col*96,p.row*128,96,76,-40,0,96,76);
@@ -120,6 +125,7 @@ function drawReach(r,cargo=null){
  const tray=cargo===null?null:trayFrame(a);
  if(tray){
    const anchor=trayPoint(tray,p.x,sign);
+   if(f==='back')anchor.cargoWidth=14;
    function drawHeld(){
      const h=tray.hand||[tray.tray[0],tray.tray[1]-5];
      bottleArt(item,p.x+sign*(h[0]-40),100+h[1]+8);
@@ -181,6 +187,7 @@ function drawWalk(t,cargo=null){
     return entry;
   }
   const finishedArt=new Map();
+  finishedDrink.ready.then(()=>finishedArt.clear());
   function drawFinishedCocktail(d,x,y) {
     if(!d)return;
     const key=JSON.stringify([d.i,d.c,d.g,d.k,d.v,d.n]);
@@ -210,8 +217,9 @@ function drawWalk(t,cargo=null){
     reset(){this.slots.clear()}
   };
   function drawCargo(cargo,anchor){
+    const fit=Math.min(1,(anchor.cargoWidth??27)/27);
     for(const [b,slot] of cargo.slots)
-      bottleArt(b.item,anchor.x+slot.dx,anchor.y,slot.scale);
+      bottleArt(b.item,anchor.x+slot.dx*fit,anchor.y-(fit<1?2:0),slot.scale*fit);
   }
   let ready=false, drag=null, frame=0, current, batch=[], stock=[], recipes=[];
   const STORE_FURNITURE={shelf:"rack",fridge:"fridge",pantry:"cabinet"};

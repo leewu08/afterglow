@@ -1,0 +1,221 @@
+{
+  "schema": "afterglow-ice-r1",
+  "records": {
+    "g2:i1": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 109,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g2:i4": {
+      "x": 128,
+      "y": 153,
+      "scale": 67,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g2:i5": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 67,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "skipped"
+    },
+    "g2:i6": {
+      "x": 128,
+      "y": 173,
+      "scale": 67,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g3:i2": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 102,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g3:i3": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 105,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g3:i4": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 105,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g3:i5": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 109,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g4:i4": {
+      "x": 128,
+      "y": 96.368,
+      "scale": 64,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g4:i5": {
+      "x": 128,
+      "y": 96.368,
+      "scale": 64,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g8:i2": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 110,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g8:i3": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 110,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g8:i4": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 100,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g8:i5": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 110,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g8:i6": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 114,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g9:i6": {
+      "x": 128,
+      "y": 164,
+      "scale": 72,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g10:i4": {
+      "x": 111,
+      "y": 155.2354945054945,
+      "scale": 84,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g10:i5": {
+      "x": 111,
+      "y": 155.2354945054945,
+      "scale": 90,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g13:i6": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 108,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g14:i6": {
+      "x": 128,
+      "y": 119,
+      "scale": 83,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g15:i6": {
+      "x": 128,
+      "y": 169,
+      "scale": 74,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g19:i1": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 95,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "approved"
+    },
+    "g19:i4": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 55,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "skipped"
+    },
+    "g19:i5": {
+      "x": 128,
+      "y": 137.048,
+      "scale": 55,
+      "rotation": 0,
+      "opacity": 70,
+      "flip": false,
+      "status": "skipped"
+    }
+  }
+}
