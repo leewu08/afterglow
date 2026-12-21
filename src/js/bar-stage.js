@@ -426,7 +426,8 @@ function drawWalk(t,cargo=null){
       bottleArt(glass.item,p.x,p.y);
     }
     if(done || returning) {
-      const p=project("counter",500,24);
+      const home=trayHome(), slot=glass?tray.layout(glass,batch.indexOf(glass)):null;
+      const p=slot?{x:home.x+slot.dx,y:home.y}:project("counter",500,24);
       drawFinishedCocktail(current,p.x,p.y);
     }
     const owned=stock.length;
@@ -485,47 +486,7 @@ function drawWalk(t,cargo=null){
     trip(workX(),"쟁반 운반 · 작업대");
     liftTray(false,"작업대에 쟁반 내려놓기");
     steps.push({ms:450,at:()=>({label:"재료가 담긴 쟁반 · 작업대"})});
-    if(glass){
-      // Leave the tray on the counter. Use the single-item gait and side reach atlas.
-      const first=steps.length, home=trayHome(), dest=project("counter",500,24);
-      const slot=tray.layout(glass,batch.indexOf(glass));
-      const pickupX=home.x+slot.dx;
-      const sign=pickupX<60?-1:1;
-      function contact(x,y,scale){
-        const poses=CONFIG.poses.filter(a=>a.row===0);
-        const distance=a=>Math.abs(100+a.hand.y+8*scale-y)+(100+a.hand.y>=y?12:0);
-        const pose=poses.reduce((a,b)=>distance(a)<=distance(b)?a:b);
-        const p={pose,x:x-sign*(pose.hand.x-40),facing:sign===1?'right':'left'};
-        const lean=Math.round(y-100-pose.hand.y-8*scale);
-        const reach=reachSequence(pose).map((a,i,seq)=>({...a,lean:Math.round(lean*i/(seq.length-1))}));
-        const lift=retractSequence(pose).map((a,i,seq)=>{
-          const t=i/(seq.length-1);
-          return {...a,lean:Math.round(lean*(1-t)),scale:scale+(1-scale)*t,grip:8+(y-108-pose.hand.y)*(1-t)};
-        });
-        return {p,lift,reach};
-      }
-      const take=contact(pickupX,home.y,slot.scale);
-      const put=contact(dest.x,dest.y,1);
-      trip(take.p.x,glass.name+" · 쟁반 앞 이동");
-      motion(take.p,take.reach,glass.item,false,glass.name+" · 쟁반에 손 뻗기",()=>tray.slots.delete(glass));
-      motion(take.p,take.lift,glass.item,true,glass.name+" · 쟁반에서 집기");
-      trip(put.p.x,glass.name+" · 손에 들고 이동");
-      const carry=steps.at(-1), walk=carry.at;
-      carry.at=t=>{
-        const state=walk(t);
-        state.walk.heldId=glass.item;
-        state.walk.dir=sign;
-        return state;
-      };
-      motion(put.p,put.lift.reverse(),glass.item,true,glass.name+" 작업대 세팅",()=>{glassOnCounter=true});
-      motion(put.p,put.reach.reverse(),glass.item,false,glass.name+" · 손 거두기");
-      trip(workX(),"셰이킹 준비");
-      for(const step of steps.slice(first)){
-        const at=step.at;
-        step.at=t=>({...at(t),atCounter:true});
-      }
-    }
-    steps.push({ms:16*90,at:t=>({shake:Math.floor(t/90),label:"셰이킹"})});
+    steps.push({ms:16*90,at:t=>({shake:Math.floor(t/90),label:"셰이킹"}),finish:()=>{if(glass)tray.slots.delete(glass);}});
     const returnStart=steps.length;
     liftTray(true,"정리할 재료가 담긴 쟁반 들어올리기");
     for(let i=count-1;i>=0;i--){
