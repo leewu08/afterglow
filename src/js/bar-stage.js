@@ -56,7 +56,7 @@ function project(id,u,v){const d=FURNITURE_DEFS[id],g=geometry(id);let t=u/d.sw;
     x:8+(i+.5)*96/row.length, y:[10,73,105][r]
   })));
 
-  function drawGlassRack(g,access){
+  function drawGlassRack(g,access,held){
     ctx.save();
     ctx.translate(g.x,g.y);
     ctx.scale(g.w/112,g.h/132);
@@ -93,7 +93,7 @@ function project(id,u,v){const d=FURNITURE_DEFS[id],g=geometry(id);let t=u/d.sw;
       }
       for(const s of glassSlots){
         if(!s.row)rect(s.x-5,10,10,2,'#e7b37b');
-        finishedDrink.drawEmpty(ctx,s);
+        if(held!==s && !(glass?.item===s && tray.slots.has(glass)) && !(glassOnCounter && glass?.item===s)) finishedDrink.drawEmpty(ctx,s);
       }
       rect(9,111,94,12,'#573339');
       rect(55,111,2,12,'#2a1b28');
@@ -104,7 +104,7 @@ function project(id,u,v){const d=FURNITURE_DEFS[id],g=geometry(id);let t=u/d.sw;
     rect(2,125,108,2,'#a56050');
     ctx.restore();
   }
-function drawFurniture(id){const g=geometry(id),im=furnitureImages[id];if(id==='glassRack')drawGlassRack(g,furniture[id].access);else{ctx.save();if(g.side){ctx.fillStyle='#30252b';let edge=g.sign===1?g.x+g.w:g.x;let edgeY=g.y+g.depth;ctx.beginPath();ctx.moveTo(edge,edgeY);ctx.lineTo(edge+g.sign*12,edgeY-7);ctx.lineTo(edge+g.sign*12,edgeY+g.h-7);ctx.lineTo(edge,edgeY+g.h);ctx.closePath();ctx.fill();ctx.transform(1,g.sign*g.depth/g.w,0,1,g.x,g.y+(g.sign===-1?g.depth:0));ctx.drawImage(im,0,0,g.w,g.h)}else ctx.drawImage(im,g.x,g.y,g.w,g.h);ctx.restore()}ctx.fillStyle='#d8c5bd';ctx.font='10px sans-serif';ctx.fillText(FURNITURE_DEFS[id].label,g.x,g.y-5)}
+function drawFurniture(id,held){const g=geometry(id),im=furnitureImages[id];if(id==='glassRack')drawGlassRack(g,furniture[id].access,held);else{ctx.save();if(g.side){ctx.fillStyle='#30252b';let edge=g.sign===1?g.x+g.w:g.x;let edgeY=g.y+g.depth;ctx.beginPath();ctx.moveTo(edge,edgeY);ctx.lineTo(edge+g.sign*12,edgeY-7);ctx.lineTo(edge+g.sign*12,edgeY+g.h-7);ctx.lineTo(edge,edgeY+g.h);ctx.closePath();ctx.fill();ctx.transform(1,g.sign*g.depth/g.w,0,1,g.x,g.y+(g.sign===-1?g.depth:0));ctx.drawImage(im,0,0,g.w,g.h)}else ctx.drawImage(im,g.x,g.y,g.w,g.h);ctx.restore()}ctx.fillStyle='#d8c5bd';ctx.font='10px sans-serif';ctx.fillText(FURNITURE_DEFS[id].label,g.x,g.y-5)}
 const CONFIG={"version":"0.16","cell":{"w":96,"h":128,"anchorX":40,"anchorY":124},"poses":[{"id":"reach_up","row":0,"col":0,"hand":{"x":64,"y":8},"foot":{"x":40,"y":124}},{"id":"reach_high","row":0,"col":1,"hand":{"x":74,"y":32},"foot":{"x":40,"y":124}},{"id":"reach_mid","row":0,"col":2,"hand":{"x":75,"y":49},"foot":{"x":40,"y":124}},{"id":"reach_low","row":0,"col":3,"hand":{"x":69,"y":74},"foot":{"x":40,"y":124}},{"id":"reach_down","row":0,"col":4,"hand":{"x":71,"y":94},"foot":{"x":40,"y":124}},{"id":"crouch_pick","row":0,"col":5,"hand":{"x":62,"y":120},"foot":{"x":40,"y":124}},{"id":"back_reach_up","row":1,"col":0,"hand":{"x":55,"y":10},"foot":{"x":40,"y":124},"handVisibility":"visible","projectedGrip":false},{"id":"back_reach_high","row":1,"col":1,"hand":{"x":53,"y":32},"foot":{"x":40,"y":124},"handVisibility":"visible","projectedGrip":false},{"id":"back_reach_mid","row":1,"col":2,"hand":{"x":45,"y":49},"foot":{"x":40,"y":124},"handVisibility":"occluded","projectedGrip":true},{"id":"back_reach_low","row":1,"col":3,"hand":{"x":44,"y":74},"foot":{"x":40,"y":124},"handVisibility":"occluded","projectedGrip":true},{"id":"back_reach_down","row":1,"col":4,"hand":{"x":44,"y":94},"foot":{"x":40,"y":124},"handVisibility":"occluded","projectedGrip":true},{"id":"back_crouch_pick","row":1,"col":5,"hand":{"x":44,"y":120},"foot":{"x":40,"y":124},"handVisibility":"occluded","projectedGrip":true}],"contactTolerancePx":14,"walkFrameMs":110,"walkStepPx":7,"accessFacing":{"front_access":"back","side_access_left":"right","side_access_right":"left"},"contactMode":"approximate-height"};
 const TRANS={"version":"0.13","cell":{"w":96,"h":128,"anchorX":40,"anchorY":124},"frames":[{"row":0,"from":-1,"to":2,"fraction":0.333,"col":0,"facing":"side"},{"row":0,"from":-1,"to":2,"fraction":0.667,"col":1,"facing":"side"},{"row":0,"from":2,"to":1,"fraction":0.333,"col":2,"facing":"side"},{"row":0,"from":2,"to":1,"fraction":0.667,"col":3,"facing":"side"},{"row":0,"from":1,"to":0,"fraction":0.333,"col":4,"facing":"side"},{"row":0,"from":1,"to":0,"fraction":0.667,"col":5,"facing":"side"},{"row":0,"from":-1,"to":3,"fraction":0.333,"col":6,"facing":"side"},{"row":0,"from":-1,"to":3,"fraction":0.667,"col":7,"facing":"side"},{"row":1,"from":3,"to":4,"fraction":0.333,"col":0,"facing":"side"},{"row":1,"from":3,"to":4,"fraction":0.667,"col":1,"facing":"side"},{"row":1,"from":4,"to":5,"fraction":0.333,"col":2,"facing":"side"},{"row":1,"from":4,"to":5,"fraction":0.667,"col":3,"facing":"side"},{"row":1,"from":3,"to":2,"fraction":0.333,"col":4,"facing":"side"},{"row":1,"from":3,"to":2,"fraction":0.667,"col":5,"facing":"side"},{"row":1,"from":-1,"to":2,"fraction":0.333,"col":6,"facing":"back"},{"row":1,"from":-1,"to":2,"fraction":0.667,"col":7,"facing":"back"},{"row":2,"from":2,"to":1,"fraction":0.333,"col":0,"facing":"back"},{"row":2,"from":2,"to":1,"fraction":0.667,"col":1,"facing":"back"},{"row":2,"from":1,"to":0,"fraction":0.333,"col":2,"facing":"back"},{"row":2,"from":1,"to":0,"fraction":0.667,"col":3,"facing":"back"},{"row":2,"from":-1,"to":3,"fraction":0.333,"col":4,"facing":"back"},{"row":2,"from":-1,"to":3,"fraction":0.667,"col":5,"facing":"back"},{"row":2,"from":3,"to":4,"fraction":0.333,"col":6,"facing":"back"},{"row":2,"from":3,"to":4,"fraction":0.667,"col":7,"facing":"back"},{"row":3,"from":4,"to":5,"fraction":0.333,"col":0,"facing":"back"},{"row":3,"from":4,"to":5,"fraction":0.667,"col":1,"facing":"back"},{"row":3,"from":3,"to":2,"fraction":0.333,"col":2,"facing":"back"},{"row":3,"from":3,"to":2,"fraction":0.667,"col":3,"facing":"back"},{"row":3,"from":2,"to":6,"fraction":0.333,"col":4,"facing":"side"},{"row":3,"from":2,"to":6,"fraction":0.667,"col":5,"facing":"side"},{"row":3,"from":-1,"to":6,"fraction":0.333,"col":6,"facing":"side"},{"row":3,"from":-1,"to":6,"fraction":0.667,"col":7,"facing":"side"}],"paths":{"0":[-1,2,1,0],"1":[-1,2,1],"2":[-1,2],"3":[-1,3],"4":[-1,3,4],"5":[-1,3,4,5]},"frameMs":85};
 const FRONT={"poses":[{"id":"front_reach_up","row":2,"col":0,"hand":{"x":48,"y":10},"foot":{"x":40,"y":124}},{"id":"front_reach_high","row":2,"col":1,"hand":{"x":43,"y":32},"foot":{"x":40,"y":124}},{"id":"front_reach_mid","row":2,"col":2,"hand":{"x":42,"y":49},"foot":{"x":40,"y":124}},{"id":"front_reach_low","row":2,"col":3,"hand":{"x":42,"y":74},"foot":{"x":40,"y":124}},{"id":"front_reach_down","row":2,"col":4,"hand":{"x":42,"y":94},"foot":{"x":40,"y":124}},{"id":"front_crouch_pick","row":2,"col":5,"hand":{"x":42,"y":120},"foot":{"x":40,"y":124}}],"frames":[{"facing":"front","from":-1,"to":2,"fraction":0.333,"col":0,"row":1,"front":true},{"facing":"front","from":-1,"to":2,"fraction":0.667,"col":1,"row":1,"front":true},{"facing":"front","from":2,"to":1,"fraction":0.333,"col":2,"row":1,"front":true},{"facing":"front","from":2,"to":1,"fraction":0.667,"col":3,"row":1,"front":true},{"facing":"front","from":1,"to":0,"fraction":0.333,"col":4,"row":1,"front":true},{"facing":"front","from":1,"to":0,"fraction":0.667,"col":5,"row":1,"front":true},{"facing":"front","from":-1,"to":3,"fraction":0.333,"col":6,"row":1,"front":true},{"facing":"front","from":-1,"to":3,"fraction":0.667,"col":7,"row":1,"front":true},{"facing":"front","from":3,"to":4,"fraction":0.333,"col":0,"row":2,"front":true},{"facing":"front","from":3,"to":4,"fraction":0.667,"col":1,"row":2,"front":true},{"facing":"front","from":4,"to":5,"fraction":0.333,"col":2,"row":2,"front":true},{"facing":"front","from":4,"to":5,"fraction":0.667,"col":3,"row":2,"front":true},{"facing":"front","from":3,"to":2,"fraction":0.333,"col":4,"row":2,"front":true},{"facing":"front","from":3,"to":2,"fraction":0.667,"col":5,"row":2,"front":true}]};
@@ -258,6 +258,14 @@ function drawWalk(t,cargo=null){
     ctx.drawImage(finishedArt.get(key),0,0,110,83,Math.round(x)-14,Math.round(y)-21,28,21);
   }
   function bottleArt(k,x,y,scale=1) {
+    if(k?.glassId){
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(scale,scale);
+      finishedDrink.drawEmpty(ctx,{glassId:k.glassId,row:1,x:0,y:0});
+      ctx.restore();
+      return;
+    }
     const art=ingredientImage(k);
     if(!art?.loaded)return;
     const w=Math.max(1,Math.round(art.w/2*scale)),h=Math.max(1,Math.round(art.h/2*scale));
@@ -269,7 +277,7 @@ function drawWalk(t,cargo=null){
     slots: new Map(),
     load(b,index) {
       const pitch=Math.min(10,27/batch.length);
-      const width=ingredientImage(b.item)?.w ?? 32;
+      const width=b===glass?30:ingredientImage(b.item)?.w ?? 32;
       this.slots.set(b,{dx:(index-(batch.length-1)/2)*pitch,scale:Math.min(.82,2*pitch/width)});
     },
     reset(){this.slots.clear()}
@@ -283,6 +291,24 @@ function drawWalk(t,cargo=null){
   const STORE_FURNITURE={shelf:"rack",fridge:"fridge",pantry:"cabinet"};
   function rackCols(id){return Math.max(1,Math.floor(geometry(id).w/26))}
   function fits({id,slot}){return Math.floor(slot/FURNITURE_DEFS[id].slots.length)<rackCols(id)}
+  let glass=null, glassOnCounter=false;
+  function selectBatch(){
+    batch=[];
+    glass=null;
+    glassOnCounter=false;
+    if(!current)return;
+    for(const k of current.k){
+      const item=options(current,k).find(x=>stock.some(s=>s.item===x));
+      const entry=stock.find(s=>s.item===item);
+      if(entry && !batch.includes(entry))batch.push(entry);
+    }
+    const art=reviewedDrinkArt.assets.slice(0,19).find(a=>a.name===current.g[0]);
+    const item=glassSlots.find(s=>s.glassId===art?.id);
+    if(item){
+      glass={id:'glassRack',item,name:art.name};
+      batch.push(glass);
+    }
+  }
   function prepare() {
     if(frame) return;
     const previous=recipe.value;
@@ -295,7 +321,7 @@ function drawWalk(t,cargo=null){
     recipe.replaceChildren(...recipes.map(d=>new Option(d.n,d.i)));
     if(recipes.some(d=>String(d.i)===previous))recipe.value=previous;
     current=recipes[recipe.selectedIndex];
-    batch=current?[...new Set(resolve(current))].map(item=>stock.find(s=>s.item===item)):[];
+    selectBatch();
     if(!current)recipe.replaceChildren(new Option("제조 가능한 레시피 없음",""));
     recipe.disabled=!current;
     play.disabled=!current;
@@ -303,7 +329,11 @@ function drawWalk(t,cargo=null){
   }
   root.refreshStock = prepare;
 
-  function source({id,slot}) {
+  function source({id,slot,item}) {
+    if(id==='glassRack'){
+      // Aim at the bowl of hanging stemware and the base of upright glasses.
+      return project(id,item.x,item.row?item.y:item.y+22);
+    }
     const {sw,slots}=FURNITURE_DEFS[id], rows=slots.length, cols=rackCols(id);
     const total=stock.filter(s=>s.id===id).length;
     const actualCols=Math.max(cols,Math.ceil(total/rows));
@@ -356,7 +386,7 @@ function drawWalk(t,cargo=null){
     const drawLevel = z=>{
       for(const id of ids) {
         if(furniture[id].z!==z) continue;
-        drawFurniture(id);
+        drawFurniture(id,held);
         if(!settings.hidden && id===part.value) {
           const g=geometry(id);
           ctx.strokeStyle="#edbc90";
@@ -389,13 +419,22 @@ function drawWalk(t,cargo=null){
     drawLevel(1);
     if(front) frontTray(state.pickup,cargo);
     if(!lifting && !walk && !reach) restingTray(cargo);
+    if(glassOnCounter && !returning && !done){
+      const p=project("counter",500,24);
+      if(state.placing){
+        const {slot,t}=state.placing, home=trayHome();
+        const u=t*t*(3-2*t);
+        bottleArt(glass.item,p.x*u+(home.x+slot.dx)*(1-u),
+          p.y*u+home.y*(1-u)-12*Math.sin(Math.PI*t),slot.scale+(1-slot.scale)*u);
+      }else bottleArt(glass.item,p.x,p.y);
+    }
     if(done || returning) {
       const p=project("counter",500,24);
       drawFinishedCocktail(current,p.x,p.y);
     }
     const owned=stock.length;
     status.textContent=label || (!current && settings.hidden ? "보유 재료로 제조 가능한 레시피가 없어요." : settings.hidden
-      ? "v0.16 가구·잡기 연동 · 재료 "+batch.length+"종 · 집기 → 운반 → 셰이킹"+(shown<owned?" · 진열 "+shown+"/"+owned+"종":"")
+      ? "v0.16 가구·잡기 연동 · 재료 "+(batch.length-Number(!!glass))+"종 · 집기 → 운반 → 셰이킹"+(shown<owned?" · 진열 "+shown+"/"+owned+"종":"")
       : "가구를 끌어 옮기면 자동으로 저장돼요.");
   }
   function controls(running) {
@@ -406,6 +445,7 @@ function drawWalk(t,cargo=null){
   }
   function run() {
     tray.reset();
+    glassOnCounter=false;
     if(frame) {
       cancelAnimationFrame(frame);
       frame=0;
@@ -437,22 +477,32 @@ function drawWalk(t,cargo=null){
     }
     liftTray(true,"빈 쟁반 들어올리기");
     batch.forEach((b,i)=>{
-      const p=plans[i], name=displayItem(b.item);
+      const p=plans[i], name=b.name??displayItem(b.item);
       trip(p.x,FURNITURE_DEFS[b.id].label+" · "+name);
       motion(p,reachSequence(p.pose),b.item,false,name+" 손 뻗기");
       motion(p,[keyPose(p.pose.row,p.pose.col),keyPose(p.pose.row,p.pose.col)],b.item,true,name+" 집기");
       motion(p,retractSequence(p.pose),b.item,true,name+" 쟁반에 담기",()=>tray.load(b,i));
       motion(p,[{kind:"idle",r:p.pose.row,h:{x:40,y:55}}],b.item,false,name+" 수집 완료");
     });
-    const count=batch.length;
+    const count=batch.length-Number(!!glass);
     trip(workX(),"쟁반 운반 · 작업대");
     liftTray(false,"작업대에 쟁반 내려놓기");
-    steps.push({ms:450,at:()=>({label:"재료가 담긴 쟁반 · 작업대"})});
+    let glassSlot;
+    steps.push({ms:450,at:()=>({label:"재료가 담긴 쟁반 · 작업대"}),finish:()=>{
+      if(!glass)return;
+      glassSlot=tray.slots.get(glass);
+      tray.slots.delete(glass);
+      glassOnCounter=true;
+    }});
+    if(glass)steps.push({
+      ms:400,
+      at:t=>({label:glass.name+" 작업대 세팅",placing:{slot:glassSlot,t:t/400}})
+    });
     steps.push({ms:16*90,at:t=>({shake:Math.floor(t/90),label:"셰이킹"})});
     const returnStart=steps.length;
     liftTray(true,"정리할 재료가 담긴 쟁반 들어올리기");
     for(let i=count-1;i>=0;i--){
-      const b=batch[i], p=plans[i], name=displayItem(b.item);
+      const b=batch[i], p=plans[i], name=b.name??displayItem(b.item);
       trip(p.x,name+" · 원위치 이동",()=>tray.slots.delete(b));
       motion(p,retractSequence(p.pose).reverse(),b.item,true,name+" 선반에 내려놓기");
       motion(p,reachSequence(p.pose).reverse(),b.item,false,name+" 정리 완료");
@@ -472,6 +522,7 @@ function drawWalk(t,cargo=null){
       if(!steps.length) {
         frame=0;
         controls(false);
+        glassOnCounter=false;
         return paint({done:true,label:current.n+" 완성 · 재료 원위치 정리 완료"});
       }
       paint(steps[0].at(Math.max(0,now-start)));
@@ -535,7 +586,7 @@ function drawWalk(t,cargo=null){
   canvas.onlostpointercapture=e=>{
     if(drag?.id===e.pointerId){drag=null;change({})}
   };
-  recipe.onchange=()=>{current=recipes[recipe.selectedIndex];batch=current?[...new Set(current.k.map(k=>options(current,k).find(x=>stock.some(s=>s.item===x))))].map(item=>stock.find(s=>s.item===item)).filter(Boolean):[];paint();};
+  recipe.onchange=()=>{current=recipes[recipe.selectedIndex];selectBatch();paint();};
   play.onclick=run;
   Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,trayArt,trayRest,...pickup,...Object.values(furnitureImages)].map(im=>im.decode()).concat(finishedDrink.ready))
     .then(()=>{ready=true;prepare()})
