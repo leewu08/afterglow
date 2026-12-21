@@ -207,7 +207,7 @@ export function build(bartenderPack = JSON.parse(read("src/data/bartender-defaul
       JSON.stringify(JSON.parse(read("src/config.json"))) +
       ";",
     "const bundledBartenderArt = " + JSON.stringify(defaultArt) + ";",
-    "const stageSprites = " + JSON.stringify(["shared/walk-v010", "current/poses", "current/props", "shared/shake-high-4px", "shared/shake-left-4px"].map(name => "data:image/png;base64," + readFileSync(file("assets/" + name + ".png")).toString("base64"))) + ";",
+    "const stageSprites = " + JSON.stringify(["shared/walk-v010", "current/poses", "current/props", "shared/shake-high-4px", "shared/shake-left-4px", "shared/tray-r1/poses"].map(name => "data:image/png;base64," + readFileSync(file("assets/" + name + ".png")).toString("base64"))) + ";",
     ...scripts.map(
       (name) => "// src/js/" + name + ".js\n" + read("src/js/" + name + ".js"),
     ),

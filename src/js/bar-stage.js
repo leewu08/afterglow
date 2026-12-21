@@ -23,7 +23,7 @@ function mountBarStage(host) {
   for(const [zone,label] of [["shelf","진열장 관리"],["pantry","수납장 관리"],["fridge","냉장고 관리"]]){const button=document.createElement("button");button.type="button";button.className="chip";button.textContent=label;button.onclick=()=>{if(!frame)openStorage(zone)};storageNav.append(button);}
   root.append(storageNav);
   const loadImage = src => Object.assign(new Image(), {src});
-  const [gait, idle, props, high, low] = stageSprites.map(loadImage);
+  const [gait, idle, props, high, low, trayArt] = stageSprites.map(loadImage);
   // Furniture Lab v0.16 projection and layer geometry.
 const FURNITURE_DEFS={rack:{label:'진열장',asset:'src/assets/cabinets/liquor-cabinet.svg',sw:360,sh:430,h:145,slots:[124,215,306]},fridge:{label:'냉장고',asset:'src/assets/fridges/fridge-base.svg',sw:240,sh:430,h:142,slots:[113,195,277,359]},cabinet:{label:'수납장',asset:'src/assets/cabinets/low.svg',sw:360,sh:230,h:88,slots:[64,112,160]},counter:{label:'작업대',asset:'src/assets/counters/bar-counter.svg',sw:600,sh:230,h:76,slots:[]}};
 const FURNITURE_DEFAULTS={rack:{x:45,size:100,dy:0,access:'front_access'},fridge:{x:235,size:100,dy:0,access:'front_access'},cabinet:{x:425,size:100,dy:0,access:'side_access_left'},counter:{x:650,size:100,dy:0,access:'foreground_access'}};
@@ -70,19 +70,75 @@ const frontArt=loadImage('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAAGA
 function reachPlan(id,p){
  const f=furniture[id],g=geometry(id), facing=g.side?(g.sign===1?'right':'left'):(f.z===1?'front':'back'), row=facing==='front'?2:facing==='back'?1:0, sign=facing==='left'?-1:1;
  const target={x:p.x,y:p.y-8};
- const pose=CONFIG.poses.filter(a=>a.row===row).reduce((a,b)=>Math.abs(100+a.hand.y-target.y)<=Math.abs(100+b.hand.y-target.y)?a:b);
- const x=target.x-sign*(pose.hand.x-40);
- return {x,facing,pose,target,ok:x>=24&&x<=876&&Math.abs(100+pose.hand.y-target.y)<=14};
+ const getHand=a=>row===2?a.hand:xy(...TRAY_POSES[row===1?'back':'side'][a.col].hand);
+ const pose=CONFIG.poses.filter(a=>a.row===row).reduce((a,b)=>Math.abs(100+getHand(a).y-target.y)<=Math.abs(100+getHand(b).y-target.y)?a:b);
+ const h=getHand(pose),x=target.x-sign*(h.x-40);
+ return {x,facing,pose,target,ok:x>=24&&x<=876&&Math.abs(100+h.y-target.y)<=16};
 }
-function drawReach(r){
+// Tray r1: original 8×4 atlas, each cell 96×128. Coordinates are
+// measured approximately from the supplied sheet; the tray has its own cargo anchor.
+const TRAY_POSES = {
+  side: [
+    {col:5,row:0,hand:[68,12],tray:[66,51]},
+    {col:4,row:0,hand:[75,28],tray:[65,51]},
+    {col:2,row:0,hand:[78,48],tray:[67,52]},
+    {col:7,row:0,hand:[76,77],tray:[67,57]},
+    {col:1,row:1,hand:[62,106],tray:[62,79]},
+    {col:3,row:1,hand:[65,119],tray:[70,101]}
+  ],
+  back: [
+    {col:3,row:2,hand:[43,12],tray:[29,65]},
+    {col:4,row:2,hand:[24,28],tray:[55,66]},
+    {col:2,row:3,hand:[26,48],tray:[29,66]},
+    {col:5,row:2,hand:[28,74],tray:[27,69]},
+    {col:7,row:2,hand:[32,96],tray:[57,86]},
+    {col:1,row:3,hand:[42,119],tray:[28,110]}
+  ]
+};
+const TRAY_IDLE={side:{col:0,row:0,tray:[66,51]},back:{col:6,row:1,tray:[45,48]}};
+function trayFrame(a){
+  if(a.r===2)return null;
+  const pose=a.r===1?'back':'side';
+  if(a.kind==='idle'||a.kind==='carry')return TRAY_IDLE[pose];
+  if(a.kind==='pose')return TRAY_POSES[pose][a.k];
+  return TRAY_POSES[pose].reduce((best,p)=>Math.abs(p.hand[1]-a.h.y)<Math.abs(best.hand[1]-a.h.y)?p:best);
+}
+function drawTrayCell(p,x,sign=1,walkFrame=null){
+  ctx.save();ctx.translate(Math.round(x),100);ctx.scale(sign,1);
+  if(walkFrame===null)ctx.drawImage(trayArt,p.col*96,p.row*128,96,128,-40,0,96,128);
+  else{
+    // Preserve the tray and hands together, and animate only the approved gait's lower body.
+    ctx.drawImage(trayArt,p.col*96,p.row*128,96,76,-40,0,96,76);
+    ctx.drawImage(gait,walkFrame*64,128+76,64,52,-32,76,64,52);
+  }
+  ctx.restore();
+}
+function trayPoint(p,x,sign=1){return {x:x+sign*(p.tray[0]-40),y:100+p.tray[1]}}
+function drawReach(r,cargo=null){
  const {a,p,item,held}=r, f=p.facing, sign=f==='left'?-1:1;
- if(held) bottleArt(item,p.x+sign*(a.h.x-40),100+a.h.y+8);
+ const tray=cargo===null?null:trayFrame(a);
+ if(tray){
+   const anchor=trayPoint(tray,p.x,sign);
+   if(f==='back')drawCargo(cargo,anchor);
+   drawTrayCell(tray,p.x,sign);
+   if(f!=='back')drawCargo(cargo,anchor);
+   if(held){
+     const h=tray.hand||[tray.tray[0],tray.tray[1]-5];
+     bottleArt(item,p.x+sign*(h[0]-40),100+h[1]+8);
+   }
+   return;
+ }
+ if(held&&f!=='front') bottleArt(item,p.x+sign*(a.h.x-40),100+a.h.y+8);
  let im,col,row,w,anchor;
  if(a.kind==='idle'){im=reference;col=a.r===2?0:a.r===1?3:2;row=0;w=64;anchor=32}
  else if(a.kind==='carry'){im=atlas;col=0;row=3;w=64;anchor=32}
  else if(a.kind==='pose'){im=a.r===2?frontArt:poses;col=a.k;row=a.r===2?0:a.r;w=96;anchor=40}
  else {im=a.front?frontArt:transitions;col=a.col;row=a.row;w=96;anchor=40}
  ctx.save();ctx.translate(Math.round(p.x),100);ctx.scale(sign,1);ctx.drawImage(im,col*w,row*128,w,128,-anchor,0,w,128);ctx.restore();
+ // No true front-facing reach cell in the supplied atlas: retain the approved
+ // front reach and use a small crop of the actual tray rim, not a second arm.
+ if(cargo!==null){const anchor={x:p.x+18,y:151};drawCargo(cargo,anchor);ctx.drawImage(trayArt,51,49,29,6,Math.round(anchor.x)-14,Math.round(anchor.y),29,6);}
+ if(held&&f==='front') bottleArt(item,p.x+a.h.x-40,100+a.h.y+8);
 }
 
   const carryAnchors=[[55,54],[54,55],[55,54],[55,54],[55,54],[55,54],[55,55],[55,54]];
@@ -96,7 +152,13 @@ function colored(im,sx,sy,w,h,bottleColor,liquidColor,key,body=true){
  for(let y=body?35:0;y<(body?76:h);y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(!d[i+3])continue;const k=[d[i],d[i+1],d[i+2]].join(',');const v=bottleColor&&bottlePalette.has(k)?[bottleColor,bottlePalette.get(k)]:liquidColor&&liquidPalette.has(k)?[liquidColor,liquidPalette.get(k)]:null;if(v)rgb(v[0]).forEach((p,j)=>d[i+j]=Math.min(255,Math.round(p*v[1])));}
  q.putImageData(img,0,0);cellCache.set(key,c);return c;
 }
-function drawWalk(t){
+function drawWalk(t,cargo=null){
+ if(cargo!==null){
+   const sign=t.dir<0?-1:1,p=TRAY_IDLE.side;
+   drawTrayCell(p,t.x,sign,t.gaitFrame);
+   drawCargo(cargo,trayPoint(p,t.x,sign));
+   return;
+ }
  const col=t.gaitFrame,row=t.idle?3:t.heldId===null&&!t.tray?1:2,dx=Math.round(t.x)-32,flip=t.dir<0;
  if(t.heldId!==null){const [hx,hy]=t.idle?[55,55]:carryAnchors[col];bottleArt(t.heldId,dx+(flip?63-hx:hx),100+hy+8);}
  ctx.save();if(flip){ctx.translate(dx+64,100);ctx.scale(-1,1);ctx.drawImage(gait,col*64,row*128,64,128,0,0,64,128);}else ctx.drawImage(gait,col*64,row*128,64,128,dx,100,64,128);ctx.restore();
@@ -129,11 +191,18 @@ function drawWalk(t){
     }
     ctx.drawImage(finishedArt.get(key),0,0,110,83,Math.round(x)-14,Math.round(y)-21,28,21);
   }
-  function bottleArt(k,x,y) {
+  function bottleArt(k,x,y,scale=1) {
     const art=ingredientImage(k);
     if(!art?.loaded)return;
-    const w=Math.round(art.w/2),h=Math.round(art.h/2);
+    const w=Math.max(1,Math.round(art.w/2*scale)),h=Math.max(1,Math.round(art.h/2*scale));
     ctx.drawImage(art.im,Math.round(x-w/2),Math.round(y)-h+2,w,h);
+  }
+  // The same inventory item is either at its source, in the free hand,
+  // on the tray or on the worktop. Fit larger recipes on the real tray.
+  function drawCargo(cargo,anchor){
+    const spacing=Math.min(9,24/Math.max(1,cargo.length));
+    const scale=Math.min(.82,spacing/10);
+    cargo.forEach((b,j)=>bottleArt(b.item,anchor.x+(j-(cargo.length-1)/2)*spacing,anchor.y,scale));
   }
   let ready=false, drag=null, frame=0, current, batch=[], stock=[], recipes=[];
   const STORE_FURNITURE={shelf:"rack",fridge:"fridge",pantry:"cabinet"};
@@ -198,23 +267,14 @@ function drawWalk(t){
       }
     };
     drawLevel(-1);
-    if(reach) drawReach(reach);
-    else if(walk) drawWalk(walk);
+    const cargo=tray?batch.slice(0,count).filter(b=>b.item!==held):null;
+    if(reach) drawReach(reach,cargo);
+    else if(walk) drawWalk(walk,cargo);
     else {
       const sheet=shake==null?idle:shake<8?high:low;
       ctx.drawImage(sheet,((shake||0)%4)*96,0,96,128,workX()-48,100,96,128);
     }
     drawLevel(1);
-    if(reach?.held && reach.p.facing==="front") bottleArt(reach.item,reach.p.x+reach.a.h.x-40,100+reach.a.h.y+8);
-    if(tray){
-      const cx=walk?walk.x+(walk.dir<0?-22:22):reach?reach.p.x+(reach.p.facing==='left'?-22:22):workX();
-      const cy=walk?100+carryAnchors[walk.gaitFrame][1]+10:160;
-      const cargo=batch.slice(0,count).filter(b=>b.item!==held);
-      const w=Math.max(34,cargo.length*13+8);
-      ctx.fillStyle='#342b38';ctx.fillRect(Math.round(cx-w/2),Math.round(cy)-3,w,5);
-      ctx.fillStyle='#b4a0a0';ctx.fillRect(Math.round(cx-w/2),Math.round(cy)-3,w,1);
-      cargo.forEach((b,j)=>bottleArt(b.item,cx+(j-(cargo.length-1)/2)*13,cy-3));
-    }
     if(!tray) batch.slice(0,count).forEach((b,i)=>{
       if(held===b.item)return;
       const p=target(i);
@@ -357,7 +417,7 @@ function drawWalk(t){
   };
   recipe.onchange=()=>{current=recipes[recipe.selectedIndex];batch=current?[...new Set(current.k.map(k=>options(current,k).find(x=>stock.some(s=>s.item===x))))].map(item=>stock.find(s=>s.item===item)).filter(Boolean):[];paint();};
   play.onclick=run;
-  Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,...Object.values(furnitureImages)].map(im=>im.decode()))
+  Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,trayArt,...Object.values(furnitureImages)].map(im=>im.decode()))
     .then(()=>{ready=true;prepare()})
     .catch(err=>{status.textContent="바 로딩 실패 · 페이지를 새로고침해 주세요.";console.error(err)});
 }

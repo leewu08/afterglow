@@ -4,25 +4,32 @@ import {runInNewContext} from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {build} from '../build.mjs';
 
-test('BAR uses saved furniture, carries ingredients, shakes 16 frames and finishes without consuming stock',async()=>{
+test('BAR uses the original tray atlas in both walk directions and reaches, returns ingredients and shakes without consuming stock',async()=>{
   const html=build(), art=JSON.parse(html.match(/const stageSprites = (.*);/)[1]);
-  const studioData=JSON.parse(html.match(/const studioData=(.*);/)[1]);
-  const draws=[], bar={}, S={bag:[0,44,2]};
-  const ctx=new Proxy({drawImage:(...a)=>draws.push(a),getImageData:()=>({data:[]})},
+  const trayFile=readFileSync(new URL('../assets/shared/tray-r1/poses.png',import.meta.url));
+  assert.equal(art[5],'data:image/png;base64,'+trayFile.toString('base64'));
+  assert.equal(trayFile.readUInt32BE(16),768);
+  assert.equal(trayFile.readUInt32BE(20),512);
+  const draws=[], transforms=[], bar={}, S={bag:[0,44,2]};
+  const ctx=new Proxy({drawImage:(...a)=>draws.push(a),scale:(...a)=>transforms.push(a)},
     {get:(o,k)=>o[k]??(()=>{})});
-  const elements={}, $=s=>elements[s]??={
-    options:[],selectedIndex:0,add(o){this.options.push(o)},isConnected:true,
-    classList:{toggle(){}},setAttribute(){},querySelector:()=>canvas,
-  };
-  const canvas={getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:900,height:270}),setPointerCapture(){}};
+  const elements={};
+  const element=()=>({
+    style:{},dataset:{},options:[],selectedIndex:0,isConnected:true,
+    classList:{toggle(){}},setAttribute(){},append(){},
+    replaceChildren(...opts){this.options=opts;this.selectedIndex=0;this.value=opts[0]?.value},
+    querySelector:()=>canvas,
+  });
+  const $=s=>elements[s]??=element();
+  const canvas={...element(),getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:900,height:270}),setPointerCapture(){}};
   let next,saved;
   const env={$,view:()=>'',S,activeBar:()=>bar,save:()=>{saved=structuredClone(bar);return true},
-    Image:class{async decode(){assert.match(this.src,/^data:image\/(png;base64,|svg\+xml;charset=utf-8,%3Csvg)/)}},
-    Option:class{constructor(text){this.text=text}},structuredClone,document:{createElement:()=>canvas},
+    Image:class{set src(v){this._src=v;queueMicrotask(()=>this.onload?.())}get src(){return this._src}async decode(){assert.match(this.src,/^data:image\/(png;base64,|svg\+xml[;,])/)}},
+    Option:class{constructor(text,value){this.text=text;this.value=String(value)}},structuredClone,document:{createElement:tag=>tag==='canvas'?{...canvas}:element()},
     performance:{now:()=>0},requestAnimationFrame:fn=>{next=fn;return 1},cancelAnimationFrame:()=>{next=null},
-    stageSprites:art,studioData,displayItem:String,items:['a','b','c'],mixColor:()=>'#ffeedd',
-    D:[{n:'test',k:[0,1,2],i:0,c:'#ff3333'}],options:(d,k)=>k===1?[1,44]:[k],
-    has:()=>true,storeOf:k=>k===2?'fridge':'shelf',host:{querySelector:()=>null}};
+    stageSprites:art, displayItem:String,graphic:k=>'<svg viewBox="0 0 20 40"><rect width="20" height="40" fill="red"/></svg>',
+    paintRecipeCard(){},D:[{n:'test',k:[0,1,2],i:0,c:'#ff3333'}],options:(d,k)=>k===1?[1,44]:[k],
+    storeOf:k=>k===2?'fridge':k===44?'pantry':'shelf',host:{querySelector:()=>null},console};
   $("#stagePart").value="rack"; $("#stageSettings").hidden=true;
   const src=readFileSync(new URL('../src/js/bar-stage.js',import.meta.url),'utf8');
   runInNewContext(src+'\nmountBarStage(host)',env);
@@ -34,21 +41,26 @@ test('BAR uses saved furniture, carries ingredients, shakes 16 frames and finish
   canvas.onlostpointercapture({pointerId:1});
   assert.equal(saved.stageLayout.counter.x,550);
   $('#stagePlay').onclick();
-  const labels=new Set(), frames=[];
-  for(let t=0;next&&t<30000;t+=15){
-    const fn=next;next=null;draws.length=0;fn(t);
+  const labels=new Set(), frames=[], dirs=new Set(), reachCells=new Set();
+  for(let t=0;next&&t<40000;t+=15){
+    const fn=next;next=null;draws.length=0;transforms.length=0;fn(t);
     labels.add($('#stageStatus').textContent);
-    for(const [im,sx,,,,x] of draws){
+    for(const [im,sx,sy,sw,sh] of draws){
       const sheet=art.indexOf(im.src);
       if(sheet===3||sheet===4){
-        assert.equal(x,601);
         const key=(sheet-3)*4+sx/96;
         if(frames.at(-1)!==key)frames.push(key);
       }
+      if(sheet===5&&sw===96&&sh===76)for(const [sign] of transforms)dirs.add(sign);
+      if(sheet===5&&sw===96&&sh===128)reachCells.add(sx/96+sy/128*8);
     }
   }
   assert.deepEqual(frames,[0,1,2,3,0,1,2,3,4,5,6,7,4,5,6,7]);
-  assert.ok(labels.has('44 배치'));
-  assert.equal($('#stageStatus').textContent,'test 완성');
+  assert.deepEqual([...dirs].sort(),[-1,1]);
+  assert.ok(reachCells.size>2);
+  assert.ok(labels.has('44 수집 완료'));
+  assert.ok(labels.has('쟁반 운반 · 작업대'));
+  assert.ok(labels.has('44 정리 완료'));
+  assert.equal($('#stageStatus').textContent,'test 완성 · 재료 원위치 정리 완료');
   assert.deepEqual(S.bag,[0,44,2]);
 });
