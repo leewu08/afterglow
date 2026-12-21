@@ -357,5 +357,15 @@ const finishedDrink = (() => {
     paintRim(ctx,d,g,glass,z);
     layer('front');ctx.restore();return true;
   }
-  return {ready,paint,decorations,effects,servingIce};
+  function drawEmpty(ctx,slot){
+    const a=byId.get(slot.glassId);
+    if(!loaded || !a)return;
+    const [,,w,h]=a.crop, k=Math.min((slot.row===2?12:15)/w,22/h);
+    ctx.save();
+    ctx.translate(slot.x,slot.y);
+    if(!slot.row)ctx.scale(1,-1);
+    ctx.drawImage(images[a.sheet],...a.crop,-w*k/2,-h*k,w*k,h*k);
+    ctx.restore();
+  }
+  return {ready,paint,decorations,effects,servingIce,drawEmpty};
 })();

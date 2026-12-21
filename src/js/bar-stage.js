@@ -26,8 +26,8 @@ function mountBarStage(host) {
   const [gait, idle, props, high, low, trayArt, first, middle, raised, trayRest] = stageSprites.map(loadImage);
   const pickup=[first,middle,raised];
   // Furniture Lab v0.16 projection and layer geometry.
-const FURNITURE_DEFS={rack:{label:'진열장',asset:'src/assets/cabinets/liquor-cabinet.svg',sw:360,sh:430,h:145,slots:[124,215,306]},fridge:{label:'냉장고',asset:'src/assets/fridges/fridge-base.svg',sw:240,sh:430,h:142,slots:[113,195,277,359]},cabinet:{label:'수납장',asset:'src/assets/cabinets/low.svg',sw:360,sh:230,h:88,slots:[64,112,160]},counter:{label:'작업대',asset:'src/assets/counters/bar-counter.svg',sw:600,sh:230,h:76,slots:[]}};
-const FURNITURE_DEFAULTS={rack:{x:45,size:100,dy:0,access:'front_access'},fridge:{x:235,size:100,dy:0,access:'front_access'},cabinet:{x:425,size:100,dy:0,access:'side_access_left'},counter:{x:650,size:100,dy:0,access:'foreground_access'}};
+const FURNITURE_DEFS={glassRack:{label:'잔 진열장',sw:112,sh:132,h:130,slots:[]},rack:{label:'진열장',asset:'src/assets/cabinets/liquor-cabinet.svg',sw:360,sh:430,h:145,slots:[124,215,306]},fridge:{label:'냉장고',asset:'src/assets/fridges/fridge-base.svg',sw:240,sh:430,h:142,slots:[113,195,277,359]},cabinet:{label:'수납장',asset:'src/assets/cabinets/low.svg',sw:360,sh:230,h:88,slots:[64,112,160]},counter:{label:'작업대',asset:'src/assets/counters/bar-counter.svg',sw:600,sh:230,h:76,slots:[]}};
+const FURNITURE_DEFAULTS={glassRack:{x:312,size:100,dy:0,access:'front_access'},rack:{x:45,size:100,dy:0,access:'front_access'},fridge:{x:235,size:100,dy:0,access:'front_access'},cabinet:{x:425,size:100,dy:0,access:'side_access_left'},counter:{x:650,size:100,dy:0,access:'foreground_access'}};
 for(const f of Object.values(FURNITURE_DEFAULTS))f.z=f.access==='foreground_access'?1:-1;
   // 가구 방향은 앞·뒤·왼쪽·오른쪽 4가지만 사용한다.
   const FACES=[['front_access','벽면 정면'],['foreground_access','앞쪽 배치'],['side_access_left','개방면 왼쪽'],['side_access_right','개방면 오른쪽']];
@@ -38,15 +38,73 @@ const ASSET_URLS={"rack":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3
 
   const furnitureImages = {};
   for (const id of ids) {
-    furnitureImages[id] = loadImage(ASSET_URLS[id]);
+    if(id!=='glassRack') furnitureImages[id] = loadImage(ASSET_URLS[id]);
     const f = bar.stageLayout?.[id];
+    // A rack can face away independently of its depth layer.
     if (f && [f.x,f.size,f.dy].every(Number.isFinite) && f.size>=70 && f.size<=125 &&
-        [-1,1].includes(f.z) && ["foreground_access", ...Array.from(face.options,o=>o.value)].includes(f.access))
-      furniture[id] = {...f,access:f.access==="back_access"?"front_access":f.access};
+        [-1,1].includes(f.z) && [(id==='glassRack'?'back_access':'foreground_access'), ...Array.from(face.options,o=>o.value)].includes(f.access))
+      furniture[id] = {...f,access:id!=='glassRack' && f.access==="back_access"?"front_access":f.access};
   }
-function geometry(id,f=furniture[id]){const d=FURNITURE_DEFS[id],h=d.h*f.size/100,w=h*d.sw/d.sh,side=f.access==='side_access_left'||f.access==='side_access_right',sign=f.access==='side_access_right'?-1:1,fw=side?w*.54:w,depth=side?Math.min(16,w*.16):0,top=218+f.dy-h-(side?depth:0)+(f.z===1?16:0);return{x:f.x,y:top,z:f.z,h,w:fw,depth,sign,side,extent:fw+(side&&sign===1?12:0),left:f.x-(side&&sign===-1?12:0)}}
+function geometry(id,f=furniture[id]){const d=FURNITURE_DEFS[id],h=d.h*f.size/100,w=h*d.sw/d.sh,side=f.access==='side_access_left'||f.access==='side_access_right',sign=f.access==='side_access_right'?-1:1,fw=side?w*.54:w,depth=side&&id!=='glassRack'?Math.min(16,w*.16):0,top=218+f.dy-h-(side?depth:0)+(f.z===1?16:0);return{x:f.x,y:top,z:f.z,h,w:fw,depth,sign,side,extent:fw+(depth&&sign===1?12:0),left:f.x-(depth&&sign===-1?12:0)}}
 function project(id,u,v){const d=FURNITURE_DEFS[id],g=geometry(id);let t=u/d.sw;return{x:g.x+g.w*t,y:g.y+g.h*v/d.sh+(g.side?(g.sign===1?t:1-t)*g.depth:0)}}
-function drawFurniture(id){const g=geometry(id),im=furnitureImages[id];ctx.save();if(g.side){ctx.fillStyle='#30252b';let edge=g.sign===1?g.x+g.w:g.x;let edgeY=g.y+g.depth;ctx.beginPath();ctx.moveTo(edge,edgeY);ctx.lineTo(edge+g.sign*12,edgeY-7);ctx.lineTo(edge+g.sign*12,edgeY+g.h-7);ctx.lineTo(edge,edgeY+g.h);ctx.closePath();ctx.fill();ctx.transform(1,g.sign*g.depth/g.w,0,1,g.x,g.y+(g.sign===-1?g.depth:0));ctx.drawImage(im,0,0,g.w,g.h)}else ctx.drawImage(im,g.x,g.y,g.w,g.h);ctx.restore();ctx.fillStyle='#d8c5bd';ctx.font='10px sans-serif';ctx.fillText(FURNITURE_DEFS[id].label,g.x,g.y-5)}
+  const glassSlots=[
+    [5,4,1,7,17,11],
+    [19,6,2,18,12,14],
+    [3,8,13,9,10,15,16]
+  ].flatMap((row,r)=>row.map((n,i)=>({
+    id:'glassRack:g'+n, glassId:'g'+n, row:r,
+    x:8+(i+.5)*96/row.length, y:[10,73,105][r]
+  })));
+
+  function drawGlassRack(g,access){
+    ctx.save();
+    ctx.translate(g.x,g.y);
+    ctx.scale(g.w/112,g.h/132);
+    const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+    const side=g.side, back=access==='back_access';
+    rect(0,0,112,130,'#201822');
+    rect(2,2,108,125,'#633e40');
+    rect(5,4,102,121,'#322331');
+    for(const x of [3,106]){
+      rect(x,4,3,124,'#90564a');
+      rect(x,4,1,122,'#c58561');
+      rect(x,128,4,4,'#392333');
+    }
+    if(side||back){
+      for(let x=9;x<104;x+=16){
+        rect(x,7,14,114,'#50303a');
+        rect(x,7,1,114,'#70414a');
+      }
+      if(side){
+        const edge=g.sign===1?3:101;
+        rect(edge,5,8,118,'#ac6955');
+        for(const y of [9,41,76,108])rect(edge,y,8,2,'#f5bd80');
+      }
+    }else{
+      for(const y of [8,39,73,105]){
+        rect(7,y,98,4,'#794849');
+        rect(7,y,98,1,'#d59673');
+        rect(8,y+4,96,1,'#1f1724');
+        if(y<105){
+          rect(9,y+5,94,6,'#483044');
+          rect(10,y+5,92,2,'#573648');
+          rect(10,y+4,92,1,'#ffb897');
+        }
+      }
+      for(const s of glassSlots){
+        if(!s.row)rect(s.x-5,10,10,2,'#e7b37b');
+        finishedDrink.drawEmpty(ctx,s);
+      }
+      rect(9,111,94,12,'#573339');
+      rect(55,111,2,12,'#2a1b28');
+      for(const x of [47,62])rect(x,116,3,2,'#e9b172');
+    }
+    rect(0,1,112,4,'#85504b');
+    rect(1,1,110,1,'#d89a71');
+    rect(2,125,108,2,'#a56050');
+    ctx.restore();
+  }
+function drawFurniture(id){const g=geometry(id),im=furnitureImages[id];if(id==='glassRack')drawGlassRack(g,furniture[id].access);else{ctx.save();if(g.side){ctx.fillStyle='#30252b';let edge=g.sign===1?g.x+g.w:g.x;let edgeY=g.y+g.depth;ctx.beginPath();ctx.moveTo(edge,edgeY);ctx.lineTo(edge+g.sign*12,edgeY-7);ctx.lineTo(edge+g.sign*12,edgeY+g.h-7);ctx.lineTo(edge,edgeY+g.h);ctx.closePath();ctx.fill();ctx.transform(1,g.sign*g.depth/g.w,0,1,g.x,g.y+(g.sign===-1?g.depth:0));ctx.drawImage(im,0,0,g.w,g.h)}else ctx.drawImage(im,g.x,g.y,g.w,g.h);ctx.restore()}ctx.fillStyle='#d8c5bd';ctx.font='10px sans-serif';ctx.fillText(FURNITURE_DEFS[id].label,g.x,g.y-5)}
 const CONFIG={"version":"0.16","cell":{"w":96,"h":128,"anchorX":40,"anchorY":124},"poses":[{"id":"reach_up","row":0,"col":0,"hand":{"x":64,"y":8},"foot":{"x":40,"y":124}},{"id":"reach_high","row":0,"col":1,"hand":{"x":74,"y":32},"foot":{"x":40,"y":124}},{"id":"reach_mid","row":0,"col":2,"hand":{"x":75,"y":49},"foot":{"x":40,"y":124}},{"id":"reach_low","row":0,"col":3,"hand":{"x":69,"y":74},"foot":{"x":40,"y":124}},{"id":"reach_down","row":0,"col":4,"hand":{"x":71,"y":94},"foot":{"x":40,"y":124}},{"id":"crouch_pick","row":0,"col":5,"hand":{"x":62,"y":120},"foot":{"x":40,"y":124}},{"id":"back_reach_up","row":1,"col":0,"hand":{"x":55,"y":10},"foot":{"x":40,"y":124},"handVisibility":"visible","projectedGrip":false},{"id":"back_reach_high","row":1,"col":1,"hand":{"x":53,"y":32},"foot":{"x":40,"y":124},"handVisibility":"visible","projectedGrip":false},{"id":"back_reach_mid","row":1,"col":2,"hand":{"x":45,"y":49},"foot":{"x":40,"y":124},"handVisibility":"occluded","projectedGrip":true},{"id":"back_reach_low","row":1,"col":3,"hand":{"x":44,"y":74},"foot":{"x":40,"y":124},"handVisibility":"occluded","projectedGrip":true},{"id":"back_reach_down","row":1,"col":4,"hand":{"x":44,"y":94},"foot":{"x":40,"y":124},"handVisibility":"occluded","projectedGrip":true},{"id":"back_crouch_pick","row":1,"col":5,"hand":{"x":44,"y":120},"foot":{"x":40,"y":124},"handVisibility":"occluded","projectedGrip":true}],"contactTolerancePx":14,"walkFrameMs":110,"walkStepPx":7,"accessFacing":{"front_access":"back","side_access_left":"right","side_access_right":"left"},"contactMode":"approximate-height"};
 const TRANS={"version":"0.13","cell":{"w":96,"h":128,"anchorX":40,"anchorY":124},"frames":[{"row":0,"from":-1,"to":2,"fraction":0.333,"col":0,"facing":"side"},{"row":0,"from":-1,"to":2,"fraction":0.667,"col":1,"facing":"side"},{"row":0,"from":2,"to":1,"fraction":0.333,"col":2,"facing":"side"},{"row":0,"from":2,"to":1,"fraction":0.667,"col":3,"facing":"side"},{"row":0,"from":1,"to":0,"fraction":0.333,"col":4,"facing":"side"},{"row":0,"from":1,"to":0,"fraction":0.667,"col":5,"facing":"side"},{"row":0,"from":-1,"to":3,"fraction":0.333,"col":6,"facing":"side"},{"row":0,"from":-1,"to":3,"fraction":0.667,"col":7,"facing":"side"},{"row":1,"from":3,"to":4,"fraction":0.333,"col":0,"facing":"side"},{"row":1,"from":3,"to":4,"fraction":0.667,"col":1,"facing":"side"},{"row":1,"from":4,"to":5,"fraction":0.333,"col":2,"facing":"side"},{"row":1,"from":4,"to":5,"fraction":0.667,"col":3,"facing":"side"},{"row":1,"from":3,"to":2,"fraction":0.333,"col":4,"facing":"side"},{"row":1,"from":3,"to":2,"fraction":0.667,"col":5,"facing":"side"},{"row":1,"from":-1,"to":2,"fraction":0.333,"col":6,"facing":"back"},{"row":1,"from":-1,"to":2,"fraction":0.667,"col":7,"facing":"back"},{"row":2,"from":2,"to":1,"fraction":0.333,"col":0,"facing":"back"},{"row":2,"from":2,"to":1,"fraction":0.667,"col":1,"facing":"back"},{"row":2,"from":1,"to":0,"fraction":0.333,"col":2,"facing":"back"},{"row":2,"from":1,"to":0,"fraction":0.667,"col":3,"facing":"back"},{"row":2,"from":-1,"to":3,"fraction":0.333,"col":4,"facing":"back"},{"row":2,"from":-1,"to":3,"fraction":0.667,"col":5,"facing":"back"},{"row":2,"from":3,"to":4,"fraction":0.333,"col":6,"facing":"back"},{"row":2,"from":3,"to":4,"fraction":0.667,"col":7,"facing":"back"},{"row":3,"from":4,"to":5,"fraction":0.333,"col":0,"facing":"back"},{"row":3,"from":4,"to":5,"fraction":0.667,"col":1,"facing":"back"},{"row":3,"from":3,"to":2,"fraction":0.333,"col":2,"facing":"back"},{"row":3,"from":3,"to":2,"fraction":0.667,"col":3,"facing":"back"},{"row":3,"from":2,"to":6,"fraction":0.333,"col":4,"facing":"side"},{"row":3,"from":2,"to":6,"fraction":0.667,"col":5,"facing":"side"},{"row":3,"from":-1,"to":6,"fraction":0.333,"col":6,"facing":"side"},{"row":3,"from":-1,"to":6,"fraction":0.667,"col":7,"facing":"side"}],"paths":{"0":[-1,2,1,0],"1":[-1,2,1],"2":[-1,2],"3":[-1,3],"4":[-1,3,4],"5":[-1,3,4,5]},"frameMs":85};
 const FRONT={"poses":[{"id":"front_reach_up","row":2,"col":0,"hand":{"x":48,"y":10},"foot":{"x":40,"y":124}},{"id":"front_reach_high","row":2,"col":1,"hand":{"x":43,"y":32},"foot":{"x":40,"y":124}},{"id":"front_reach_mid","row":2,"col":2,"hand":{"x":42,"y":49},"foot":{"x":40,"y":124}},{"id":"front_reach_low","row":2,"col":3,"hand":{"x":42,"y":74},"foot":{"x":40,"y":124}},{"id":"front_reach_down","row":2,"col":4,"hand":{"x":42,"y":94},"foot":{"x":40,"y":124}},{"id":"front_crouch_pick","row":2,"col":5,"hand":{"x":42,"y":120},"foot":{"x":40,"y":124}}],"frames":[{"facing":"front","from":-1,"to":2,"fraction":0.333,"col":0,"row":1,"front":true},{"facing":"front","from":-1,"to":2,"fraction":0.667,"col":1,"row":1,"front":true},{"facing":"front","from":2,"to":1,"fraction":0.333,"col":2,"row":1,"front":true},{"facing":"front","from":2,"to":1,"fraction":0.667,"col":3,"row":1,"front":true},{"facing":"front","from":1,"to":0,"fraction":0.333,"col":4,"row":1,"front":true},{"facing":"front","from":1,"to":0,"fraction":0.667,"col":5,"row":1,"front":true},{"facing":"front","from":-1,"to":3,"fraction":0.333,"col":6,"row":1,"front":true},{"facing":"front","from":-1,"to":3,"fraction":0.667,"col":7,"row":1,"front":true},{"facing":"front","from":3,"to":4,"fraction":0.333,"col":0,"row":2,"front":true},{"facing":"front","from":3,"to":4,"fraction":0.667,"col":1,"row":2,"front":true},{"facing":"front","from":4,"to":5,"fraction":0.333,"col":2,"row":2,"front":true},{"facing":"front","from":4,"to":5,"fraction":0.667,"col":3,"row":2,"front":true},{"facing":"front","from":3,"to":2,"fraction":0.333,"col":4,"row":2,"front":true},{"facing":"front","from":3,"to":2,"fraction":0.667,"col":5,"row":2,"front":true}]};
@@ -425,6 +483,8 @@ function drawWalk(t,cargo=null){
     const f=furniture[part.value];
     root.classList.toggle("editing",!settings.hidden);
     edit.setAttribute("aria-expanded",String(!settings.hidden));
+    const choices=part.value==='glassRack'?[FACES[0],['back_access','후면'],...FACES.slice(2)]:FACES;
+    face.replaceChildren(...choices.map(([v,l])=>new Option(l,v)));
     face.value=f.access;
     size.value=f.size;
     layer.textContent=f.z===1?"뒤로 보내기":"앞으로 가져오기";
