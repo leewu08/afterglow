@@ -246,23 +246,34 @@ function drawWalk(t,cargo=null){
   }
   function trayHome() {
     const top=project("counter",300,24);
-    return {x:Math.round(top.x),y:Math.round(top.y)+6};
+    return {x:Math.round(top.x),y:Math.round(top.y)};
   }
   function workX(){return trayHome().x}
   // Front pickup frames are 61×128. The tray surface moves independently
   // of the fixed head and feet. Keep hands visible over the counter edge.
   const trayY = [74,64,51];
   function frontTray(index,cargo) {
-    const x=workX(), g=geometry("counter");
+    const {x,y:homeY}=trayHome(), g=geometry("counter");
+    const y=index===0 ? homeY : index===1 ? Math.round((homeY+151)/2) : 151;
+    const shift=Math.max(-10,Math.min(10,y-100-trayY[index]));
     ctx.save();
     if(g.z===1) {
       ctx.beginPath();
-      ctx.rect(0,0,900,Math.max(g.y+g.depth/2,100+trayY[index]+6));
+      ctx.rect(0,0,900,Math.max(g.y+g.depth/2,y+6));
       ctx.clip();
     }
-    ctx.drawImage(pickup[index],x-31,100);
+    const pose=pickup[index];
+    if(!shift) ctx.drawImage(pose,x-31,100);
+    else {
+      // Keep the head and feet fixed. Adjust only the reach between shoulder and hands.
+      const seam=trayY[index]-12;
+      ctx.drawImage(pose,0,0,61,36,x-31,100,61,36);
+      ctx.drawImage(pose,0,36,61,seam-36,x-31,136,61,seam-36+shift);
+      ctx.drawImage(pose,0,seam,61,82-seam,x-31,100+seam+shift,61,82-seam);
+      ctx.drawImage(pose,0,82,61,46,x-31,182+shift,61,46-shift);
+    }
     ctx.restore();
-    drawCargo(cargo,{x,y:100+trayY[index]});
+    drawCargo(cargo,{x,y:100+trayY[index]+shift});
   }
   function restingTray(cargo) {
     const home=trayHome();

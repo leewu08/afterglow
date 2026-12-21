@@ -47,10 +47,10 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   canvas.onlostpointercapture({pointerId:1});
   assert.equal(saved.stageLayout.counter.x,550);
   const trayRest=draws.findLast(([im])=>im.src===art[9]);
-  assert.deepEqual(trayRest.slice(5),[632,162,34,16]);
+  assert.deepEqual(trayRest.slice(5),[632,156,34,16]);
   $('#stagePlay').onclick();
   next(0);
-  assert.ok(draws.some(([im,...args])=>im.src===art[6]&&args.length===2));
+  assert.ok(draws.some(([im,...args])=>im.src===art[6]&&args[1]===62&&args[5]===154));
   $('#stagePlay').onclick();
   assert.equal(next,null);
   $('#stagePlay').onclick();
@@ -77,13 +77,13 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
       assert.equal(bottles.length,3);
       for(const [,x,y,w,h] of bottles){
         assert.ok(x>=632 && x+w<=666);
-        assert.equal(y+h,174);
+        assert.equal(y+h,168);
       }
     } else if(next) assert.equal(rest.length,0);
     else assert.equal(rest.length,1);
     for(const [im,sx,sy,sw,sh] of draws){
       const sheet=art.indexOf(im.src);
-      if(sheet>=6 && sw===undefined){
+      if(sheet>=6 && sheet<=8 && (sw===undefined || sy===0)){
         const pose=[$('#stageStatus').textContent,sheet-6];
         if(lifts.at(-1)?.join()!==pose.join())lifts.push(pose);
       }
