@@ -37,6 +37,8 @@ const scripts = [
   "groups",
   "matching",
   "navigation",
+  "reviewed-drink-art",
+  "finished-drink",
   "browse",
   "recipes",
   "inventory",

@@ -469,7 +469,7 @@ function drawWalk(t,cargo=null){
   };
   recipe.onchange=()=>{current=recipes[recipe.selectedIndex];batch=current?[...new Set(current.k.map(k=>options(current,k).find(x=>stock.some(s=>s.item===x))))].map(item=>stock.find(s=>s.item===item)).filter(Boolean):[];paint();};
   play.onclick=run;
-  Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,trayArt,trayRest,...pickup,...Object.values(furnitureImages)].map(im=>im.decode()))
+  Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,trayArt,trayRest,...pickup,...Object.values(furnitureImages)].map(im=>im.decode()).concat(finishedDrink.ready))
     .then(()=>{ready=true;prepare()})
     .catch(err=>{status.textContent="바 로딩 실패 · 페이지를 새로고침해 주세요.";console.error(err)});
 }
