@@ -193,13 +193,13 @@ function drawReach(r,cargo=null){
    if(f!=='back'){drawCargo(cargo,anchor);if(held)drawHeld();}
    return;
  }
- if(held&&f!=='front') bottleArt(item,p.x+sign*(a.h.x-40),100+a.h.y+8);
+ if(held&&f!=='front') bottleArt(item,p.x+sign*(a.h.x-40),100+a.h.y+(a.grip??8),a.scale??1);
  let im,col,row,w,anchor;
  if(a.kind==='idle'){im=reference;col=a.r===2?0:a.r===1?3:2;row=0;w=64;anchor=32}
  else if(a.kind==='carry'){im=atlas;col=0;row=3;w=64;anchor=32}
  else if(a.kind==='pose'){im=a.r===2?frontArt:poses;col=a.k;row=a.r===2?0:a.r;w=96;anchor=40}
  else {im=a.front?frontArt:transitions;col=a.col;row=a.row;w=96;anchor=40}
- ctx.save();ctx.translate(Math.round(p.x),100);ctx.scale(sign,1);ctx.drawImage(im,col*w,row*128,w,128,-anchor,0,w,128);ctx.restore();
+ ctx.save();ctx.translate(Math.round(p.x),100+(a.lean??0));ctx.scale(sign,1);ctx.drawImage(im,col*w,row*128,w,128,-anchor,0,w,128);ctx.restore();
  // No true front-facing reach cell in the supplied atlas: retain the approved
  // front reach and use a small crop of the actual tray rim, not a second arm.
  if(cargo!==null){const anchor={x:p.x+18,y:151};drawCargo(cargo,anchor);ctx.drawImage(trayArt,51,49,29,6,Math.round(anchor.x)-14,Math.round(anchor.y),29,6);}
@@ -275,10 +275,12 @@ function drawWalk(t,cargo=null){
   // carrying the tray changes its anchor, never its contents.
   const tray = {
     slots: new Map(),
-    load(b,index) {
+    layout(b,index) {
       const pitch=Math.min(10,27/batch.length);
       const width=b===glass?30:ingredientImage(b.item)?.w ?? 32;
-      this.slots.set(b,{dx:(index-(batch.length-1)/2)*pitch,scale:Math.min(.82,2*pitch/width)});
+      return {dx:(index-(batch.length-1)/2)*pitch,scale:Math.min(.82,2*pitch/width)};
+    },
+    load(b,index){this.slots.set(b,this.layout(b,index));
     },
     reset(){this.slots.clear()}
   };
@@ -410,23 +412,18 @@ function drawWalk(t,cargo=null){
     if(lifting) {
       if(!front) frontTray(state.pickup,cargo);
     }
-    else if(reach) drawReach(reach,cargo);
-    else if(walk) drawWalk(walk,cargo);
+    else if(reach) drawReach(reach,state.atCounter?null:cargo);
+    else if(walk) drawWalk(walk,state.atCounter?null:cargo);
     else {
       const sheet=shake==null?idle:shake<8?high:low;
       ctx.drawImage(sheet,((shake||0)%4)*96,0,96,128,workX()-48,100,96,128);
     }
     drawLevel(1);
     if(front) frontTray(state.pickup,cargo);
-    if(!lifting && !walk && !reach) restingTray(cargo);
+    if(state.atCounter || (!lifting && !walk && !reach)) restingTray(cargo);
     if(glassOnCounter && !returning && !done){
       const p=project("counter",500,24);
-      if(state.placing){
-        const {slot,t}=state.placing, home=trayHome();
-        const u=t*t*(3-2*t);
-        bottleArt(glass.item,p.x*u+(home.x+slot.dx)*(1-u),
-          p.y*u+home.y*(1-u)-12*Math.sin(Math.PI*t),slot.scale+(1-slot.scale)*u);
-      }else bottleArt(glass.item,p.x,p.y);
+      bottleArt(glass.item,p.x,p.y);
     }
     if(done || returning) {
       const p=project("counter",500,24);
@@ -487,17 +484,47 @@ function drawWalk(t,cargo=null){
     const count=batch.length-Number(!!glass);
     trip(workX(),"쟁반 운반 · 작업대");
     liftTray(false,"작업대에 쟁반 내려놓기");
-    let glassSlot;
-    steps.push({ms:450,at:()=>({label:"재료가 담긴 쟁반 · 작업대"}),finish:()=>{
-      if(!glass)return;
-      glassSlot=tray.slots.get(glass);
-      tray.slots.delete(glass);
-      glassOnCounter=true;
-    }});
-    if(glass)steps.push({
-      ms:400,
-      at:t=>({label:glass.name+" 작업대 세팅",placing:{slot:glassSlot,t:t/400}})
-    });
+    steps.push({ms:450,at:()=>({label:"재료가 담긴 쟁반 · 작업대"})});
+    if(glass){
+      // Leave the tray on the counter. Use the single-item gait and side reach atlas.
+      const first=steps.length, home=trayHome(), dest=project("counter",500,24);
+      const slot=tray.layout(glass,batch.indexOf(glass));
+      const pickupX=home.x+slot.dx;
+      const sign=pickupX<60?-1:1;
+      function contact(x,y,scale){
+        const poses=CONFIG.poses.filter(a=>a.row===0);
+        const distance=a=>Math.abs(100+a.hand.y+8*scale-y)+(100+a.hand.y>=y?12:0);
+        const pose=poses.reduce((a,b)=>distance(a)<=distance(b)?a:b);
+        const p={pose,x:x-sign*(pose.hand.x-40),facing:sign===1?'right':'left'};
+        const lean=Math.round(y-100-pose.hand.y-8*scale);
+        const reach=reachSequence(pose).map((a,i,seq)=>({...a,lean:Math.round(lean*i/(seq.length-1))}));
+        const lift=retractSequence(pose).map((a,i,seq)=>{
+          const t=i/(seq.length-1);
+          return {...a,lean:Math.round(lean*(1-t)),scale:scale+(1-scale)*t,grip:8+(y-108-pose.hand.y)*(1-t)};
+        });
+        return {p,lift,reach};
+      }
+      const take=contact(pickupX,home.y,slot.scale);
+      const put=contact(dest.x,dest.y,1);
+      trip(take.p.x,glass.name+" · 쟁반 앞 이동");
+      motion(take.p,take.reach,glass.item,false,glass.name+" · 쟁반에 손 뻗기",()=>tray.slots.delete(glass));
+      motion(take.p,take.lift,glass.item,true,glass.name+" · 쟁반에서 집기");
+      trip(put.p.x,glass.name+" · 손에 들고 이동");
+      const carry=steps.at(-1), walk=carry.at;
+      carry.at=t=>{
+        const state=walk(t);
+        state.walk.heldId=glass.item;
+        state.walk.dir=sign;
+        return state;
+      };
+      motion(put.p,put.lift.reverse(),glass.item,true,glass.name+" 작업대 세팅",()=>{glassOnCounter=true});
+      motion(put.p,put.reach.reverse(),glass.item,false,glass.name+" · 손 거두기");
+      trip(workX(),"셰이킹 준비");
+      for(const step of steps.slice(first)){
+        const at=step.at;
+        step.at=t=>({...at(t),atCounter:true});
+      }
+    }
     steps.push({ms:16*90,at:t=>({shake:Math.floor(t/90),label:"셰이킹"})});
     const returnStart=steps.length;
     liftTray(true,"정리할 재료가 담긴 쟁반 들어올리기");
