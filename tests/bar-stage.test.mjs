@@ -33,7 +33,7 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
     Image:class{set src(v){this._src=v;queueMicrotask(()=>this.onload?.())}get src(){return this._src}async decode(){assert.match(this.src,/^data:image\/(png;base64,|svg\+xml[;,])/)}},
     Option:class{constructor(text,value){this.text=text;this.value=String(value)}},structuredClone,document:{createElement:tag=>tag==='canvas'?{...canvas}:element()},
     performance:{now:()=>0},requestAnimationFrame:fn=>{next=fn;return 1},cancelAnimationFrame:()=>{next=null},
-    stageSprites:art, displayItem:String,graphic:k=>'<svg viewBox="0 0 20 40"><rect width="20" height="40" fill="red" data-item="'+k+'"/></svg>',
+    stageSprites:art, displayItem:String,graphic:k=>'<svg viewBox="0 0 32 54"><rect width="32" height="54" fill="red" data-item="'+k+'"/></svg>',
     paintRecipeCard(){},D:[{n:'test',k:[0,1,2],i:0,c:'#ff3333'}],options:(d,k)=>k===1?[1,44]:[k],
     storeOf:k=>k===2?'fridge':k===44?'pantry':'shelf',host:{querySelector:()=>null},console};
   $("#stagePart").value="rack"; $("#stageSettings").hidden=true;
@@ -55,11 +55,20 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   assert.equal(next,null);
   $('#stagePlay').onclick();
   const lifts=[];
+  let loadedLayout,shakeTime;
   const labels=new Set(), frames=[], dirs=new Set(), reachCells=new Set();
   for(let t=0;next&&t<40000;t+=15){
     const fn=next;next=null;draws.length=0;transforms.length=0;fn(t);
     labels.add($('#stageStatus').textContent);
     const status=$('#stageStatus').textContent;
+    if(['작업대에 쟁반 내려놓기','재료가 담긴 쟁반 · 작업대','셰이킹','정리할 재료가 담긴 쟁반 들어올리기'].includes(status)){
+      const layout=draws.filter(([im])=>im.src?.includes('data-item')).map(([im,x,,w,h])=>[im.src,x,w,h]);
+      loadedLayout??=layout;
+      assert.deepEqual(layout,loadedLayout);
+      assert.equal(layout.length,3);
+      for(let i=1;i<layout.length;i++)assert.ok(layout[i-1][1]+layout[i-1][2]<=layout[i][1]);
+      if(status==='셰이킹')shakeTime??=t;
+    }
     const rest=draws.filter(([im])=>im.src===art[9]);
     if(status==='셰이킹'||status==='재료가 담긴 쟁반 · 작업대'){
       assert.equal(rest.length,1);
@@ -100,5 +109,13 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   assert.ok(labels.has('쟁반 운반 · 작업대'));
   assert.ok(labels.has('44 정리 완료'));
   assert.equal($('#stageStatus').textContent,'test 완성 · 재료 원위치 정리 완료');
+  // Skip all collection frames, then cancel while the tray is still full.
+  $('#stagePlay').onclick();
+  draws.length=0;
+  next(shakeTime);
+  assert.deepEqual(draws.filter(([im])=>im.src?.includes('data-item')).map(([im,x,,w,h])=>[im.src,x,w,h]),loadedLayout);
+  draws.length=0;
+  $('#stagePlay').onclick();
+  assert.equal(draws.filter(([im,,,w])=>im.src?.includes('data-item')&&w===16).length,3);
   assert.deepEqual(S.bag,[0,44,2]);
 });

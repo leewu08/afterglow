@@ -198,12 +198,20 @@ function drawWalk(t,cargo=null){
     const w=Math.max(1,Math.round(art.w/2*scale)),h=Math.max(1,Math.round(art.h/2*scale));
     ctx.drawImage(art.im,Math.round(x-w/2),Math.round(y)-h+2,w,h);
   }
-  // The same inventory item is either at its source, in the free hand,
-  // on the tray or on the worktop. Fit larger recipes on the real tray.
+  // Attach each item once, in tray-local coordinates. Setting down or
+  // carrying the tray changes its anchor, never its contents.
+  const tray = {
+    slots: new Map(),
+    load(b,index) {
+      const pitch=Math.min(10,27/batch.length);
+      const width=ingredientImage(b.item)?.w ?? 32;
+      this.slots.set(b,{dx:(index-(batch.length-1)/2)*pitch,scale:Math.min(.82,2*pitch/width)});
+    },
+    reset(){this.slots.clear()}
+  };
   function drawCargo(cargo,anchor){
-    const spacing=Math.min(9,24/Math.max(1,cargo.length));
-    const scale=Math.min(.82,spacing/10);
-    cargo.forEach((b,j)=>bottleArt(b.item,anchor.x+(j-(cargo.length-1)/2)*spacing,anchor.y,scale));
+    for(const [b,slot] of cargo.slots)
+      bottleArt(b.item,anchor.x+slot.dx,anchor.y,slot.scale);
   }
   let ready=false, drag=null, frame=0, current, batch=[], stock=[], recipes=[];
   const STORE_FURNITURE={shelf:"rack",fridge:"fridge",pantry:"cabinet"};
@@ -264,7 +272,7 @@ function drawWalk(t,cargo=null){
   }
   function paint(state={}) {
     if (!ready) return;
-    const {count=0,walk,reach,shake,done,label,returning=false,tray=false} = state;
+    const {walk,reach,shake,done,label,returning=false} = state;
     const held=walk?.heldId ?? (reach?.held?reach.item:null);
     let shown=0;
     ctx.clearRect(0,0,900,270);
@@ -279,8 +287,7 @@ function drawWalk(t,cargo=null){
         }
         stock.forEach(s=>{
           if(s.id!==id) return;
-          const bi=batch.indexOf(s);
-          if(bi>=0 && (bi<count || held===s.item)) return;
+          if(tray.slots.has(s) || held===s.item) return;
           const p=source(s);
           ctx.globalAlpha=1;
           bottleArt(s.item,p.x,p.y);
@@ -290,7 +297,7 @@ function drawWalk(t,cargo=null){
       }
     };
     drawLevel(-1);
-    const cargo=batch.slice(0,count).filter(b=>b.item!==held);
+    const cargo=tray;
     const lifting=state.pickup!=null;
     const front=lifting && furniture.counter.z===1;
     if(lifting) {
@@ -304,7 +311,7 @@ function drawWalk(t,cargo=null){
     }
     drawLevel(1);
     if(front) frontTray(state.pickup,cargo);
-    if(!tray) restingTray(cargo);
+    if(!lifting && !walk && !reach) restingTray(cargo);
     if(done || returning) {
       const p=project("counter",500,24);
       drawFinishedCocktail(current,p.x,p.y);
@@ -321,6 +328,7 @@ function drawWalk(t,cargo=null){
     play.textContent=running?"중지":"제조 시작";
   }
   function run() {
+    tray.reset();
     if(frame) {
       cancelAnimationFrame(frame);
       frame=0;
@@ -334,59 +342,60 @@ function drawWalk(t,cargo=null){
     controls(true);
     const steps=[];
     let x=workX();
-    function trip(to,heldId,count,label) {
+    function trip(to,label,finish) {
       const from=x, dir=to<from?-1:1;
       const ms=Math.max(250,Math.abs(to-from)*2.5);
-      steps.push({ms,at:t=>({count,label,walk:{heldId,dir,x:from+(to-from)*t/ms,gaitFrame:Math.floor(t/85)%8}})});
+      steps.push({ms,finish,at:t=>({label,walk:{heldId:null,dir,x:from+(to-from)*t/ms,gaitFrame:Math.floor(t/85)%8}})});
       x=to;
     }
     const plans=batch.map(b=>reachPlan(b.id,source(b)));
     if(plans.some(p=>!p.ok)){controls(false);return paint({label:"손이 닿지 않는 재료 또는 작업대가 있어요. 가구 높이와 위치를 조정해 주세요."});}
-    function motion(p,seq,item,held,count,label){
-      steps.push({ms:seq.length*FRAME_MS,at:t=>({count,label,reach:{p,a:seq[Math.min(seq.length-1,Math.floor(t/FRAME_MS))],item,held}})});
+    function motion(p,seq,item,held,label,finish){
+      steps.push({ms:seq.length*FRAME_MS,finish,at:t=>({label,reach:{p,a:seq[Math.min(seq.length-1,Math.floor(t/FRAME_MS))],item,held}})});
     }
-    function traySteps(from){for(const step of steps.slice(from)){const at=step.at;step.at=t=>{const st=at(t);return {...st,tray:true,walk:st.walk?{...st.walk,tray:true}:undefined}}}}
-    function liftTray(up,count,label) {
+    function liftTray(up,label) {
       for(const pickup of (up?[0,1,2]:[2,1,0])) {
-        steps.push({ms:150,at:()=>({pickup,count,tray:true,label})});
+        steps.push({ms:150,at:()=>({pickup,label})});
       }
     }
-    liftTray(true,0,"빈 쟁반 들어올리기");
-    const collectStart=steps.length;
+    liftTray(true,"빈 쟁반 들어올리기");
     batch.forEach((b,i)=>{
       const p=plans[i], name=displayItem(b.item);
-      trip(p.x,null,i,FURNITURE_DEFS[b.id].label+" · "+name);
-      motion(p,reachSequence(p.pose),b.item,false,i,name+" 손 뻗기");
-      motion(p,[keyPose(p.pose.row,p.pose.col),keyPose(p.pose.row,p.pose.col)],b.item,true,i,name+" 집기");
-      motion(p,retractSequence(p.pose),b.item,true,i,name+" 쟁반에 담기");
-      motion(p,[{kind:"idle",r:p.pose.row,h:{x:40,y:55}}],b.item,false,i+1,name+" 수집 완료");
+      trip(p.x,FURNITURE_DEFS[b.id].label+" · "+name);
+      motion(p,reachSequence(p.pose),b.item,false,name+" 손 뻗기");
+      motion(p,[keyPose(p.pose.row,p.pose.col),keyPose(p.pose.row,p.pose.col)],b.item,true,name+" 집기");
+      motion(p,retractSequence(p.pose),b.item,true,name+" 쟁반에 담기",()=>tray.load(b,i));
+      motion(p,[{kind:"idle",r:p.pose.row,h:{x:40,y:55}}],b.item,false,name+" 수집 완료");
     });
     const count=batch.length;
-    trip(workX(),null,count,"쟁반 운반 · 작업대");
-    traySteps(collectStart);
-    liftTray(false,count,"작업대에 쟁반 내려놓기");
-    steps.push({ms:450,at:()=>({count,label:"재료가 담긴 쟁반 · 작업대"})});
-    steps.push({ms:16*90,at:t=>({count,shake:Math.floor(t/90),label:"셰이킹"})});
+    trip(workX(),"쟁반 운반 · 작업대");
+    liftTray(false,"작업대에 쟁반 내려놓기");
+    steps.push({ms:450,at:()=>({label:"재료가 담긴 쟁반 · 작업대"})});
+    steps.push({ms:16*90,at:t=>({shake:Math.floor(t/90),label:"셰이킹"})});
     const returnStart=steps.length;
-    liftTray(true,count,"정리할 재료가 담긴 쟁반 들어올리기");
+    liftTray(true,"정리할 재료가 담긴 쟁반 들어올리기");
     for(let i=count-1;i>=0;i--){
       const b=batch[i], p=plans[i], name=displayItem(b.item);
-      trip(p.x,null,i+1,name+" · 원위치 이동");
-      motion(p,retractSequence(p.pose).reverse(),b.item,true,i,name+" 선반에 내려놓기");
-      motion(p,reachSequence(p.pose).reverse(),b.item,false,i,name+" 정리 완료");
+      trip(p.x,name+" · 원위치 이동",()=>tray.slots.delete(b));
+      motion(p,retractSequence(p.pose).reverse(),b.item,true,name+" 선반에 내려놓기");
+      motion(p,reachSequence(p.pose).reverse(),b.item,false,name+" 정리 완료");
     }
-    trip(workX(),null,0,"빈 쟁반 복귀");
-    traySteps(returnStart);
-    liftTray(false,0,"빈 쟁반 내려놓기");
+    trip(workX(),"빈 쟁반 복귀");
+    liftTray(false,"빈 쟁반 내려놓기");
     for(const step of steps.slice(returnStart)){const at=step.at;step.at=t=>({...at(t),returning:true});}
     let start=performance.now();
     function tick(now) {
       if(!root.isConnected) return;
-      while(steps.length && now-start>=steps[0].ms) start+=steps.shift().ms;
+      // Even if a frame is skipped, apply each transfer exactly once.
+      while(steps.length && now-start>=steps[0].ms) {
+        const step=steps.shift();
+        start+=step.ms;
+        step.finish?.();
+      }
       if(!steps.length) {
         frame=0;
         controls(false);
-        return paint({count:0,done:true,label:current.n+" 완성 · 재료 원위치 정리 완료"});
+        return paint({done:true,label:current.n+" 완성 · 재료 원위치 정리 완료"});
       }
       paint(steps[0].at(Math.max(0,now-start)));
       frame=requestAnimationFrame(tick);
