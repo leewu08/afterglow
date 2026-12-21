@@ -14,6 +14,8 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
     const file=readFileSync(new URL('../assets/shared/tray-r1/tray-pickup-0'+(i+1)+'.png',import.meta.url));
     assert.equal(art[6+i],'data:image/png;base64,'+file.toString('base64'));
   }
+  const restFile=readFileSync(new URL('../assets/shared/tray-r1/tray-rest.png',import.meta.url));
+  assert.equal(art[9],'data:image/png;base64,'+restFile.toString('base64'));
   const draws=[], transforms=[], bar={}, S={bag:[0,44,2]};
   const ctx=new Proxy({drawImage:(...a)=>draws.push(a),scale:(...a)=>transforms.push(a)},
     {get:(o,k)=>o[k]??(()=>{})});
@@ -31,7 +33,7 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
     Image:class{set src(v){this._src=v;queueMicrotask(()=>this.onload?.())}get src(){return this._src}async decode(){assert.match(this.src,/^data:image\/(png;base64,|svg\+xml[;,])/)}},
     Option:class{constructor(text,value){this.text=text;this.value=String(value)}},structuredClone,document:{createElement:tag=>tag==='canvas'?{...canvas}:element()},
     performance:{now:()=>0},requestAnimationFrame:fn=>{next=fn;return 1},cancelAnimationFrame:()=>{next=null},
-    stageSprites:art, displayItem:String,graphic:k=>'<svg viewBox="0 0 20 40"><rect width="20" height="40" fill="red"/></svg>',
+    stageSprites:art, displayItem:String,graphic:k=>'<svg viewBox="0 0 20 40"><rect width="20" height="40" fill="red" data-item="'+k+'"/></svg>',
     paintRecipeCard(){},D:[{n:'test',k:[0,1,2],i:0,c:'#ff3333'}],options:(d,k)=>k===1?[1,44]:[k],
     storeOf:k=>k===2?'fridge':k===44?'pantry':'shelf',host:{querySelector:()=>null},console};
   $("#stagePart").value="rack"; $("#stageSettings").hidden=true;
@@ -44,8 +46,8 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   canvas.onpointermove({pointerId:1,clientX:620,clientY:180});
   canvas.onlostpointercapture({pointerId:1});
   assert.equal(saved.stageLayout.counter.x,550);
-  const trayRest=draws.findLast(([im,,,,w])=>im.src===art[6] && w===10);
-  assert.deepEqual(trayRest.slice(5),[633,162,32,10]);
+  const trayRest=draws.findLast(([im])=>im.src===art[9]);
+  assert.deepEqual(trayRest.slice(5),[632,162,34,16]);
   $('#stagePlay').onclick();
   next(0);
   assert.ok(draws.some(([im,...args])=>im.src===art[6]&&args.length===2));
@@ -57,6 +59,19 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   for(let t=0;next&&t<40000;t+=15){
     const fn=next;next=null;draws.length=0;transforms.length=0;fn(t);
     labels.add($('#stageStatus').textContent);
+    const status=$('#stageStatus').textContent;
+    const rest=draws.filter(([im])=>im.src===art[9]);
+    if(status==='셰이킹'||status==='재료가 담긴 쟁반 · 작업대'){
+      assert.equal(rest.length,1);
+      const bottles=draws.filter(([im])=>im.src?.includes('data-item'));
+      assert.equal(new Set(bottles.map(([im])=>im.src)).size,3);
+      assert.equal(bottles.length,3);
+      for(const [,x,y,w,h] of bottles){
+        assert.ok(x>=632 && x+w<=666);
+        assert.equal(y+h,174);
+      }
+    } else if(next) assert.equal(rest.length,0);
+    else assert.equal(rest.length,1);
     for(const [im,sx,sy,sw,sh] of draws){
       const sheet=art.indexOf(im.src);
       if(sheet>=6 && sw===undefined){
@@ -71,6 +86,7 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
       if(sheet===5&&sw===96&&sh===128)reachCells.add(sx/96+sy/128*8);
     }
   }
+  assert.ok(labels.has('재료가 담긴 쟁반 · 작업대'));
   assert.deepEqual(lifts,[
     ...[0,1,2].map(i=>['빈 쟁반 들어올리기',i]),
     ...[2,1,0].map(i=>['작업대에 쟁반 내려놓기',i]),
