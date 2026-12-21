@@ -23,7 +23,7 @@ function mountBarStage(host) {
   for(const [zone,label] of [["shelf","진열장 관리"],["pantry","수납장 관리"],["fridge","냉장고 관리"]]){const button=document.createElement("button");button.type="button";button.className="chip";button.textContent=label;button.onclick=()=>{if(!frame)openStorage(zone)};storageNav.append(button);}
   root.append(storageNav);
   const loadImage = src => Object.assign(new Image(), {src});
-  const [gait, idle, props, high, low, trayArt] = stageSprites.map(loadImage);
+  const [gait, idle, props, high, low, trayArt, ...pickup] = stageSprites.map(loadImage);
   // Furniture Lab v0.16 projection and layer geometry.
 const FURNITURE_DEFS={rack:{label:'진열장',asset:'src/assets/cabinets/liquor-cabinet.svg',sw:360,sh:430,h:145,slots:[124,215,306]},fridge:{label:'냉장고',asset:'src/assets/fridges/fridge-base.svg',sw:240,sh:430,h:142,slots:[113,195,277,359]},cabinet:{label:'수납장',asset:'src/assets/cabinets/low.svg',sw:360,sh:230,h:88,slots:[64,112,160]},counter:{label:'작업대',asset:'src/assets/counters/bar-counter.svg',sw:600,sh:230,h:76,slots:[]}};
 const FURNITURE_DEFAULTS={rack:{x:45,size:100,dy:0,access:'front_access'},fridge:{x:235,size:100,dy:0,access:'front_access'},cabinet:{x:425,size:100,dy:0,access:'side_access_left'},counter:{x:650,size:100,dy:0,access:'foreground_access'}};
@@ -239,6 +239,26 @@ function drawWalk(t,cargo=null){
     return project("counter",600*(.09+.57*i/Math.max(1,batch.length-1)),24);
   }
   function workX(){return Math.round(project("counter",300,24).x)}
+  // Front pickup frames are 61×128. The tray surface moves independently
+  // of the fixed head and feet. Keep hands visible over the counter edge.
+  const trayY = [74,64,51];
+  function frontTray(index,cargo) {
+    const x=workX(), g=geometry("counter");
+    ctx.save();
+    if(g.z===1) {
+      ctx.beginPath();
+      ctx.rect(0,0,900,Math.max(g.y+g.depth/2,100+trayY[index]+6));
+      ctx.clip();
+    }
+    ctx.drawImage(pickup[index],x-31,100);
+    ctx.restore();
+    drawCargo(cargo,{x,y:100+trayY[index]});
+  }
+  function restingTray() {
+    // Only the wooden surface from the lowest pose, excluding both hands.
+    const top=project("counter",300,24);
+    ctx.drawImage(pickup[0],15,70,32,10,workX()-16,Math.round(top.y)-4,32,10);
+  }
   function paint(state={}) {
     if (!ready) return;
     const {count=0,walk,reach,shake,done,label,returning=false,tray=false} = state;
@@ -268,13 +288,20 @@ function drawWalk(t,cargo=null){
     };
     drawLevel(-1);
     const cargo=tray?batch.slice(0,count).filter(b=>b.item!==held):null;
-    if(reach) drawReach(reach,cargo);
+    const lifting=state.pickup!=null;
+    const front=lifting && furniture.counter.z===1;
+    if(lifting) {
+      if(!front) frontTray(state.pickup,cargo);
+    }
+    else if(reach) drawReach(reach,cargo);
     else if(walk) drawWalk(walk,cargo);
     else {
       const sheet=shake==null?idle:shake<8?high:low;
       ctx.drawImage(sheet,((shake||0)%4)*96,0,96,128,workX()-48,100,96,128);
     }
     drawLevel(1);
+    if(front) frontTray(state.pickup,cargo);
+    if(!tray) restingTray();
     if(!tray) batch.slice(0,count).forEach((b,i)=>{
       if(held===b.item)return;
       const p=target(i);
@@ -323,7 +350,13 @@ function drawWalk(t,cargo=null){
       steps.push({ms:seq.length*FRAME_MS,at:t=>({count,label,reach:{p,a:seq[Math.min(seq.length-1,Math.floor(t/FRAME_MS))],item,held}})});
     }
     function traySteps(from){for(const step of steps.slice(from)){const at=step.at;step.at=t=>{const st=at(t);return {...st,tray:true,walk:st.walk?{...st.walk,tray:true}:undefined}}}}
-    let collectStart=steps.length;
+    function liftTray(up,count,label) {
+      for(const pickup of (up?[0,1,2]:[2,1,0])) {
+        steps.push({ms:150,at:()=>({pickup,count,tray:true,label})});
+      }
+    }
+    liftTray(true,0,"빈 쟁반 들어올리기");
+    const collectStart=steps.length;
     batch.forEach((b,i)=>{
       const [p]=plans[i], name=displayItem(b.item);
       trip(p.x,null,i,FURNITURE_DEFS[b.id].label+" · "+name);
@@ -335,9 +368,10 @@ function drawWalk(t,cargo=null){
     const count=batch.length;
     trip(workX(),null,count,"쟁반 운반 · 작업대");
     traySteps(collectStart);
-    steps.push({ms:350,at:()=>({count,label:"작업대에 쟁반 내려놓기"})});
+    liftTray(false,count,"작업대에 쟁반 내려놓기");
     steps.push({ms:16*90,at:t=>({count,shake:Math.floor(t/90),label:"셰이킹"})});
     const returnStart=steps.length;
+    liftTray(true,count,"정리할 재료가 담긴 쟁반 들어올리기");
     for(let i=count-1;i>=0;i--){
       const b=batch[i], [p]=plans[i], name=displayItem(b.item);
       trip(p.x,null,i+1,name+" · 원위치 이동");
@@ -346,6 +380,7 @@ function drawWalk(t,cargo=null){
     }
     trip(workX(),null,0,"빈 쟁반 복귀");
     traySteps(returnStart);
+    liftTray(false,0,"빈 쟁반 내려놓기");
     for(const step of steps.slice(returnStart)){const at=step.at;step.at=t=>({...at(t),returning:true});}
     let start=performance.now();
     function tick(now) {
@@ -417,7 +452,7 @@ function drawWalk(t,cargo=null){
   };
   recipe.onchange=()=>{current=recipes[recipe.selectedIndex];batch=current?[...new Set(current.k.map(k=>options(current,k).find(x=>stock.some(s=>s.item===x))))].map(item=>stock.find(s=>s.item===item)).filter(Boolean):[];paint();};
   play.onclick=run;
-  Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,trayArt,...Object.values(furnitureImages)].map(im=>im.decode()))
+  Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,trayArt,...pickup,...Object.values(furnitureImages)].map(im=>im.decode()))
     .then(()=>{ready=true;prepare()})
     .catch(err=>{status.textContent="바 로딩 실패 · 페이지를 새로고침해 주세요.";console.error(err)});
 }

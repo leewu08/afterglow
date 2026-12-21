@@ -10,6 +10,10 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   assert.equal(art[5],'data:image/png;base64,'+trayFile.toString('base64'));
   assert.equal(trayFile.readUInt32BE(16),768);
   assert.equal(trayFile.readUInt32BE(20),512);
+  for(let i=0;i<3;i++){
+    const file=readFileSync(new URL('../assets/shared/tray-r1/tray-pickup-0'+(i+1)+'.png',import.meta.url));
+    assert.equal(art[6+i],'data:image/png;base64,'+file.toString('base64'));
+  }
   const draws=[], transforms=[], bar={}, S={bag:[0,44,2]};
   const ctx=new Proxy({drawImage:(...a)=>draws.push(a),scale:(...a)=>transforms.push(a)},
     {get:(o,k)=>o[k]??(()=>{})});
@@ -40,13 +44,25 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   canvas.onpointermove({pointerId:1,clientX:620,clientY:180});
   canvas.onlostpointercapture({pointerId:1});
   assert.equal(saved.stageLayout.counter.x,550);
+  const trayRest=draws.findLast(([im,,,,w])=>im.src===art[6] && w===10);
+  assert.deepEqual(trayRest.slice(5),[633,162,32,10]);
   $('#stagePlay').onclick();
+  next(0);
+  assert.ok(draws.some(([im,...args])=>im.src===art[6]&&args.length===2));
+  $('#stagePlay').onclick();
+  assert.equal(next,null);
+  $('#stagePlay').onclick();
+  const lifts=[];
   const labels=new Set(), frames=[], dirs=new Set(), reachCells=new Set();
   for(let t=0;next&&t<40000;t+=15){
     const fn=next;next=null;draws.length=0;transforms.length=0;fn(t);
     labels.add($('#stageStatus').textContent);
     for(const [im,sx,sy,sw,sh] of draws){
       const sheet=art.indexOf(im.src);
+      if(sheet>=6 && sw===undefined){
+        const pose=[$('#stageStatus').textContent,sheet-6];
+        if(lifts.at(-1)?.join()!==pose.join())lifts.push(pose);
+      }
       if(sheet===3||sheet===4){
         const key=(sheet-3)*4+sx/96;
         if(frames.at(-1)!==key)frames.push(key);
@@ -55,6 +71,12 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
       if(sheet===5&&sw===96&&sh===128)reachCells.add(sx/96+sy/128*8);
     }
   }
+  assert.deepEqual(lifts,[
+    ...[0,1,2].map(i=>['빈 쟁반 들어올리기',i]),
+    ...[2,1,0].map(i=>['작업대에 쟁반 내려놓기',i]),
+    ...[0,1,2].map(i=>['정리할 재료가 담긴 쟁반 들어올리기',i]),
+    ...[2,1,0].map(i=>['빈 쟁반 내려놓기',i])
+  ]);
   assert.deepEqual(frames,[0,1,2,3,0,1,2,3,4,5,6,7,4,5,6,7]);
   assert.deepEqual([...dirs].sort(),[-1,1]);
   assert.ok(reachCells.size>2);
