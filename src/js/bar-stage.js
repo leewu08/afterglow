@@ -309,7 +309,7 @@ function drawWalk(t,cargo=null){
           if(tray.slots.has(s) || held===s.item) return;
           const p=source(s);
           ctx.globalAlpha=1;
-          bottleArt(s.item,p.x,p.y);
+          bottleArt(s.item,p.x,p.y,s.id==="rack" ? .85 : 1);
           ctx.globalAlpha=1;
           shown++;
         });
