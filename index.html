@@ -14859,13 +14859,13 @@ function drawReach(r,cargo=null){
  const tray=cargo===null?null:trayFrame(a);
  if(tray){
    const anchor=trayPoint(tray,p.x,sign);
-   if(f==='back')drawCargo(cargo,anchor);
-   drawTrayCell(tray,p.x,sign);
-   if(f!=='back')drawCargo(cargo,anchor);
-   if(held){
+   function drawHeld(){
      const h=tray.hand||[tray.tray[0],tray.tray[1]-5];
      bottleArt(item,p.x+sign*(h[0]-40),100+h[1]+8);
    }
+   if(f==='back'){drawCargo(cargo,anchor);if(held)drawHeld();}
+   drawTrayCell(tray,p.x,sign);
+   if(f!=='back'){drawCargo(cargo,anchor);if(held)drawHeld();}
    return;
  }
  if(held&&f!=='front') bottleArt(item,p.x+sign*(a.h.x-40),100+a.h.y+8);
