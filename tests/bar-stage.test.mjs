@@ -14,6 +14,9 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
     const file=readFileSync(new URL('../assets/shared/tray-r1/tray-pickup-0'+(i+1)+'.png',import.meta.url));
     assert.equal(art[6+i],'data:image/png;base64,'+file.toString('base64'));
   }
+  const washFile=readFileSync(new URL('../assets/shared/wash-r1/poses.png',import.meta.url));
+  assert.equal(art[10],'data:image/png;base64,'+washFile.toString('base64'));
+  assert.equal(washFile.readUInt32BE(16),384);assert.equal(washFile.readUInt32BE(20),128);
   const restFile=readFileSync(new URL('../assets/shared/tray-r1/tray-rest.png',import.meta.url));
   assert.equal(art[9],'data:image/png;base64,'+restFile.toString('base64'));
   const draws=[], transforms=[], outlines=[], bar={}, S={bag:[0,44,2]};
@@ -175,6 +178,20 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   assert.match($('#stageStatus').textContent,/서빙 공간이 가득/);
   assert.equal(next,null);
   draws.length=0;$('#stageClearServed').onclick();
+  const washFrames=new Set();let washes=0,wasWashing=false;
+  for(let t=0;next&&t<40000;t+=30){
+    const fn=next;next=null;draws.length=0;fn(t);
+    const isWashing=$('#stageStatus').textContent==='싱크대 · 잔 세척';
+    if(isWashing&&!wasWashing)washes++;
+    wasWashing=isWashing;
+    for(const [im,sx,sy,sw,sh,dx,dy] of draws.filter(([im])=>im.src===art[10])){
+      washFrames.add(sx/96);assert.deepEqual([sy,sw,sh],[0,96,128]);
+      assert.equal(dx,Math.round(535+88*240/230/2)-48);
+      assert.equal(dy,Math.round(218-88+88*45/230-50));
+    }
+  }
+  assert.equal(washes,2);assert.deepEqual([...washFrames].sort(),[0,1,2,3]);
+  assert.equal(next,null);assert.match($('#stageStatus').textContent,/잔 세척 · 진열 완료/);
   assert.equal(draws.filter(([im])=>im.dataset?.art===0).length,0);
   assert.equal($('#stageClearServed').disabled,true);
   assert.deepEqual(S.bag,[0,44,2]);
@@ -264,7 +281,22 @@ test('glass pickup preserves the displayed crop, position and size and transfers
     selected=[];drinks=[];$('#stageEdit').onclick();$('#stageEdit').onclick();
     assert.equal(selected.length,0);
     selected=[];drinks=[];$('#stageClearServed').onclick();
-    assert.equal(selected.length,1);compare(selected[0],shelf);assert.equal(drinks.length,0);
+    let washed=false;
+    for(let t=0;next&&t<40000;t+=15){
+      const fn=next;next=null;selected=[];drinks=[];fn(t);
+      if($('#stageStatus').textContent==='싱크대 · 잔 세척'){
+        washed=true;assert.equal(selected.length,1);assert.equal(drinks.length,0);
+        $('#stagePlay').onclick();break;
+      }
+    }
+    assert.ok(washed);assert.equal(next,null);
+    assert.equal(selected.length,0);assert.equal(drinks.length,1);
+    $('#stageClearServed').onclick();
+    for(let t=0;next&&t<40000;t+=15){
+      const fn=next;next=null;selected=[];drinks=[];fn(t);
+      assert.ok(selected.length+drinks.length<=1,"single physical glass");
+    }
+    assert.equal(next,null);assert.equal(selected.length,1);compare(selected[0],shelf);assert.equal(drinks.length,0);
     $('#stagePlay').onclick();next(gripTime);selected=[];$('#stagePlay').onclick();
     assert.equal(selected.length,1);compare(selected[0],shelf);
     // Cancel AFTER the transfer to the customer, before ingredient cleanup:
@@ -278,7 +310,8 @@ test('glass pickup preserves the displayed crop, position and size and transfers
     }
     assert.equal(next,null);assert.equal(selected.length,0);assert.equal(drinks.length,1);
     $('#stageClearServed').onclick();
-    assert.equal(selected.length,1);compare(selected[0],shelf);assert.equal(drinks.length,0);
+    for(let t=0;next&&t<40000;t+=15){const fn=next;next=null;selected=[];drinks=[];fn(t);}
+    assert.equal(next,null);assert.equal(selected.length,1);compare(selected[0],shelf);assert.equal(drinks.length,0);
     assert.deepEqual(env.S.bag,[0]);
     // A solid rear panel cannot supply an invisible glass.
     $('#stageEdit').onclick();

@@ -30,13 +30,13 @@ function mountBarStage(host) {
   let pendingDrink=null;
   const clearServed=$("#stageClearServed");
   function syncServed(){clearServed.disabled=!!frame||!served.size;}
-  clearServed.onclick=()=>{if(!frame){served.clear();syncServed();paint();}};
+  clearServed.onclick=()=>{if(ready&&!frame&&served.size)recoverServed();};
   const storageNav=document.createElement("div");
   storageNav.style.cssText="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0";
   for(const [zone,label] of [["shelf","진열장 관리"],["pantry","수납장 관리"],["fridge","냉장고 관리"]]){const button=document.createElement("button");button.type="button";button.className="chip";button.textContent=label;button.onclick=()=>{if(!frame)openStorage(zone)};storageNav.append(button);}
   root.append(storageNav);
   const loadImage = src => Object.assign(new Image(), {src});
-  const [gait, idle, props, high, low, trayArt, first, middle, raised, trayRest] = stageSprites.map(loadImage);
+  const [gait, idle, props, high, low, trayArt, first, middle, raised, trayRest, washArt] = stageSprites.map(loadImage);
   const pickup=[first,middle,raised];
   // Furniture Lab v0.16 projection and layer geometry.
 const FURNITURE_DEFS={glassRack:{label:'잔 진열장',sw:112,sh:132,h:130,slots:[]},rack:{label:'진열장',asset:'src/assets/cabinets/liquor-cabinet.svg',sw:360,sh:430,h:145,slots:[124,215,306]},fridge:{label:'냉장고',asset:'src/assets/fridges/fridge-base.svg',sw:240,sh:430,h:142,slots:[113,195,277,359]},cabinet:{label:'수납장',asset:'src/assets/cabinets/low.svg',sw:360,sh:230,h:88,slots:[64,112,160]},sink:{label:'싱크대',asset:'src/assets/utility/sink.svg',sw:240,sh:230,h:88,slots:[],wash:[120,45]},counter:{label:'작업대',asset:'src/assets/counters/bar-counter.svg',sw:600,sh:230,h:76,slots:[]}};
@@ -480,6 +480,12 @@ function drawWalk(t,cargo=null){
     if(lifting) {
       if(!front) frontTray(state.pickup,cargo);
     }
+    else if(state.wash){
+      // The glass is in front of the rear-facing actor, behind the torso.
+      if(state.recover)drawRecovered(state.recover);
+      const {x,y,index}=state.wash;
+      ctx.drawImage(washArt,index*96,0,96,128,Math.round(x)-48,Math.round(y),96,128);
+    }
     else if(reach && !(state.serving && furniture.counter.z===1)) drawReach(reach,state.atCounter?null:cargo);
     else if(walk) drawWalk(walk,state.atCounter?null:cargo);
     else if(!reach) {
@@ -495,8 +501,9 @@ function drawWalk(t,cargo=null){
     if(state.atCounter || (!lifting && !walk && !reach)) restingTray(cargo);
     for(const [id,drink] of served){
       const slot=serveSlots.find(s=>s.id===id);
-      if(slot)drinkAt(drink,{...servedPoint(slot),height:servedHeight()});
+      if(slot && state.recover?.drink!==drink)drinkAt(drink,{...servedPoint(slot),height:servedHeight()});
     }
+    if(state.recover&&!state.wash)drawRecovered(state.recover);
     if(pendingDrink){
       if(pendingDrink.location==="tray")drinkAt(pendingDrink,pendingDrink.origin);
       else if(pendingDrink.location==="hand"&&state.drinkPoint)drinkAt(pendingDrink,state.drinkPoint);
@@ -513,6 +520,117 @@ function drawWalk(t,cargo=null){
     play.textContent=running?"중지":"제조 시작";
     clearServed.disabled=running||!served.size;
   }
+  function drawRecovered({drink,item,clean,point}){
+    if(!clean){drinkAt(drink,point);return;}
+    if(!item)return;
+    const upright={...item,row:1,x:0,y:0}, box=finishedDrink.emptyLayout(upright);
+    ctx.save();ctx.translate(point.x,point.y-point.height/2);
+    ctx.rotate(point.angle??0);
+    ctx.scale(point.width?point.width/box.w:point.height/box.h,point.height/box.h);
+    finishedDrink.drawEmpty(ctx,{...upright,y:-box.gripY});
+    ctx.restore();
+  }
+  // One physical glass remains reserved in served until it reaches its rack.
+  // Cancelling restores the current glass to the customer; completed returns
+  // stay returned. The existing single-item gait and reach atlas are reused.
+  function recoverServed(){
+    const basin=sinkWashPoint(), sink=furniture.sink;
+    if(sink.access!=="front_access"||sink.z!==-1)
+      return paint({label:"세척은 싱크대를 벽면 정면·뒤쪽 레이어에 배치해 주세요."});
+    const washX=basin.x, washY=basin.y-50;
+    if(washX<24||washX>876||washY<65||washY>140)
+      return paint({label:"싱크대에 손이 닿지 않아요. 위치와 높이를 조정해 주세요."});
+    const jobs=[...served].map(([id,drink])=>{
+      const item=glassSlots.find(s=>s.id===drink.sourceGlassSlotId);
+      const customer={...servedPoint(serveSlots.find(s=>s.id===id)),height:servedHeight()};
+      const take=servingPlan(customer);
+      let target=null, put=null;
+      if(item){
+        target=source({id:"glassRack",item});
+        const g=geometry("glassRack"), f=furniture.glassRack;
+        const facing=g.side?(g.sign===1?"right":"left"):(f.z===1?"front":"back");
+        const row=facing==="front"?2:facing==="back"?1:0, sign=facing==="left"?-1:1;
+        const pose=CONFIG.poses.filter(p=>p.row===row).reduce((a,b)=>
+          Math.abs(100+a.hand.y-target.grip.y)<=Math.abs(100+b.hand.y-target.grip.y)?a:b);
+        const x=target.grip.x-sign*(pose.hand.x-40), contactDy=target.grip.y-100-pose.hand.y;
+        put={x,facing,pose,contactDy,ok:x>=24&&x<=876&&Math.abs(contactDy)<=16};
+      }
+      return {id,drink,item,customer,take,target,put};
+    });
+    if(jobs.some(j=>!j.take.ok||j.put&&!j.put.ok)||jobs.some(j=>j.item)&&furniture.glassRack.access==="back_access")
+      return paint({label:"회수할 잔 또는 진열장에 손이 닿지 않아요. 가구를 조정해 주세요."});
+    settings.hidden=true;sync();controls(true);
+    const steps=[];let x=workX();
+    const grip=p=>{const a=retractSequence(p.pose).at(-1);return {x:p.x+(p.facing==="left"?-1:1)*(a.h.x-40),y:100+a.h.y}};
+    const washGrip={x:basin.x,y:basin.y};
+    const mix=(a,b,t)=>a+(b-a)*t;
+    function walk(to,label,job=null,clean=false,fromGrip=null,toGrip=null,height=14){
+      const from=x,dir=to<from?-1:1,ms=Math.max(240,Math.abs(to-from)*7);
+      steps.push({ms,at:t=>{
+        const wx=mix(from,to,t/ms), gaitFrame=Math.floor(t/85)%8;
+        const state={label,atCounter:true,walk:{heldId:null,dir,x:wx,gaitFrame,drink:!!job}};
+        if(job){
+          const [hx,hy]=carryAnchors[gaitFrame],edge=Math.min(ms/3,100);
+          const a=Math.min(1,t/edge),b=Math.max(0,1-(ms-t)/edge);
+          const hand={x:mix(mix(fromGrip.x,Math.round(wx)-32+(dir<0?63-hx:hx),a),toGrip.x,b),
+            y:mix(mix(fromGrip.y,100+hy,a),toGrip.y,b)};
+          state.recover={...job,clean,point:{x:hand.x,y:hand.y+height/2,height}};
+        }
+        return state;
+      }});x=to;
+    }
+    function reach(job,p,seq,label,phase,clean,held,height,finish){
+      if(seq.length===1)seq=[seq[0],seq[0]];
+      steps.push({ms:seq.length*FRAME_MS,finish,at:t=>{
+        const i=Math.min(seq.length-1,Math.floor(t/FRAME_MS)),a=seq[i],progress=Math.min(1,t/Math.max(1,(seq.length-1)*FRAME_MS));
+        const weight=phase==="approach"?progress:phase==="grip"?1:1-progress;
+        const sign=p.facing==="left"?-1:1, hand={x:p.x+sign*(a.h.x-40),y:100+a.h.y+p.contactDy*weight};
+        const state={label,atCounter:true,serving:p===job.take,handY:hand.y,reach:{p,a,held:false,contactWeight:weight}};
+        if(held){
+          const point={x:hand.x,y:hand.y+height/2,height};
+          if(clean&&phase==="approach"&&job.item){
+            const box=finishedDrink.emptyLayout(job.item);
+            point.height=mix(height,box.h*job.target.sy,progress);
+            point.width=mix(height*finishedDrink.emptyLayout({...job.item,row:1}).w/finishedDrink.emptyLayout({...job.item,row:1}).h,box.w*job.target.sx,progress);
+            point.angle=box.angle*progress;point.y=hand.y+point.height/2;
+          }
+          state.recover={...job,clean,point};
+        }
+        return state;
+      }});
+    }
+    for(const job of jobs){
+      const {take,put,customer}=job,h=customer.height;
+      walk(take.x,"서빙 잔 앞으로 이동");
+      const seq=reachSequence(take.pose);
+      reach(job,take,seq,"잔 회수 · 손 뻗기","approach",false,false,h);
+      reach(job,take,[seq.at(-1)],"서빙 잔 집기","grip",false,true,h);
+      reach(job,take,retractSequence(take.pose),"서빙 잔 들어올리기","retract",false,true,h);
+      walk(washX,"싱크대로 잔 운반",job,false,grip(take),washGrip,h);
+      steps.push({ms:16*120,at:t=>({label:"싱크대 · 잔 세척",atCounter:true,
+        wash:{x:washX,y:washY,index:Math.floor(t/120)%4},
+        recover:{...job,clean:true,point:{x:basin.x,y:basin.y+h/2,height:h}}}),
+        finish:()=>{if(!put)served.delete(job.id);}});
+      if(put){
+        walk(put.x,"세척한 잔 진열장으로 운반",job,true,washGrip,grip(put),h);
+        reach(job,put,retractSequence(put.pose).slice().reverse(),"세척한 잔 원위치","approach",true,true,h,()=>served.delete(job.id));
+        reach(job,put,reachSequence(put.pose).slice().reverse(),"잔 진열 완료","retract",true,false,h);
+      }
+    }
+    walk(workX(),"작업대로 빈손 복귀");
+    let start=performance.now();
+    function tick(now){
+      if(!root.isConnected)return;
+      while(steps.length&&now-start>=steps[0].ms){
+        const step=steps.shift();start+=step.ms;step.finish?.();
+      }
+      if(!steps.length){frame=0;controls(false);return paint({label:"잔 세척 · 진열 완료"});}
+      paint(steps[0].at(Math.max(0,now-start)));
+      frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+
   function run() {
     tray.reset();
     pendingDrink=null;
@@ -717,7 +835,7 @@ function drawWalk(t,cargo=null){
   };
   recipe.onchange=()=>{current=recipes[recipe.selectedIndex];selectBatch();paint();};
   play.onclick=run;
-  Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,trayArt,trayRest,...pickup,...Object.values(furnitureImages)].map(im=>im.decode()).concat(finishedDrink.ready))
+  Promise.all([gait,idle,props,high,low,atlas,poses,reference,transitions,frontArt,trayArt,trayRest,washArt,...pickup,...Object.values(furnitureImages)].map(im=>im.decode()).concat(finishedDrink.ready))
     .then(()=>{ready=true;prepare()})
     .catch(err=>{status.textContent="바 로딩 실패 · 페이지를 새로고침해 주세요.";console.error(err)});
 }
