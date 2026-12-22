@@ -509,8 +509,9 @@ function drawWalk(t,cargo=null){
       else if(pendingDrink.location==="hand"&&state.drinkPoint)drinkAt(pendingDrink,state.drinkPoint);
     }
     const owned=stock.length;
-    status.textContent=label || (!current && settings.hidden ? "보유 재료로 제조 가능한 레시피가 없어요." : settings.hidden
-      ? "v0.16 가구·잡기 연동 · 재료 "+(batch.length-Number(!!glass))+"종 · 집기 → 운반 → 셰이킹"+(shown<owned?" · 진열 "+shown+"/"+owned+"종":"")
+    const idleSummary="v"+APP_VERSION+" · 집기 → 운반 → 제조 → 서빙 → 잔 회수 → 세척 → 반납";
+    status.textContent=label || (settings.hidden
+      ? idleSummary+(current?" · 재료 "+(batch.length-Number(!!glass))+"종":" · 제조 가능한 레시피 없음")+(shown<owned?" · 진열 "+shown+"/"+owned+"종":"")
       : "가구를 끌어 옮기면 자동으로 저장돼요.");
   }
   function controls(running) {

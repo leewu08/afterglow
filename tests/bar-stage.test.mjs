@@ -36,7 +36,7 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
     Image:class{set src(v){this._src=v;queueMicrotask(()=>this.onload?.())}get src(){return this._src}async decode(){assert.match(this.src,/^data:image\/(png;base64,|svg\+xml[;,])/)}},
     Option:class{constructor(text,value){this.text=text;this.value=String(value)}},structuredClone,document:{createElement:tag=>tag==='canvas'?{...canvas}:element()},
     performance:{now:()=>0},requestAnimationFrame:fn=>{next=fn;return 1},cancelAnimationFrame:()=>{next=null},
-    stageSprites:art, displayItem:String,graphic:k=>'<svg viewBox="0 0 32 54"><rect width="32" height="54" fill="red" data-item="'+k+'"/></svg>',
+    APP_VERSION:JSON.parse(html.match(/const APP_VERSION = (.*);/)[1]),stageSprites:art, displayItem:String,graphic:k=>'<svg viewBox="0 0 32 54"><rect width="32" height="54" fill="red" data-item="'+k+'"/></svg>',
     paintRecipeCard(){},finishedDrink:{ready:Promise.resolve(),drawEmpty(){}},reviewedDrinkArt:{assets:[]},D:[{n:'test',k:[0,1,2],i:0,c:'#ff3333',g:[]}],options:(d,k)=>k===1?[1,44]:[k],
     storeOf:k=>k===2?'fridge':k===44?'pantry':'shelf',host:{querySelector:()=>null},console};
   $("#stagePart").value="rack"; $("#stageSettings").hidden=true;
@@ -44,6 +44,8 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   runInNewContext(src+'\nmountBarStage(host); globalThis.remount=()=>mountBarStage(host)',env);
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal($('#stagePlay').disabled,false);
+  assert.equal($('#stageStatus').textContent,"v"+env.APP_VERSION+" · 집기 → 운반 → 제조 → 서빙 → 잔 회수 → 세척 → 반납 · 재료 3종");
+
   $('#stageEdit').onclick();
   const sinkURL='data:image/svg+xml;base64,'+readFileSync(new URL('../src/assets/utility/sink.svg',import.meta.url)).toString('base64');
   assert.ok(draws.some(([im])=>im.src===sinkURL));
@@ -234,7 +236,7 @@ test('glass pickup preserves the displayed crop, position and size and transfers
       Option:class{constructor(text,value){this.text=text;this.value=String(value)}},structuredClone,
       document:{createElement:tag=>tag==='canvas'?{...canvas}:el()},draw(){},performance:{now:()=>0},
       requestAnimationFrame:fn=>{next=fn;return 1},cancelAnimationFrame:()=>{next=null},
-      stageSprites:art,reviewedDrinkArt:assets,displayItem:String,graphic:()=>'<svg viewBox="0 0 32 54"><rect width="32" height="54"/></svg>',
+      APP_VERSION:JSON.parse(html.match(/const APP_VERSION = (.*);/)[1]),stageSprites:art,reviewedDrinkArt:assets,displayItem:String,graphic:()=>'<svg viewBox="0 0 32 54"><rect width="32" height="54"/></svg>',
       paintRecipeCard(){},D:[{n:'test',k:[0],i:0,c:'#ff3333',g:[target.name]}],options:(d,k)=>[k],
       storeOf:()=>'shelf',host:{querySelector:()=>null},console};
     $("#stagePart").value="glassRack";$("#stageSettings").hidden=true;
