@@ -109,6 +109,12 @@
       "group": "기타 실험",
       "title": "afterglow-auto-mixing",
       "path": "archive/experiments/afterglow-auto-mixing.html"
+    },
+    {
+      "id": "stir-review-r1",
+      "group": "아트 검수",
+      "title": "스터링 r1 · 작업대 잔 합성 검수",
+      "path": "stir-review-r1.html"
     }
   ],
   "trash": []
