@@ -9,7 +9,7 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
   const ctx=new Proxy({}, {get:(o,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{if(k==='drawImage'){calls.push(args);spriteMoves.push(moves.at(-1));}if(k==='translate')moves.push(args);if(k==='fillRect')fills.push(args)}});
   const el={dataset:{},getContext:()=>ctx};
   const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-  const {D,art,renderer,paint,bar,guideState,plans,sequence,frame}=runInNewContext([
+  const {D,art,renderer,paint,bar,guideState,plans,sequence,frame,placement,duration}=runInNewContext([
     cut('const {items,D','const studioData='),
     cut('const garnishes =','function finishDrink()'),
     cut('const plans =','const stageName ='),
@@ -17,7 +17,7 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
     cut('const guideToolActions=','function playStep('),
     cut('const reviewedDrinkArt','function city()'),
     cut('const finishedArt=new Map();','function bottleArt('),
-    '({D,art:reviewedDrinkArt,renderer:finishedDrink,paint:paintRecipeCard,bar:drawFinishedCocktail,guideState:guideGlassState,plans,sequence:guideSequence,frame:guideFrame})'
+    '({D,art:reviewedDrinkArt,renderer:finishedDrink,paint:paintRecipeCard,bar:drawFinishedCocktail,guideState:guideGlassState,plans,sequence:guideSequence,frame:guideFrame,placement:guidePlacement,duration:guideDuration})'
   ].join('\n'),{ctx,Image:class{async decode(){}},document:{querySelectorAll:()=>[],createElement:()=>el}});
   await renderer.ready;
   assert.equal(Object.keys(art.pairs).length,684);
@@ -36,6 +36,25 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
   for(const id of [1,3,7,10,14,27,86])assert.ok(sequence(D[id]).flat().includes("soda"));
   const negroni=D.find(d=>d.n==="네그로니"),g=art.assets.find(a=>a.name===negroni.g[0]);
   assert.deepEqual(Array.from(plans[negroni.i]),["ice","fill","soft"]);
+  assert.equal(placement(negroni,0)[0],320);
+  assert.equal(placement(negroni,1)[0],0);
+  const first=frame(sequence(negroni)[0],0,placement(negroni,0));
+  const landed=frame(sequence(negroni)[0],320,placement(negroni,0));
+  assert.ok(first.placing&&first.glassOffset<0&&first.t===0);
+  assert.ok(!landed.placing&&landed.glassOffset===0&&landed.t===0);
+  assert.equal(duration("strain"),3500);
+  assert.equal(duration("soda"),2700);
+  assert.equal(duration("fill"),2600);
+  assert.equal(duration("ice"),530);
+  assert.equal(duration("stir"),880);
+  const margarita=D.find(d=>d.n==="마가리타"),last=sequence(margarita)[2];
+  const k=last.indexOf("strain"),slots=placement(margarita,2);
+  assert.equal(slots[k],320);
+  const before=last.slice(0,k).reduce((sum,a,i)=>sum+duration(a)+slots[i],0);
+  const descending=frame(last,before+160,slots);
+  assert.equal(descending.index,k);assert.equal(descending.t,0);assert.ok(descending.glassOffset<0);
+  const pouring=frame(last,before+320+duration("strain")*.5,slots);
+  assert.equal(pouring.index,k);assert.equal(pouring.t,.5);assert.equal(pouring.glassOffset,0);
   const empty=guideState(negroni,0,0,0,false), iced=guideState(negroni,0,0,1,false);
   assert.equal(empty.fill,0);assert.equal(iced.iceProgress,1);assert.equal(iced.garnish,false);
   calls.length=0;fills.length=0;renderer.paint(ctx,negroni,empty);

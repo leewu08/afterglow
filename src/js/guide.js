@@ -284,21 +284,38 @@ function guideSequence(d){
 }
 function guideDuration(a){
   if(a==="ice"||a==="herb"||a==="extra")return 530;
-  if(a==="soda")return 900;
-  if(a==="strain")return 1000;
+  if(a==="soda")return 2700;
+  if(a==="strain")return 3500;
+  if(guidePourActions.has(a))return 2600;
   if(a==="garnish"||a==="finish")return 0;
   if(["shake","dry","stir","soft","blend"].includes(a))return 880;
   return 760;
 }
-function guideFrame(seq,elapsed){
+// Place the serving glass only when entering a glass scene. Do not
+// re-place it between adjacent pouring, ice and garnish actions.
+function guidePlacement(d,stageIndex){
+  const stages=guideSequence(d),seq=stages[stageIndex];
+  let prior=stages.slice(0,stageIndex).flat().at(-1);
+  return seq.map(a=>{
+    const place=!guideToolActions.has(a)&&(!prior||guideToolActions.has(prior));
+    prior=a;return place?320:0;
+  });
+}
+function guideFrame(seq,elapsed,placement=[]){
   let remaining=Math.max(0,elapsed),index=0;
+  const duration=i=>guideDuration(seq[i])+(placement[i]??0);
+  const total=seq.reduce((sum,a,i)=>sum+duration(i),0);
   for(;index<seq.length-1;index++){
-    const duration=guideDuration(seq[index]);
-    if(remaining<duration)break;
-    remaining-=duration;
+    if(remaining<duration(index))break;
+    remaining-=duration(index);
   }
-  return {index,t:guideDuration(seq[index])===0?1:Math.min(1,remaining/guideDuration(seq[index])),
-    total:seq.reduce((sum,a)=>sum+guideDuration(a),0)};
+  const settle=placement[index]??0;
+  if(remaining<settle){
+    const progress=remaining/settle;
+    return {index,t:0,total,placing:true,glassOffset:-12*(1-progress)**2};
+  }
+  return {index,t:guideDuration(seq[index])===0?1:Math.min(1,(remaining-settle)/guideDuration(seq[index])),
+    total,placing:false,glassOffset:0};
 }
 function guideGlassState(d,stageIndex,actionIndex,t,final){
   const stages=guideSequence(d),plan=stages.flat();
@@ -348,6 +365,7 @@ function playStep(only = false, serving = false) {
     i = d.i,
     s = step,
     seq = guideSequence(d)[s],
+    placement = guidePlacement(d,s),
     start = performance.now(),
     reduce = !only && matchMedia("(prefers-reduced-motion:reduce)").matches;
   const r = (x, y, w, h, c) => {
@@ -594,7 +612,7 @@ function playStep(only = false, serving = false) {
     });
   }
 
-  function scene(a, t, final, elapsed, actionIndex=0) {
+  function scene(a, t, final, elapsed, actionIndex=0, glassOffset=0) {
     const p = Math.min(1, t * 1.4),
       wave = Math.sin(25 * t),
       ease = 1 - (1 - p) ** 3;
@@ -637,7 +655,7 @@ function playStep(only = false, serving = false) {
       const box=finishedDrink.glassLayout(d);
       if(box){
         const z=Math.min(1.45,82/box.h,105/box.w);
-        const left=110-box.x*z,top=111-box.bottom*z;
+        const left=110-box.x*z,top=111-box.bottom*z+glassOffset;
         if(final&&drawTime){
           const progress=only?t:Math.max(0,Math.min(1,elapsed/drawTime));
           visual.garnish=progress>0;visual.garnishProgress=progress;
@@ -937,13 +955,13 @@ function playStep(only = false, serving = false) {
   }
   function tick(now) {
     if (!el.isConnected) return;
-    const total=guideFrame(seq,0).total;
+    const total=guideFrame(seq,0,placement).total;
     const wait=only?0:total;
     const dt=reduce?wait+drawTime:Math.max(0,now-start);
-    const frame=guideFrame(seq,dt);
+    const frame=guideFrame(seq,dt,placement);
     const n=only?seq.length-1:frame.index;
     scene(seq[n],only?Math.min(1,dt/Math.max(1,drawTime)):frame.t,
-      s===2&&n===seq.length-1,dt-wait,n);
+      s===2&&n===seq.length-1,dt-wait,n,only?0:frame.glassOffset);
     if(dt<wait+drawTime)frameHandle=requestAnimationFrame(tick);
   }
   if (serving) {
