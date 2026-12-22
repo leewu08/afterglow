@@ -9,6 +9,8 @@ function openSimulator() {
   };
 }
 
+const barServedDrinks=new WeakMap();
+let nextFinishedDrinkId=1;
 function mountBarStage(host) {
   if (host.querySelector("#barStage")) return;
   host.innerHTML = view("views/bar-stage");
@@ -18,6 +20,12 @@ function mountBarStage(host) {
   const edit = $("#stageEdit"), settings = $("#stageSettings"), part = $("#stagePart");
   const face = $("#stageFace"), size = $("#stageSize"), layer = $("#stageLayer");
   const bar = activeBar();
+  const served=barServedDrinks.get(bar)??new Map();
+  barServedDrinks.set(bar,served);
+  let pendingDrink=null;
+  const clearServed=$("#stageClearServed");
+  function syncServed(){clearServed.disabled=!!frame||!served.size;}
+  clearServed.onclick=()=>{if(!frame){served.clear();syncServed();paint();}};
   const storageNav=document.createElement("div");
   storageNav.style.cssText="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0";
   for(const [zone,label] of [["shelf","진열장 관리"],["pantry","수납장 관리"],["fridge","냉장고 관리"]]){const button=document.createElement("button");button.type="button";button.className="chip";button.textContent=label;button.onclick=()=>{if(!frame)openStorage(zone)};storageNav.append(button);}
@@ -246,7 +254,7 @@ function drawWalk(t,cargo=null){
    drawCargo(cargo,trayPoint(p,t.x,sign));
    return;
  }
- const col=t.gaitFrame,row=t.idle?3:t.heldId===null&&!t.tray?1:2,dx=Math.round(t.x)-32,flip=t.dir<0;
+ const col=t.gaitFrame,row=t.idle?3:t.heldId===null&&!t.tray&&!t.drink?1:2,dx=Math.round(t.x)-32,flip=t.dir<0;
  if(t.heldId!==null){const [hx,hy]=t.idle?[55,55]:carryAnchors[col];bottleArt(t.heldId,dx+(flip?63-hx:hx),100+hy+8);}
  ctx.save();if(flip){ctx.translate(dx+64,100);ctx.scale(-1,1);ctx.drawImage(gait,col*64,row*128,64,128,0,0,64,128);}else ctx.drawImage(gait,col*64,row*128,64,128,dx,100,64,128);ctx.restore();
 }
@@ -268,16 +276,20 @@ function drawWalk(t,cargo=null){
   }
   const finishedArt=new Map();
   finishedDrink.ready.then(()=>finishedArt.clear());
-  function drawFinishedCocktail(d,x,y) {
-    if(!d)return;
+  function finishedSprite(d) {
     const key=JSON.stringify([d.i,d.c,d.g,d.k,d.v,d.n]);
     if(!finishedArt.has(key)){
       const art=document.createElement("canvas");
       art.width=110;art.height=92;art.dataset.art=d.i;
       paintRecipeCard(art,true);
-      finishedArt.set(key,art);
+      finishedArt.set(key,{art,box:finishedDrink.glassLayout?.(d)??{x:55,bottom:81,h:60}});
     }
-    ctx.drawImage(finishedArt.get(key),0,0,110,83,Math.round(x)-14,Math.round(y)-21,28,21);
+    return finishedArt.get(key);
+  }
+  function drawFinishedCocktail(d,x,y,height=22,sprite=null) {
+    if(!d)return;
+    const {art,box}=sprite??finishedSprite(d), scale=height/box.h;
+    ctx.drawImage(art,0,0,110,92,x-box.x*scale,y-box.bottom*scale,110*scale,92*scale);
   }
   function bottleArt(k,x,y,scale=1) {
     if(k?.glassId){
@@ -315,11 +327,10 @@ function drawWalk(t,cargo=null){
   const STORE_FURNITURE={shelf:"rack",fridge:"fridge",pantry:"cabinet"};
   function rackCols(id){return Math.max(1,Math.floor(geometry(id).w/26))}
   function fits({id,slot}){return Math.floor(slot/FURNITURE_DEFS[id].slots.length)<rackCols(id)}
-  let glass=null, glassOnCounter=false, glassCollected=false;
+  let glass=null, glassCollected=false;
   function selectBatch(){
     batch=[];
     glass=null;
-    glassOnCounter=false;
     glassCollected=false;
     if(!current)return;
     for(const k of current.k){
@@ -350,6 +361,7 @@ function drawWalk(t,cargo=null){
     if(!current)recipe.replaceChildren(new Option("제조 가능한 레시피 없음",""));
     recipe.disabled=!current;
     play.disabled=!current;
+    syncServed();
     paint();
   }
   root.refreshStock = prepare;
@@ -372,6 +384,25 @@ function drawWalk(t,cargo=null){
     return {x:Math.round(top.x),y:Math.round(top.y)};
   }
   function workX(){return trayHome().x}
+  // Customer slots are independent from the tray and recipe identity.
+  const serveSlots=[{id:"right",u:500},{id:"left",u:100}];
+  function servedPoint(slot){return project("counter",slot.u,38)}
+  function servedHeight(){return Math.min(18,geometry("counter").w*.12);}
+  function drinkOrigin(){
+    const home=trayHome();
+    if(!glass)return {...home,height:18};
+    const slot=tray.layout(glass,batch.indexOf(glass));
+    const box=finishedDrink.emptyLayout({...glass.item,row:1});
+    return {x:home.x+slot.dx,y:home.y,height:box.h*slot.scale};
+  }
+  function drinkAt(drink,p){drawFinishedCocktail(drink.recipe,p.x,p.y,p.height,drink.sprite);}
+  function servingPlan(point){
+    const grip={x:point.x,y:point.y-point.height/2};
+    const pose=FRONT.poses.reduce((a,b)=>Math.abs(100+a.hand.y-grip.y)<=Math.abs(100+b.hand.y-grip.y)?a:b);
+    const x=grip.x-(pose.hand.x-40),dy=grip.y-(100+pose.hand.y);
+    return {x,facing:"front",pose,contactDy:dy,ok:x>=24&&x<=876&&Math.abs(dy)<=16};
+  }
+
   // Front pickup frames are 61×128. The tray surface moves independently
   // of the fixed head and feet. Keep hands visible over the counter edge.
   const trayY = [74,64,51];
@@ -406,7 +437,7 @@ function drawWalk(t,cargo=null){
   }
   function paint(state={}) {
     if (!ready) return;
-    const {walk,reach,shake,done,label,returning=false} = state;
+    const {walk,reach,shake,label} = state;
     const held=walk?.heldId ?? (reach?.held?reach.item:null);
     let shown=0;
     ctx.clearRect(0,0,900,270);
@@ -437,23 +468,26 @@ function drawWalk(t,cargo=null){
     if(lifting) {
       if(!front) frontTray(state.pickup,cargo);
     }
-    else if(reach) drawReach(reach,state.atCounter?null:cargo);
+    else if(reach && !(state.serving && furniture.counter.z===1)) drawReach(reach,state.atCounter?null:cargo);
     else if(walk) drawWalk(walk,state.atCounter?null:cargo);
-    else {
+    else if(!reach) {
       const sheet=shake==null?idle:shake<8?high:low;
       ctx.drawImage(sheet,((shake||0)%4)*96,0,96,128,workX()-48,100,96,128);
     }
     drawLevel(1);
     if(front) frontTray(state.pickup,cargo);
-    if(state.atCounter || (!lifting && !walk && !reach)) restingTray(cargo);
-    if(glassOnCounter && !returning && !done){
-      const p=project("counter",500,24);
-      bottleArt(glass.item,p.x,p.y);
+    if(reach && state.serving && furniture.counter.z===1){
+      ctx.save();ctx.beginPath();ctx.rect(0,0,900,Math.max(geometry("counter").y,state.handY??0)+6);ctx.clip();
+      drawReach(reach,null);ctx.restore();
     }
-    if(done || returning) {
-      const home=trayHome(), slot=glass?tray.layout(glass,batch.indexOf(glass)):null;
-      const p=slot?{x:home.x+slot.dx,y:home.y}:project("counter",500,24);
-      drawFinishedCocktail(current,p.x,p.y);
+    if(state.atCounter || (!lifting && !walk && !reach)) restingTray(cargo);
+    for(const [id,drink] of served){
+      const slot=serveSlots.find(s=>s.id===id);
+      if(slot)drinkAt(drink,{...servedPoint(slot),height:servedHeight()});
+    }
+    if(pendingDrink){
+      if(pendingDrink.location==="tray")drinkAt(pendingDrink,pendingDrink.origin);
+      else if(pendingDrink.location==="hand"&&state.drinkPoint)drinkAt(pendingDrink,state.drinkPoint);
     }
     const owned=stock.length;
     status.textContent=label || (!current && settings.hidden ? "보유 재료로 제조 가능한 레시피가 없어요." : settings.hidden
@@ -465,10 +499,11 @@ function drawWalk(t,cargo=null){
     recipe.disabled=running||!current;
     play.disabled=!running&&!current;
     play.textContent=running?"중지":"제조 시작";
+    clearServed.disabled=running||!served.size;
   }
   function run() {
     tray.reset();
-    glassOnCounter=false;
+    pendingDrink=null;
     glassCollected=false;
     if(frame) {
       cancelAnimationFrame(frame);
@@ -492,6 +527,13 @@ function drawWalk(t,cargo=null){
     if(glass && furniture.glassRack.access==='back_access'){
       controls(false);return paint({label:"잔 진열장 뒷면에서는 잔을 꺼낼 수 없어요. 정면 또는 측면으로 돌려 주세요."});
     }
+    const serveSlot=serveSlots.find(s=>!served.has(s.id));
+    if(!serveSlot){controls(false);return paint({label:"서빙 공간이 가득 찼어요. 잔 회수 후 제조해 주세요."});}
+    const origin=drinkOrigin(), destination={...servedPoint(serveSlot),height:servedHeight()};
+    if(Math.abs(destination.x-trayHome().x)<22){controls(false);return paint({label:"서빙 공간이 좁아요. 작업대 크기를 늘려 주세요."});}
+    const carryHeight=Math.max(origin.height,destination.height*.72);
+    const takePlan=servingPlan(origin), givePlan=servingPlan(destination);
+    if(!takePlan.ok||!givePlan.ok){controls(false);return paint({label:"완성 잔에 손이 닿지 않아요. 작업대 위치와 높이를 조정해 주세요."});}
     const plans=batch.map(b=>reachPlan(b.id,source(b)));
     if(plans.some(p=>!p.ok)){controls(false);return paint({label:"손이 닿지 않는 재료 또는 작업대가 있어요. 가구 높이와 위치를 조정해 주세요."});}
     function motion(p,seq,item,held,label,finish,phase){
@@ -520,8 +562,57 @@ function drawWalk(t,cargo=null){
     trip(workX(),"쟁반 운반 · 작업대");
     liftTray(false,"작업대에 쟁반 내려놓기");
     steps.push({ms:450,at:()=>({label:"재료가 담긴 쟁반 · 작업대"})});
-    steps.push({ms:16*90,at:t=>({shake:Math.floor(t/90),label:"셰이킹"}),finish:()=>{if(glass)tray.slots.delete(glass);}});
-    const returnStart=steps.length;
+    const drink={id:nextFinishedDrinkId++,recipe:structuredClone(current),origin,location:"tray",slotId:serveSlot.id,sprite:null};
+    steps.push({ms:16*90,at:t=>({shake:Math.floor(t/90),label:"셰이킹"}),finish:()=>{
+      if(glass)tray.slots.delete(glass);
+      drink.sprite=finishedSprite(current);
+      pendingDrink=drink;
+    }});
+    steps.push({ms:300,at:()=>({label:"완성 칵테일 · 쟁반"})});
+    function servingWalk(to,label,carrying=false,fromGrip=null,toGrip=null){
+      const from=x,dir=to<from?-1:1,ms=Math.max(240,Math.abs(to-from)*7);
+      steps.push({ms,at:t=>{
+        const progress=Math.min(1,t/ms),wx=from+(to-from)*progress,gaitFrame=Math.floor(t/85)%8;
+        const state={label,atCounter:true,serving:true,walk:{heldId:null,dir,x:wx,gaitFrame,drink:carrying}};
+        if(carrying){
+          const [hx,hy]=carryAnchors[gaitFrame];
+          const hand={x:Math.round(wx)-32+(dir<0?63-hx:hx),y:100+hy};
+          const blend=(a,b,k)=>a+(b-a)*k;
+          const edge=Math.min(ms/3,100);
+          const enter=Math.min(1,t/edge),leave=Math.min(1,(ms-t)/edge);
+          hand.x=blend(blend(fromGrip.x,hand.x,enter),toGrip.x,1-leave);
+          hand.y=blend(blend(fromGrip.y,hand.y,enter),toGrip.y,1-leave);
+          state.drinkPoint={x:hand.x,y:hand.y+carryHeight/2,height:carryHeight};
+        }
+        return state;
+      }});
+      x=to;
+    }
+    function servingReach(p,seq,label,phase,height,finish){
+      if(seq.length===1)seq=[seq[0],seq[0]];
+      steps.push({ms:seq.length*FRAME_MS,finish,at:t=>{
+        const i=Math.min(seq.length-1,Math.floor(t/FRAME_MS)),a=seq[i];
+        const progress=Math.min(1,t/Math.max(1,(seq.length-1)*FRAME_MS));
+        const weight=phase==="approach"||phase==="give"?progress:phase==="grip"?1:1-progress;
+        const hand={x:p.x+a.h.x-40,y:100+a.h.y+p.contactDy*weight};
+        const h=Array.isArray(height)?height[0]+(height[1]-height[0])*progress:height;
+        return {label,serving:true,atCounter:true,handY:hand.y,reach:{p,a,held:false,contactWeight:weight},
+          drinkPoint:{x:hand.x,y:hand.y+h/2,height:h}};
+      }});
+    }
+    servingWalk(takePlan.x,"완성 잔 앞으로 이동");
+    const take=reachSequence(takePlan.pose),give=reachSequence(givePlan.pose);
+    const lift=retractSequence(takePlan.pose),offer=retractSequence(givePlan.pose).slice().reverse();
+    servingReach(takePlan,take,"완성 잔에 손 뻗기","approach",origin.height,()=>{drink.location="hand";});
+    servingReach(takePlan,[take.at(-1),take.at(-1)],"완성 잔 집기","grip",origin.height);
+    servingReach(takePlan,lift,"칵테일 들어올리기","retract",[origin.height,carryHeight]);
+    const carryGrip=p=>({x:p.x+keyPose(2,2).h.x-40,y:100+keyPose(2,2).h.y});
+    servingWalk(givePlan.x,"손님에게 칵테일 운반",true,carryGrip(takePlan),carryGrip(givePlan));
+    servingReach(givePlan,offer,"손님에게 칵테일 내밀기","give",[carryHeight,destination.height],()=>{
+      drink.location="served";served.set(serveSlot.id,drink);pendingDrink=null;
+    });
+    servingReach(givePlan,give.slice().reverse(),"칵테일 내려놓기 · 빈손 복귀","retract",destination.height);
+    servingWalk(workX(),"작업대로 빈손 복귀");
     liftTray(true,"정리할 재료가 담긴 쟁반 들어올리기");
     for(let i=count-1;i>=0;i--){
       const b=batch[i], p=plans[i], name=b.name??displayItem(b.item);
@@ -531,7 +622,6 @@ function drawWalk(t,cargo=null){
     }
     trip(workX(),"빈 쟁반 복귀");
     liftTray(false,"빈 쟁반 내려놓기");
-    for(const step of steps.slice(returnStart)){const at=step.at;step.at=t=>({...at(t),returning:true});}
     let start=performance.now();
     function tick(now) {
       if(!root.isConnected) return;
@@ -544,8 +634,8 @@ function drawWalk(t,cargo=null){
       if(!steps.length) {
         frame=0;
         controls(false);
-        glassOnCounter=false;
         glassCollected=false;
+        syncServed();
         return paint({done:true,label:current.n+" 완성 · 재료 원위치 정리 완료"});
       }
       paint(steps[0].at(Math.max(0,now-start)));

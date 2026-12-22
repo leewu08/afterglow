@@ -299,14 +299,26 @@ const finishedDrink = (() => {
     }ctx.restore();
   }
 
-  function paint(ctx,d){
-    const g=glasses.get(d.g[0]);
-    if(!loaded||!g)return false;
+  function glassSpec(d){
+    const g=glasses.get(d.g?.[0]);
+    if(!g)return null;
     const list=decorations(d).map(n=>pairs[g.id+':a'+n])
       .filter(r=>r?.status==='approved').map(r=>r.composite);
     const glass=list[0]?.glass??{x:256,y:290,scale:100};
     const [,,cw,ch]=g.crop,z=Math.min(280/cw,300/ch)*glass.scale/100;
-    const w=cw*z,h=ch*z;
+    return {g,list,glass,cw,ch,z,w:cw*z,h:ch*z};
+  }
+  // Actual glass body within the transparent card canvas.
+  function glassLayout(d){
+    const spec=glassSpec(d);
+    if(!spec)return null;
+    const {glass,w,h}=spec;
+    return {x:55+(glass.x-256)*.217,bottom:81+(glass.y+h/2-440)*.217,w:w*.217,h:h*.217};
+  }
+  function paint(ctx,d){
+    const spec=glassSpec(d);
+    if(!loaded||!spec)return false;
+    const {g,list,glass,cw,ch,z,w,h}=spec;
     ctx.save();
     ctx.translate(55,81);ctx.scale(.217,.217);ctx.translate(-256,-440);
     ctx.imageSmoothingEnabled=true;
@@ -374,5 +386,5 @@ const finishedDrink = (() => {
     ctx.drawImage(images[box.asset.sheet],...box.asset.crop,-box.w/2,-box.h,box.w,box.h);
     ctx.restore();
   }
-  return {ready,paint,decorations,effects,servingIce,drawEmpty,emptyLayout};
+  return {ready,paint,decorations,effects,servingIce,drawEmpty,emptyLayout,glassLayout};
 })();

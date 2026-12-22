@@ -57,6 +57,8 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   const lifts=[];
   let loadedLayout,shakeTime;
   const labels=new Set(), frames=[], dirs=new Set(), reachCells=new Set();
+  const serviceLabels=['완성 칵테일 · 쟁반','완성 잔 앞으로 이동','완성 잔에 손 뻗기','완성 잔 집기','칵테일 들어올리기','손님에게 칵테일 운반','손님에게 칵테일 내밀기','칵테일 내려놓기 · 빈손 복귀','작업대로 빈손 복귀'];
+  let trayDrink,heldDrink,servedDrink,drinkArt;
   for(let t=0;next&&t<40000;t+=15){
     const fn=next;next=null;draws.length=0;transforms.length=0;fn(t);
     labels.add($('#stageStatus').textContent);
@@ -70,7 +72,15 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
       if(status==='셰이킹')shakeTime??=t;
     }
     const rest=draws.filter(([im])=>im.src===art[9]);
-    if(status==='셰이킹'||status==='재료가 담긴 쟁반 · 작업대'){
+    if(serviceLabels.includes(status)){
+      assert.equal(rest.length,1);
+      const drinks=draws.filter(([im])=>im.dataset?.art===0);
+      assert.equal(drinks.length,1,status);
+      drinkArt??=drinks[0][0];assert.equal(drinks[0][0],drinkArt);
+      if(status==='완성 칵테일 · 쟁반')trayDrink??=drinks[0].slice(5);
+      if(status==='완성 잔 집기')heldDrink??=drinks[0].slice(5);
+      if(status==='칵테일 내려놓기 · 빈손 복귀')servedDrink??=drinks[0].slice(5);
+    } else if(status==='셰이킹'||status==='재료가 담긴 쟁반 · 작업대'){
       assert.equal(rest.length,1);
       const bottles=draws.filter(([im])=>im.src?.includes('data-item'));
       assert.equal(new Set(bottles.map(([im])=>im.src)).size,3);
@@ -96,6 +106,11 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
     }
   }
   assert.ok(labels.has('재료가 담긴 쟁반 · 작업대'));
+  assert.ok(serviceLabels.every(l=>labels.has(l)));
+  assert.deepEqual(heldDrink,trayDrink);
+  assert.notDeepEqual(servedDrink,trayDrink);
+  assert.deepEqual(draws.filter(([im])=>im.dataset?.art===0)[0].slice(5),servedDrink);
+  assert.equal($('#stageClearServed').disabled,false);
   assert.deepEqual(lifts,[
     ...[0,1,2].map(i=>['빈 쟁반 들어올리기',i]),
     ...[2,1,0].map(i=>['작업대에 쟁반 내려놓기',i]),
@@ -118,6 +133,19 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   $('#stagePlay').onclick();
   assert.deepEqual(draws.filter(([im])=>im.src?.includes('data-item')).map(([,x,y,w])=>w).sort((a,b)=>a-b),[14,16,16]);
   assert.deepEqual(S.bag,[0,44,2]);
+  assert.equal(draws.filter(([im])=>im.dataset?.art===0).length,1);
+  $('#stagePlay').onclick();
+  for(let t=0;next&&t<40000;t+=45){const fn=next;next=null;draws.length=0;fn(t);}
+  const two=draws.filter(([im])=>im.dataset?.art===0);
+  assert.equal(two.length,2);
+  assert.notDeepEqual(two[0].slice(5),two[1].slice(5));
+  $('#stagePlay').onclick();
+  assert.match($('#stageStatus').textContent,/서빙 공간이 가득/);
+  assert.equal(next,null);
+  draws.length=0;$('#stageClearServed').onclick();
+  assert.equal(draws.filter(([im])=>im.dataset?.art===0).length,0);
+  assert.equal($('#stageClearServed').disabled,true);
+  assert.deepEqual(S.bag,[0,44,2]);
 });
 
 // Analyze actual canvas transformations (including inverted stemware and
@@ -132,7 +160,7 @@ test('glass pickup preserves the displayed crop, position and size and transfers
     ['g1','front_access',100,0],['g2','side_access_left',85,5],['g3','side_access_right',110,-5],
   ]){
     const target=assets.assets.find(a=>a.id===glassId);
-    let matrix=[1,0,0,1,0,0], stack=[], selected=[], next;
+    let matrix=[1,0,0,1,0,0], stack=[], selected=[], drinks=[], next;
     const point=(x,y)=>[matrix[0]*x+matrix[2]*y+matrix[4],matrix[1]*x+matrix[3]*y+matrix[5]];
     const ctx=new Proxy({
       save(){stack.push(matrix.slice())},restore(){matrix=stack.pop()},
@@ -140,6 +168,7 @@ test('glass pickup preserves the displayed crop, position and size and transfers
       scale(x,y){matrix[0]*=x;matrix[1]*=x;matrix[2]*=y;matrix[3]*=y},
       rotate(r){const [a,b,c,d,e,f]=matrix,C=Math.cos(r),S=Math.sin(r);matrix=[a*C+c*S,b*C+d*S,c*C-a*S,d*C-b*S,e,f]},
       drawImage(im,...a){
+        if(im.dataset?.art===0)drinks.push([im,...a.slice(4)]);
         if(im.src===assets.sheets[target.sheet]&&a.slice(0,4).join()===target.crop.join()){
           const [x,y,w,h]=a.slice(4);selected.push([point(x,y),point(x+w,y+h)]);
         }
@@ -169,9 +198,9 @@ test('glass pickup preserves the displayed crop, position and size and transfers
     const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${glassId}: ${a} != ${b}`);
     const compare=(a,b)=>a.flat().forEach((x,i)=>near(x,b.flat()[i]));
     $('#stagePlay').onclick();
-    let grip=false,transfer=false,rest=false,finished=false,gripTime;
+    let grip=false,transfer=false,rest=false,finished=false,gripTime,completionArt,originDrink,customerDrink;
     for(let t=0;next&&t<30000;t+=10){
-      const fn=next;next=null;selected=[];fn(t);
+      const fn=next;next=null;selected=[];drinks=[];fn(t);
       const label=$('#stageStatus').textContent;
       if(label===target.name+' 손 뻗기'){assert.equal(selected.length,1);compare(selected[0],shelf);}
       if(label===target.name+' 집기'){assert.equal(selected.length,1);compare(selected[0],shelf);grip=true;gripTime??=t;}
@@ -179,9 +208,20 @@ test('glass pickup preserves the displayed crop, position and size and transfers
       if(label==='재료가 담긴 쟁반 · 작업대'||label==='셰이킹'){
         assert.equal(selected.length,1);assert.ok(selected[0][1][1]>selected[0][0][1]);rest=true;
       }
-      if(!next){assert.match(label,/완성/);finished=true;}
+      if(label==="완성 칵테일 · 쟁반"){
+        assert.equal(drinks.length,1);assert.equal(selected.length,0);
+        completionArt??=drinks[0][0];originDrink??=drinks[0].slice(1);
+      }
+      if(label==="완성 잔 집기"){
+        assert.equal(drinks.length,1);assert.equal(drinks[0][0],completionArt);
+        drinks[0].slice(1).forEach((n,i)=>near(n,originDrink[i]));
+      }
+      if(label==="칵테일 내려놓기 · 빈손 복귀"){assert.equal(drinks.length,1);customerDrink??=drinks[0].slice(1);}
+      if(!next){assert.match(label,/완성/);finished=true;assert.equal(drinks.length,1);
+        assert.deepEqual(drinks[0].slice(1),customerDrink);}
+
     }
-    assert.ok(grip&&transfer&&rest&&finished,glassId);
+    assert.ok(grip&&transfer&&rest&&finished&&originDrink&&customerDrink,glassId);
     $('#stagePlay').onclick();next(gripTime);selected=[];$('#stagePlay').onclick();
     assert.equal(selected.length,1);compare(selected[0],shelf);
     assert.deepEqual(env.S.bag,[0]);
