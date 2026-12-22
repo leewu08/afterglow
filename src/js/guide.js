@@ -264,13 +264,39 @@ function deliver(glass, d) {
 // step navigation and replay do not reset a filled glass to empty.
 const guideToolActions=new Set(["load","shake","dry","ginger","spoon","mix","stir","blendprep","blend","reserve"]);
 const guidePourActions=new Set(["add","fill","top","strain","serve","steam","soda","float","layer","cream"]);
+// Keep the three recipe steps, but serialize their visual sub-actions.
+// Auto-insert serving ice before a pour only when no explicit ice step exists.
+function guideSequence(d){
+  const stages=plans[d.i].map(stage=>stage.split("+").flatMap(a=>a==="crush"?["muddle","ice"]:[a]));
+  if(finishedDrink.effects(d).ice!==null&&!stages.flat().some(a=>["ice","herb"].includes(a))){
+    const stage=stages.find(seq=>seq.some(a=>["fill","strain","serve","top","soda","add"].includes(a)));
+    if(stage)stage.splice(stage.findIndex(a=>["fill","strain","serve","top","soda","add"].includes(a)),0,"ice");
+  }
+  return stages;
+}
+function guideDuration(a){
+  if(a==="ice"||a==="herb"||a==="extra")return 530;
+  if(a==="garnish"||a==="finish")return 0;
+  if(["shake","dry","stir","soft","blend"].includes(a))return 880;
+  return 760;
+}
+function guideFrame(seq,elapsed){
+  let remaining=Math.max(0,elapsed),index=0;
+  for(;index<seq.length-1;index++){
+    const duration=guideDuration(seq[index]);
+    if(remaining<duration)break;
+    remaining-=duration;
+  }
+  return {index,t:guideDuration(seq[index])===0?1:Math.min(1,remaining/guideDuration(seq[index])),
+    total:seq.reduce((sum,a)=>sum+guideDuration(a),0)};
+}
 function guideGlassState(d,stageIndex,actionIndex,t,final){
-  const plan=plans[d.i].flatMap(a=>a.split("+"));
-  const at=plans[d.i].slice(0,stageIndex).flatMap(a=>a.split("+")).length+actionIndex;
+  const stages=guideSequence(d),plan=stages.flat();
+  const at=stages.slice(0,stageIndex).flat().length+actionIndex;
   const action=plan[at],iceAllowed=finishedDrink.effects(d).ice!==null;
   const state={fill:0,ice:false,rim:false,garnish:false,details:false};
   const fillFor={mint:.12,muddle:.12,rinse:.06,add:.36,fill:.85,steam:.78,
-    strain:.8,serve:.8,top:1,soda:1,float:1,layer:1,cream:1,herb:.35};
+    strain:.8,serve:.8,top:1,soda:1,float:1,layer:1,cream:1};
   const clamp=n=>Math.max(0,Math.min(1,n));
   function apply(a,u,index){
     if(["ice","crush","herb","extra"].includes(a)&&iceAllowed){state.ice=true;state.iceProgress=u;}
@@ -280,9 +306,6 @@ function guideGlassState(d,stageIndex,actionIndex,t,final){
       const lastPour=guidePourActions.has(a)&&!plan.slice(index+1).some(next=>guidePourActions.has(next));
       const target=lastPour?1:fillFor[a];
       state.fill=state.fill+(Math.max(state.fill,target)-state.fill)*u;
-      if(iceAllowed&&["fill","strain","serve","top","soda"].includes(a)&&!state.ice){
-        state.ice=true;state.iceProgress=u;
-      }
     }
   }
   plan.slice(0,at).forEach((a,i)=>apply(a,1,i));
@@ -294,11 +317,9 @@ function guideGlassState(d,stageIndex,actionIndex,t,final){
     state.iceAgitation=Math.sin(t*15)*envelope;
   }
   if(final&&!guideToolActions.has(action)&&!["ice","chill","prep","rim"].includes(action)){
-    if(iceAllowed&&!state.ice&&t>=1){state.ice=true;state.iceProgress=1;}
     state.rim=state.rim||t>=1;
-    state.garnish=t>.55;state.garnishProgress=clamp((t-.55)/.45);
-    if(t>=1)state.garnishProgress=1;
-    state.details=t>.8;
+    state.garnish=t>=1;state.garnishProgress=t>=1?1:0;
+    state.details=t>=1;
   }
   return state;
 }
@@ -315,7 +336,7 @@ function playStep(only = false, serving = false) {
     d = D[idx],
     i = d.i,
     s = step,
-    seq = plans[i][s].split("+"),
+    seq = guideSequence(d)[s],
     start = performance.now(),
     reduce = !only && matchMedia("(prefers-reduced-motion:reduce)").matches;
   const r = (x, y, w, h, c) => {
@@ -346,9 +367,9 @@ function playStep(only = false, serving = false) {
     r(x - 1, y - 1, 3, 3, c);
   };
   const decor = s === 2 ? garnishes[i] || [] : [];
-  const delay = decor[0] === "bean1" ? 320 : 710;
+  const delay = decor[0] === "bean1" ? 180 : 340;
   const garnishCount=s===2?Math.max(decor.length,finishedDrink.decorations(d).length):0;
-  const drawTime = garnishCount ? 900 + (garnishCount - 1) * delay : 0;
+  const drawTime = garnishCount ? 440 + (garnishCount - 1) * delay : 0;
   function line(x, y, u, v, c, w = 1) {
     const n = Math.ceil(Math.max(Math.abs(u - x), Math.abs(v - y), 1));
     for (let j = 0; j <= n; j++)
@@ -612,7 +633,7 @@ function playStep(only = false, serving = false) {
         }
         const model=finishedDrink.guideLayout(d,visual);
         const g={x:left+model.x*z,rim:top+model.rim*z,surface:top+model.surface*z,
-          halfWidth:model.halfWidth*z,height:model.height*z,ice:model.ice};
+          halfWidth:model.halfWidth*z,rimHalfWidth:model.rimHalfWidth*z,height:model.height*z,ice:model.ice};
         // Stream and submerged tool tips are behind the actual glass/ice.
         if(!only)guideTools.overlay(ctx,a,t,g.rim,g.height,d.c,g,"stream");
         ctx.save();ctx.translate(left,top);ctx.scale(z,z);
@@ -718,7 +739,7 @@ function playStep(only = false, serving = false) {
       : a === "fill" && plans[i][0] === "add"
         ? 0.27
         : 0;
-    if (pouring) fill = prior + (fill - prior) * ease;
+    if (pouring) fill = prior + (fill - prior) * Math.max(0,Math.min(1,(t-.20)/.58));
     let liquid = d.c;
     if (i === 28) liquid = "#ffb13e";
     if (i === 8 && s === 1) liquid = "#deecaa";
@@ -794,12 +815,10 @@ function playStep(only = false, serving = false) {
       r(102, y - 6, 11, 7, "#996440");
     }
     const cubes =
-      i === 3 ||
       a === "ice" ||
       a === "crush" ||
       a === "herb" ||
       (a === "rim" && i === 64) ||
-      (mix && i !== 51) ||
       (!blank &&
         !mixer &&
         !blend &&
@@ -810,7 +829,8 @@ function playStep(only = false, serving = false) {
         i !== 86 &&
         i !== 51 &&
         i !== 89 &&
-        !(s === 0 && [27, 31, 85].includes(i)));
+        !(s === 0 && [27, 31, 85].includes(i)) &&
+        guideGlassState(d,s,actionIndex,t,final).ice);
     if (cubes)
       for (let k = 0; k < 3; k++) {
         let q = ["ice", "crush", "herb"].includes(a)
@@ -846,7 +866,7 @@ function playStep(only = false, serving = false) {
         r(110 + Math.sin(t * 30 + k) * 14, 58 + k, 3, 2, "#fff9");
     }
     ctx.restore();
-    if (pouring && t < 0.78 && (serving || !guideTools.pour(ctx,a,t,y0,liquid))) {
+    if (pouring && !serving && !guideTools.pour(ctx,a,t,y0,liquid) && t>.20 && t<.80) {
       let x = 110,
         y = y0 - 14;
       r(
@@ -906,22 +926,14 @@ function playStep(only = false, serving = false) {
   }
   function tick(now) {
     if (!el.isConnected) return;
-    const wait = only
-      ? 0
-      : (seq.length - 1) * 1050 + (seq.at(-1) === "garnish" ? 80 : 1050);
-    const dt = reduce
-      ? seq.length * 1050 + drawTime + 100
-      : Math.max(0, now - start);
-    const q = only ? seq.length : dt / 1050,
-      n = Math.min(seq.length - 1, Math.floor(q));
-    scene(
-      seq[n],
-      only?Math.min(1,dt/Math.max(1,drawTime)):Math.min(1,q-n),
-      s === 2 && n === seq.length - 1,
-      dt - wait,n,
-    );
-    if (dt < Math.max(only ? 0 : seq.length * 1050, wait + drawTime))
-      frameHandle = requestAnimationFrame(tick);
+    const total=guideFrame(seq,0).total;
+    const wait=only?0:total;
+    const dt=reduce?wait+drawTime:Math.max(0,now-start);
+    const frame=guideFrame(seq,dt);
+    const n=only?seq.length-1:frame.index;
+    scene(seq[n],only?Math.min(1,dt/Math.max(1,drawTime)):frame.t,
+      s===2&&n===seq.length-1,dt-wait,n);
+    if(dt<wait+drawTime)frameHandle=requestAnimationFrame(tick);
   }
   if (serving) {
     scene(seq.at(-1), 1, true, drawTime + 100);
@@ -941,7 +953,7 @@ function setStage(n) {
   if (top < 0) scrollBy(0, top - 8);
 }
 function guide(d) {
-  const plan = plans[d.i];
+  const plan = guideSequence(d).map(seq=>seq.join("+"));
   return view("views/guide", {
     step: step + 1,
     servings,

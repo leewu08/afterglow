@@ -6,9 +6,9 @@ import {build} from "../build.mjs";
 
 test("Guide uses supplied PNG objects with preserved proportions and contact pivots",async()=>{
   const html=build(), start=html.indexOf("const guideTools=(()=>{"),end=html.indexOf("// src/js/guide.js",start);
-  const shapes={"jigger":[65,135],"shaker":[76,167],"mixing-glass":[100,147],"barspoon":[29,172],"muddler":[37,169],"strainer":[107,163]};
+  const shapes={"jigger":[65,135],"shaker":[76,167],"mixing-glass":[100,147],"barspoon":[29,172],"muddler":[37,169],"strainer":[107,163],"strainer-horizontal":[358,51]};
   const urls=Object.fromEntries(Object.entries(shapes).map(([id,[w,h]])=>{
-    const png=readFileSync(new URL("../assets/shared/guide-tools-r1/"+id+".png",import.meta.url));
+    const png=readFileSync(new URL("../assets/shared/"+(id==="strainer-horizontal"?"guide-tools-r2/":"guide-tools-r1/")+id+".png",import.meta.url));
     assert.equal(png.readUInt32BE(16),w);assert.equal(png.readUInt32BE(20),h);
     return [id,"data:image/png;base64,"+png.toString("base64")];
   }));
@@ -23,7 +23,7 @@ test("Guide uses supplied PNG objects with preserved proportions and contact piv
     assert.deepEqual(calls.map(a=>a[0].id),expected);
     for(const [im,x,y,w,h] of calls)assert.ok(Math.abs(w/h-im.width/im.height)<1e-8);
   }
-  for(const [action,id] of [["fill","jigger"],["strain","strainer"],["soft","barspoon"],["muddle","muddler"]]){
+  for(const [action,id] of [["fill","jigger"],["strain","strainer-horizontal"],["soft","barspoon"],["muddle","muddler"]]){
     calls.length=0;assert.equal(tools.overlay(ctx,action,.5,45,60,"#a83b5a"),true);
     assert.equal(calls.length,1);assert.equal(calls[0][0].id,id);
     for(const t of [0,1]){calls.length=0;tools.overlay(ctx,action,t,45,60,"#a83b5a");assert.equal(calls.length,0);}
@@ -31,6 +31,13 @@ test("Guide uses supplied PNG objects with preserved proportions and contact piv
   const g={x:110,rim:45,surface:60,halfWidth:15,height:60,ice:true};
   calls.length=0;rot.length=0;moves.length=0;tools.pour(ctx,"fill",.5,g.rim,"#a83b5a",g);
   assert.ok(rot.at(-1)<0);
+  const flat=tools.pourPose("strain",.5,{...g,rimHalfWidth:23});
+  assert.equal(flat.id,"strainer-horizontal");
+  assert.equal(flat.angle,0);assert.equal(flat.x,g.x);assert.equal(flat.y,g.rim);
+  assert.equal(flat.to.x,g.x);assert.equal(flat.from.x,g.x);
+  assert.equal(flat.h,tools.pourPose("strain",.7,{...g,halfWidth:8,rimHalfWidth:23}).h);
+  assert.equal(tools.pourPose("strain",.1,g).flow,0);
+  assert.equal(tools.pourPose("strain",.95,g).flow,0);
   const q=tools.pourPose("fill",.5,g);
   assert.deepEqual(moves.at(-1),[q.x,q.y]);
   assert.ok(q.from.y<g.rim&&q.to.y===g.surface);

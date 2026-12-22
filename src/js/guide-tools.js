@@ -39,14 +39,19 @@ const guideTools=(()=>{
   }
   function geometry(rim,height=60,options={}){
     return {x:options.x??110,rim,surface:options.surface??rim+Math.min(18,height*.3),
-      halfWidth:options.halfWidth??Math.min(20,height*.25),height,ice:!!options.ice};
+      halfWidth:options.halfWidth??Math.min(20,height*.25),rimHalfWidth:options.rimHalfWidth??options.halfWidth??Math.min(20,height*.25),height,ice:!!options.ice};
   }
   function pourPose(a,t,g){
     const p=presence(t),flow=clamp((t-.20)/.09)*clamp((.80-t)/.10);
     const x=g.x+(g.ice&&a!=="strain"?g.halfWidth*.42:-Math.min(3,g.halfWidth*.12)),y=Math.max(5,g.rim-18);
     if(a==="strain"){
-      return {id:"strainer",x,y:Math.max(4,g.rim-4)-(1-p)*16,h:42,angle:-1.12,
-        pivot:[.5,.29],p,flow,from:{x,y:Math.max(2,y-12)},to:{x:x+1,y:g.surface}};
+      // The supplied side-view mesh spans source x=27..168; its
+      // centre is x=97, and the plate meets the rim at source y=22.
+      const scale=Math.min((g.rimHalfWidth??g.halfWidth)*2.14/141,(218-g.x)/261,g.x/97);
+      const seat=g.rim-(1-p)*12;
+      return {id:"strainer-horizontal",x:g.x,y:seat,h:51*scale,angle:0,
+        pivot:[97/358,22/51],p,flow,from:{x:g.x,y:Math.max(2,seat-20)},
+        to:{x:g.x,y:g.surface}};
     }
     const h=35,w=h*images.jigger.width/images.jigger.height,angle=-1.12*p;
     // The low lip edge of the tilted jigger is the stream origin.

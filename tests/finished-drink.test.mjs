@@ -9,14 +9,14 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
   const ctx=new Proxy({}, {get:(o,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{if(k==='drawImage'){calls.push(args);spriteMoves.push(moves.at(-1));}if(k==='translate')moves.push(args);if(k==='fillRect')fills.push(args)}});
   const el={dataset:{},getContext:()=>ctx};
   const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-  const {D,art,renderer,paint,bar,guideState,plans}=runInNewContext([
+  const {D,art,renderer,paint,bar,guideState,plans,sequence,frame}=runInNewContext([
     cut('const {items,D','const studioData='),
     cut('const garnishes =','function finishDrink()'),
     cut('const plans =','const stageName ='),
     cut('const guideToolActions=','function playStep('),
     cut('const reviewedDrinkArt','function city()'),
     cut('const finishedArt=new Map();','function bottleArt('),
-    '({D,art:reviewedDrinkArt,renderer:finishedDrink,paint:paintRecipeCard,bar:drawFinishedCocktail,guideState:guideGlassState,plans})'
+    '({D,art:reviewedDrinkArt,renderer:finishedDrink,paint:paintRecipeCard,bar:drawFinishedCocktail,guideState:guideGlassState,plans,sequence:guideSequence,frame:guideFrame})'
   ].join('\n'),{ctx,Image:class{async decode(){}},document:{querySelectorAll:()=>[],createElement:()=>el}});
   await renderer.ready;
   assert.equal(Object.keys(art.pairs).length,684);
@@ -56,10 +56,16 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
   calls.length=0;renderer.paint(ctx,negroni);assert.deepEqual(calls.map(a=>a.slice(1,5)),finalGuide);
   for(const d of D){
     for(let s=0;s<plans[d.i].length;s++){
-      const seq=plans[d.i][s].split("+");
+      const seq=sequence(d)[s];
+      assert.equal(frame(seq,frame(seq,0).total).index,seq.length-1);
       for(let a=0;a<seq.length;a++)for(const t of [0,.5,1]){
         const stage=guideState(d,s,a,t,s===2&&a===seq.length-1);
-        assert.ok(stage.fill>=0&&stage.fill<=1);assert.ok(renderer.paint(ctx,d,stage));
+        assert.ok(stage.fill>=0&&stage.fill<=1);
+        if(["add","fill","top","strain","serve","steam","soda","float","layer","cream"].includes(seq[a])){
+          assert.equal(stage.iceProgress??0,guideState(d,s,a,0,false).iceProgress??0,"ice cannot fall during a pour");
+        }
+        if(t<1&&seq[a]!=="garnish")assert.equal(stage.garnish,false,"garnish must wait for action");
+        assert.ok(renderer.paint(ctx,d,stage));
       }
     }
 
