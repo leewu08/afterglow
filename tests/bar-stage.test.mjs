@@ -16,8 +16,8 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   }
   const restFile=readFileSync(new URL('../assets/shared/tray-r1/tray-rest.png',import.meta.url));
   assert.equal(art[9],'data:image/png;base64,'+restFile.toString('base64'));
-  const draws=[], transforms=[], bar={}, S={bag:[0,44,2]};
-  const ctx=new Proxy({drawImage:(...a)=>draws.push(a),scale:(...a)=>transforms.push(a)},
+  const draws=[], transforms=[], outlines=[], bar={}, S={bag:[0,44,2]};
+  const ctx=new Proxy({drawImage:(...a)=>draws.push(a),scale:(...a)=>transforms.push(a),strokeRect:(...a)=>outlines.push(a)},
     {get:(o,k)=>o[k]??(()=>{})});
   const elements={};
   const element=()=>({
@@ -38,10 +38,42 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
     storeOf:k=>k===2?'fridge':k===44?'pantry':'shelf',host:{querySelector:()=>null},console};
   $("#stagePart").value="rack"; $("#stageSettings").hidden=true;
   const src=readFileSync(new URL('../src/js/bar-stage.js',import.meta.url),'utf8');
-  runInNewContext(src+'\nmountBarStage(host)',env);
+  runInNewContext(src+'\nmountBarStage(host); globalThis.remount=()=>mountBarStage(host)',env);
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal($('#stagePlay').disabled,false);
   $('#stageEdit').onclick();
+  const sinkURL='data:image/svg+xml;base64,'+readFileSync(new URL('../src/assets/utility/sink.svg',import.meta.url)).toString('base64');
+  assert.ok(draws.some(([im])=>im.src===sinkURL));
+  $('#stagePart').value="sink";$('#stagePart').onchange();
+  assert.deepEqual($('#stageFace').options.map(o=>o.value),['front_access','foreground_access','side_access_left','side_access_right']);
+  const point=()=>outlines.findLast(([, ,w,h])=>w===4&&h===4).slice(0,2).map(v=>v+2);
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6);
+  for(const access of ['front_access','foreground_access','side_access_left','side_access_right']){
+    $('#stageFace').value=access;$('#stageFace').onchange();
+    const f=saved.stageLayout.sink,h=88*f.size/100,w=h*240/230,side=access.startsWith('side_'),depth=side?Math.min(16,w*.16):0;
+    const [px,py]=point();
+    near(px,f.x+w*(side?.54:1)/2);
+    near(py,218+f.dy-h-depth+(f.z===1?16:0)+h*45/230+depth/2);
+    assert.equal(f.access,access);
+  }
+  $('#stageSize').value=120;$('#stageSize').oninput();
+  assert.equal(saved.stageLayout.sink.size,120);
+  // Drag the sink using its actual projected marker location.
+  const [sx,sy]=point(),oldX=saved.stageLayout.sink.x,oldY=saved.stageLayout.sink.dy;
+  canvas.onpointerdown({pointerId:2,clientX:sx,clientY:sy});
+  canvas.onpointermove({pointerId:2,clientX:sx-20,clientY:sy+6});
+  canvas.onlostpointercapture({pointerId:2});
+  assert.equal(saved.stageLayout.sink.x,oldX-20);
+  assert.equal(saved.stageLayout.sink.dy,oldY+6);
+  $('#stageLayer').onclick();assert.equal(saved.stageLayout.sink.z,1);
+  const savedSink=structuredClone(saved.stageLayout.sink), savedPoint=point();
+  env.remount();await new Promise(resolve=>setImmediate(resolve));
+  $('#stagePart').value="sink";$('#stagePart').onchange();
+  assert.equal($('#stageFace').value,savedSink.access);
+  assert.equal($('#stageSize').value,savedSink.size);
+  assert.deepEqual(point(),savedPoint);
+  $('#stageReset').onclick();
+  assert.equal(saved.stageLayout.sink.x,535);assert.equal(saved.stageLayout.sink.size,100);
   canvas.onpointerdown({pointerId:1,clientX:720,clientY:180});
   canvas.onpointermove({pointerId:1,clientX:620,clientY:180});
   canvas.onlostpointercapture({pointerId:1});
