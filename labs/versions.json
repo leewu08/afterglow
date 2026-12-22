@@ -121,6 +121,12 @@
       "group": "아트 검수",
       "title": "스터링 r2 · 19종 잔·고정 손 레이어 검수",
       "path": "stir-review-r2.html"
+    },
+    {
+      "id": "stir-review-r3",
+      "group": "아트 검수",
+      "title": "스터링 r3 · 기존/신규 동작 비교",
+      "path": "stir-review-r3.html"
     }
   ],
   "trash": []
