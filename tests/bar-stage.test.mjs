@@ -34,7 +34,7 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
     Option:class{constructor(text,value){this.text=text;this.value=String(value)}},structuredClone,document:{createElement:tag=>tag==='canvas'?{...canvas}:element()},
     performance:{now:()=>0},requestAnimationFrame:fn=>{next=fn;return 1},cancelAnimationFrame:()=>{next=null},
     stageSprites:art, displayItem:String,graphic:k=>'<svg viewBox="0 0 32 54"><rect width="32" height="54" fill="red" data-item="'+k+'"/></svg>',
-    paintRecipeCard(){},D:[{n:'test',k:[0,1,2],i:0,c:'#ff3333'}],options:(d,k)=>k===1?[1,44]:[k],
+    paintRecipeCard(){},finishedDrink:{ready:Promise.resolve(),drawEmpty(){}},reviewedDrinkArt:{assets:[]},D:[{n:'test',k:[0,1,2],i:0,c:'#ff3333',g:[]}],options:(d,k)=>k===1?[1,44]:[k],
     storeOf:k=>k===2?'fridge':k===44?'pantry':'shelf',host:{querySelector:()=>null},console};
   $("#stagePart").value="rack"; $("#stageSettings").hidden=true;
   const src=readFileSync(new URL('../src/js/bar-stage.js',import.meta.url),'utf8');
@@ -91,7 +91,7 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
         const key=(sheet-3)*4+sx/96;
         if(frames.at(-1)!==key)frames.push(key);
       }
-      if(sheet===5&&sw===96&&sh===76)for(const [sign] of transforms)dirs.add(sign);
+      if(sheet===5&&sw===96&&sh===76)for(const [sign,sy] of transforms)if(sy===1&&Math.abs(sign)===1)dirs.add(sign);
       if(sheet===5&&sw===96&&sh===128)reachCells.add(sx/96+sy/128*8);
     }
   }
@@ -116,6 +116,80 @@ test('BAR uses the original tray atlas in both walk directions and reaches, retu
   assert.deepEqual(draws.filter(([im])=>im.src?.includes('data-item')).map(([im,x,,w,h])=>[im.src,x,w,h]),loadedLayout);
   draws.length=0;
   $('#stagePlay').onclick();
-  assert.equal(draws.filter(([im,,,w])=>im.src?.includes('data-item')&&w===16).length,3);
+  assert.deepEqual(draws.filter(([im])=>im.src?.includes('data-item')).map(([,x,y,w])=>w).sort((a,b)=>a-b),[14,16,16]);
   assert.deepEqual(S.bag,[0,44,2]);
+});
+
+// Analyze actual canvas transformations (including inverted stemware and
+// nonuniform shelf projection) without depending on a screenshot or GPU.
+test('glass pickup preserves the displayed crop, position and size and transfers once into the tray',async()=>{
+  const html=build();
+  const art=JSON.parse(html.match(/const stageSprites = (.*);/)[1]);
+  const src=readFileSync(new URL('../src/js/bar-stage.js',import.meta.url),'utf8');
+  const assets=JSON.parse(readFileSync(new URL('../src/js/reviewed-drink-art.js',import.meta.url),'utf8').match(/const reviewedDrinkArt\s*=\s*(\{[\s\S]*\});/)[1]);
+  const renderer=html.slice(html.indexOf('const finishedDrink ='),html.indexOf('// src/js/browse.js'));
+  for(const [glassId,access,size,dy] of [
+    ['g1','front_access',100,0],['g2','side_access_left',85,5],['g3','side_access_right',110,-5],
+  ]){
+    const target=assets.assets.find(a=>a.id===glassId);
+    let matrix=[1,0,0,1,0,0], stack=[], selected=[], next;
+    const point=(x,y)=>[matrix[0]*x+matrix[2]*y+matrix[4],matrix[1]*x+matrix[3]*y+matrix[5]];
+    const ctx=new Proxy({
+      save(){stack.push(matrix.slice())},restore(){matrix=stack.pop()},
+      translate(x,y){const [a,b]=point(x,y);matrix[4]=a;matrix[5]=b},
+      scale(x,y){matrix[0]*=x;matrix[1]*=x;matrix[2]*=y;matrix[3]*=y},
+      rotate(r){const [a,b,c,d,e,f]=matrix,C=Math.cos(r),S=Math.sin(r);matrix=[a*C+c*S,b*C+d*S,c*C-a*S,d*C-b*S,e,f]},
+      drawImage(im,...a){
+        if(im.src===assets.sheets[target.sheet]&&a.slice(0,4).join()===target.crop.join()){
+          const [x,y,w,h]=a.slice(4);selected.push([point(x,y),point(x+w,y+h)]);
+        }
+      }
+    },{get:(o,k)=>o[k]??(()=>{})});
+    const elements={};
+    const el=()=>({style:{},dataset:{},options:[],selectedIndex:0,isConnected:true,classList:{toggle(){}},setAttribute(){},append(){},replaceChildren(...opts){this.options=opts;this.selectedIndex=0;this.value=opts[0]?.value},querySelector:()=>canvas});
+    const $=s=>elements[s]??=el();
+    const canvas={...el(),getContext:()=>ctx};
+    const bar={stageLayout:{glassRack:{x:380,size,dy,access,z:-1}}};
+    const env={$,view:()=>'',S:{bag:[0]},activeBar:()=>bar,save:()=>true,
+      Image:class{set src(v){this._src=v;queueMicrotask(()=>this.onload?.())}get src(){return this._src}async decode(){}},
+      Option:class{constructor(text,value){this.text=text;this.value=String(value)}},structuredClone,
+      document:{createElement:tag=>tag==='canvas'?{...canvas}:el()},draw(){},performance:{now:()=>0},
+      requestAnimationFrame:fn=>{next=fn;return 1},cancelAnimationFrame:()=>{next=null},
+      stageSprites:art,reviewedDrinkArt:assets,displayItem:String,graphic:()=>'<svg viewBox="0 0 32 54"><rect width="32" height="54"/></svg>',
+      paintRecipeCard(){},D:[{n:'test',k:[0],i:0,c:'#ff3333',g:[target.name]}],options:(d,k)=>[k],
+      storeOf:()=>'shelf',host:{querySelector:()=>null},console};
+    $("#stagePart").value="glassRack";$("#stageSettings").hidden=true;
+    runInNewContext(renderer+'\n'+src+'\nmountBarStage(host)',env);
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal($('#stagePlay').disabled,false);
+    // Repaint and record the exact selected glass drawing while still on the rack.
+    selected=[];$('#stageEdit').onclick();$('#stageEdit').onclick();
+    assert.equal(selected.length,2);
+    const shelf=selected.at(-1);
+    const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${glassId}: ${a} != ${b}`);
+    const compare=(a,b)=>a.flat().forEach((x,i)=>near(x,b.flat()[i]));
+    $('#stagePlay').onclick();
+    let grip=false,transfer=false,rest=false,finished=false,gripTime;
+    for(let t=0;next&&t<30000;t+=10){
+      const fn=next;next=null;selected=[];fn(t);
+      const label=$('#stageStatus').textContent;
+      if(label===target.name+' 손 뻗기'){assert.equal(selected.length,1);compare(selected[0],shelf);}
+      if(label===target.name+' 집기'){assert.equal(selected.length,1);compare(selected[0],shelf);grip=true;gripTime??=t;}
+      if(label===target.name+' 쟁반에 담기'){assert.equal(selected.length,1);transfer=true;}
+      if(label==='재료가 담긴 쟁반 · 작업대'||label==='셰이킹'){
+        assert.equal(selected.length,1);assert.ok(selected[0][1][1]>selected[0][0][1]);rest=true;
+      }
+      if(!next){assert.match(label,/완성/);finished=true;}
+    }
+    assert.ok(grip&&transfer&&rest&&finished,glassId);
+    $('#stagePlay').onclick();next(gripTime);selected=[];$('#stagePlay').onclick();
+    assert.equal(selected.length,1);compare(selected[0],shelf);
+    assert.deepEqual(env.S.bag,[0]);
+    // A solid rear panel cannot supply an invisible glass.
+    $('#stageEdit').onclick();
+    $('#stageFace').value='back_access';$('#stageFace').onchange();
+    $('#stagePlay').onclick();
+    assert.match($('#stageStatus').textContent,/뒷면에서는 잔을 꺼낼 수 없어요/);
+    assert.equal(next,null);
+  }
 });

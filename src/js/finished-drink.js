@@ -357,15 +357,22 @@ const finishedDrink = (() => {
     paintRim(ctx,d,g,glass,z);
     layer('front');ctx.restore();return true;
   }
-  function drawEmpty(ctx,slot){
+  // A glass has one local bottom-centred drawing rectangle and grip anchor.
+  // The shelf, pickup and tray all use these dimensions.
+  function emptyLayout(slot){
     const a=byId.get(slot.glassId);
-    if(!loaded || !a)return;
+    if(!a)return null;
     const [,,w,h]=a.crop, k=Math.min((slot.row===2?12:15)/w,22/h);
+    return {asset:a,w:w*k,h:h*k,gripY:-h*k*.5,angle:slot.row===0?Math.PI:0};
+  }
+  function drawEmpty(ctx,slot){
+    const box=emptyLayout(slot);
+    if(!loaded || !box)return;
     ctx.save();
     ctx.translate(slot.x,slot.y);
-    if(!slot.row)ctx.scale(1,-1);
-    ctx.drawImage(images[a.sheet],...a.crop,-w*k/2,-h*k,w*k,h*k);
+    ctx.rotate(box.angle);
+    ctx.drawImage(images[box.asset.sheet],...box.asset.crop,-box.w/2,-box.h,box.w,box.h);
     ctx.restore();
   }
-  return {ready,paint,decorations,effects,servingIce,drawEmpty};
+  return {ready,paint,decorations,effects,servingIce,drawEmpty,emptyLayout};
 })();
