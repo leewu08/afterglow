@@ -24,6 +24,15 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
   assert.equal(ice.length,43);
   assert.ok(ice.every(x=>x.record.status==="approved"));
   assert.equal(new Set(ice.map(x=>x.index)).size,6);
+  const mojito=D.find(d=>d.n==="모히토");
+  assert.deepEqual(Array.from(sequence(mojito)[1]),["soda","herb"]);
+  assert.deepEqual(Array.from(sequence(mojito)[2]),["add","soda","soft"]);
+  const sodaFirst=guideState(mojito,1,0,1,false);
+  assert.ok(sodaFirst.fill>0&&sodaFirst.fill<.3&&!sodaFirst.ice);
+  const rum=guideState(mojito,2,0,1,false),sodaBefore=guideState(mojito,2,1,.1,false),sodaAfter=guideState(mojito,2,1,.8,false);
+  assert.equal(rum.fill,sodaBefore.fill);assert.equal(sodaAfter.fill,1);
+  assert.equal(sodaBefore.iceProgress,1);assert.equal(sodaAfter.iceProgress,1);
+  for(const id of [1,3,7,10,14,27,86])assert.ok(sequence(D[id]).flat().includes("soda"));
   const negroni=D.find(d=>d.n==="네그로니"),g=art.assets.find(a=>a.name===negroni.g[0]);
   assert.deepEqual(Array.from(plans[negroni.i]),["ice","fill","soft"]);
   const empty=guideState(negroni,0,0,0,false), iced=guideState(negroni,0,0,1,false);

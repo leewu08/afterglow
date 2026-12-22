@@ -23,7 +23,7 @@ test("Guide uses supplied PNG objects with preserved proportions and contact piv
     assert.deepEqual(calls.map(a=>a[0].id),expected);
     for(const [im,x,y,w,h] of calls)assert.ok(Math.abs(w/h-im.width/im.height)<1e-8);
   }
-  for(const [action,id] of [["fill","jigger"],["strain","strainer-horizontal"],["soft","barspoon"],["muddle","muddler"]]){
+  for(const [action,id] of [["fill","jigger"],["soda","jigger"],["strain","strainer-horizontal"],["soft","barspoon"],["muddle","muddler"]]){
     calls.length=0;assert.equal(tools.overlay(ctx,action,.5,45,60,"#a83b5a"),true);
     assert.equal(calls.length,1);assert.equal(calls[0][0].id,id);
     for(const t of [0,1]){calls.length=0;tools.overlay(ctx,action,t,45,60,"#a83b5a");assert.equal(calls.length,0);}
@@ -44,6 +44,16 @@ test("Guide uses supplied PNG objects with preserved proportions and contact piv
   assert.equal(flat.h,tools.pourPose("strain",.7,{...g,halfWidth:8,rimHalfWidth:23}).h);
   assert.equal(tools.pourPose("strain",.1,g).flow,0);
   assert.equal(tools.pourPose("strain",.95,g).flow,0);
+  const soda=tools.pourPose("soda",.5,{...g,glassTop:31});
+  assert.ok(soda.from.y<31&&soda.to.y===g.surface);
+  curves.length=0;calls.length=0;
+  tools.overlay(ctx,"soda",.5,g.rim,g.height,"#000000",{...g,glassTop:31},"stream");
+  assert.equal(curves.length,0,"soda is not hidden behind the glass");
+  tools.overlay(ctx,"soda",.5,g.rim,g.height,"#000000",{...g,glassTop:31},"tool");
+  assert.ok(curves.length>=3&&calls.length===1,"soda flows visibly in the foreground");
+  curves.length=0;tools.overlay(ctx,"soda",.95,g.rim,g.height,"#000000",g,"tool");
+  assert.equal(curves.length,0,"soda stops before tool exits");
+  tools.pour(ctx,"fill",.5,g.rim,"#a83b5a",g);
   const q=tools.pourPose("fill",.5,g);
   assert.deepEqual(moves.at(-1),[q.x,q.y]);
   assert.ok(q.from.y<g.rim&&q.to.y===g.surface);

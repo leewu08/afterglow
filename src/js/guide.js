@@ -78,6 +78,14 @@ plans[59][2] = "layer";
 plans[78][2] = "top";
 plans[80][2] = "top";
 plans[60][2] = plans[95][2] = "extra";
+// Carbonated water is a distinct pour, not just a rising liquid level.
+// Keep the existing recipe steps and the order described in their guide.
+plans[1]=["mint","soda+herb","add+soda+soft"];
+plans[3][1]="fill+soda";
+plans[7][2]="soda+soft";
+plans[10][2]="soda";
+plans[14][1]="fill+soda";
+plans[27][1]="ice+soda";
 const stageName = (x) =>
   x
     .split("+")
@@ -276,6 +284,7 @@ function guideSequence(d){
 }
 function guideDuration(a){
   if(a==="ice"||a==="herb"||a==="extra")return 530;
+  if(a==="soda")return 900;
   if(a==="garnish"||a==="finish")return 0;
   if(["shake","dry","stir","soft","blend"].includes(a))return 880;
   return 760;
@@ -304,7 +313,8 @@ function guideGlassState(d,stageIndex,actionIndex,t,final){
     if(a==="garnish"){state.garnish=u>0;state.garnishProgress=u;}
     if(a in fillFor){
       const lastPour=guidePourActions.has(a)&&!plan.slice(index+1).some(next=>guidePourActions.has(next));
-      const target=lastPour?1:fillFor[a];
+      const target=lastPour?1:d.i===1&&a==="soda"?.24:
+        d.i===1&&a==="add"?.60:fillFor[a];
       state.fill=state.fill+(Math.max(state.fill,target)-state.fill)*u;
     }
   }

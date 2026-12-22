@@ -19,22 +19,32 @@ const guideTools=(()=>{
   const clamp=t=>Math.max(0,Math.min(1,t));
   // Show tool placement first, then flow; stop the stream before retracting.
   const pourProgress=t=>clamp((t-.20)/.58);
-  function stream(c,from,to,color,flow,t){
+  function stream(c,from,to,color,flow,t,soda=false){
     if(flow<=0||to.y<=from.y)return;
     const midY=from.y+(to.y-from.y)*.52;
     const sway=Math.sin(t*16)*.35,midX=from.x+(to.x-from.x)*.22+sway;
-    const width=.45+.35*flow;
-    c.save();c.globalAlpha=.64*flow;
+    const width=soda?1.15+.5*flow:.45+.35*flow;
+    c.save();c.globalAlpha=(soda?.86:.64)*flow;
     const gradient=c.createLinearGradient(from.x,from.y,to.x,to.y);
-    gradient.addColorStop(0,color);gradient.addColorStop(.7,color);gradient.addColorStop(1,"#e9d0ba");
+    gradient.addColorStop(0,soda?"#e9fcff":color);
+    gradient.addColorStop(.7,soda?"#a1e3f6":color);
+    gradient.addColorStop(1,soda?"#effdff":"#e9d0ba");
     c.fillStyle=gradient;c.beginPath();
     c.moveTo(from.x-width,from.y);
     c.quadraticCurveTo(midX-width*.45,midY,to.x-width*.72,to.y);
     c.lineTo(to.x+width*.72,to.y);
     c.quadraticCurveTo(midX+width*.45,midY,from.x+width,from.y);
     c.closePath();c.fill();
-    c.globalAlpha=.25*flow;c.strokeStyle="#fff1db";c.lineWidth=.45;
+    c.globalAlpha=(soda?.8:.25)*flow;c.strokeStyle=soda?"#ffffff":"#fff1db";c.lineWidth=soda?.8:.45;
     c.beginPath();c.moveTo(from.x-width*.35,from.y);c.quadraticCurveTo(midX,midY,to.x,to.y);c.stroke();
+    if(soda){
+      // Small bright impact ripples and moving carbonation glints.
+      c.globalAlpha=.68*flow;c.strokeStyle="#e7fcff";c.lineWidth=.6;
+      c.beginPath();c.ellipse(to.x,to.y,2.1+1.3*Math.sin(t*36)**2,.8,0,0,Math.PI*2);c.stroke();
+      c.fillStyle="#f3ffff";
+      for(let i=0;i<3;i++){const u=(t*9+i/3)%1;
+        c.beginPath();c.arc(to.x+(i-1)*(1+u*2),to.y-1.5-u*3,.45,0,Math.PI*2);c.fill();}
+    }
     c.restore();
   }
   function geometry(rim,height=60,options={}){
@@ -43,7 +53,7 @@ const guideTools=(()=>{
   }
   function pourPose(a,t,g){
     const p=presence(t),flow=clamp((t-.20)/.09)*clamp((.80-t)/.10);
-    const x=g.x+(g.ice&&a!=="strain"?g.halfWidth*.42:-Math.min(3,g.halfWidth*.12)),y=Math.max(5,g.rim-18);
+    const x=g.x+(g.ice&&a!=="strain"?g.halfWidth*.42:-Math.min(3,g.halfWidth*.12)),y=a==="soda"?Math.max(5,(g.glassTop??g.rim)-13):Math.max(5,g.rim-18);
     if(a==="strain"){
       // The supplied side-view mesh spans source x=27..168; its
       // centre is x=97. Anchor the entire spring underside above the
@@ -64,7 +74,10 @@ const guideTools=(()=>{
   function pour(c,a,t,rim,color,options={},phase="both"){
     if(!loaded)return false;
     const g=geometry(rim,options.height??60,options),q=pourPose(a,t,g);
-    if(phase!=="tool")stream(c,q.from,q.to,color,q.flow,t);
+    // Soda needs to be visible above the glass artwork, including the
+    // ice and opaque liquid. Paint it once in the front/tool pass.
+    const soda=a==="soda";
+    if(soda?phase!=="stream":phase!=="tool")stream(c,q.from,q.to,color,q.flow,t,soda);
     if(phase!=="stream")draw(c,q.id,q.x,q.y,q.h,q.angle,q.pivot,q.p);
     return true;
   }
