@@ -83,6 +83,38 @@ const guideTools=(()=>{
     }
     return false;
   }
+  // The original 100×147 crop includes a spout on its left side. Its
+  // actual bowl is centred at source x=56, not the PNG centre x=50.
+  // Outline points are measured just inside the transparent wall and foot.
+  const mixingBowl={cx:56,lip:23,bottom:128,wall:[
+    [20,23],[91,23],[91,108],[90,115],[87,121],[80,125],
+    [70,128],[42,128],[31,125],[24,121],[21,115],[20,108]
+  ]};
+  function mixingLayout(fill){
+    const h=72,w=h*images["mixing-glass"].width/images["mixing-glass"].height;
+    const left=110-w/2,top=111-h,s=h/147;
+    const {cx,lip,bottom}=mixingBowl;
+    const level=bottom-(bottom-lip)*clamp(fill);
+    return {left,top,s,level,x:left+cx*s,rim:top+lip*s,surface:top+level*s,
+      halfWidth:35*s,height:(bottom-lip)*s,ice:false};
+  }
+  function mixingLiquid(c,g,color,fill){
+    if(fill<=0)return;
+    c.save();c.translate(g.left,g.top);c.scale(g.s,g.s);
+    const {cx,bottom,wall}=mixingBowl;
+    const radius=Math.min(35,Math.max(9,35-(g.level-112)*1.2));
+    c.beginPath();wall.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+    // Elliptical meniscus matches the glass's cylindrical perspective;
+    // don't tint the spout, outer highlights or thick foot.
+    c.globalAlpha=.48;c.fillStyle=color;
+    c.beginPath();c.moveTo(cx-radius,g.level);
+    c.ellipse(cx,g.level,radius,5,0,Math.PI,0);
+    c.lineTo(91,bottom);c.lineTo(20,bottom);c.closePath();c.fill();
+    c.globalAlpha=.24;c.fillStyle=color;
+    c.beginPath();c.ellipse(cx,g.level,radius,5,0,0,Math.PI*2);c.fill();
+    c.globalAlpha=.30;c.strokeStyle="#fff4";c.lineWidth=1;
+    c.beginPath();c.ellipse(cx,g.level,radius,5,0,0,Math.PI);c.stroke();c.restore();
+  }
   function scene(c,a,t,color){
     if(!loaded)return false;
     if(a==="shake"||a==="dry"){
@@ -91,18 +123,14 @@ const guideTools=(()=>{
       return true;
     }
     if(["mix","stir","ginger","spoon"].includes(a)){
-      const rim=39,h=72,w=h*images["mixing-glass"].width/images["mixing-glass"].height;
-      draw(c,"mixing-glass",110,111,h);
-      // A translucent liquid layer within the actual mixing-glass walls.
-      // This is explanatory fill, not a physical measurement.
       const fill=a==="mix"?.62*pourProgress(t):a==="stir"?.62:.17;
-      const bottom=103,top=bottom-55*fill;
-      c.save();c.beginPath();c.moveTo(110-w*.38,top);c.lineTo(110+w*.36,top);
-      c.lineTo(110+w*.31,bottom);c.lineTo(110-w*.31,bottom);c.closePath();c.clip();
-      c.globalAlpha=.52;c.fillStyle=color;c.fillRect(110-w/2,top,w,bottom-top);c.restore();
-      overlay(c,a,t,rim,h,color,{surface:top,halfWidth:w*.38});return true;
+      const g=mixingLayout(fill);
+      draw(c,"mixing-glass",110,111,72);
+      overlay(c,a,t,g.rim,g.height,color,g,"stream");
+      mixingLiquid(c,g,color,fill);
+      overlay(c,a,t,g.rim,g.height,color,g,"tool");return true;
     }
     return false;
   }
-  return {ready,draw,pour,overlay,scene,pourProgress,pourPose};
+  return {ready,draw,pour,overlay,scene,pourProgress,pourPose,mixingLayout};
 })();

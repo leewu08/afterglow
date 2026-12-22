@@ -46,5 +46,14 @@ test("Guide uses supplied PNG objects with preserved proportions and contact piv
   calls.length=0;tools.pour(ctx,"fill",.5,g.rim,"#a83b5a",g,"tool");
   assert.equal(tools.pourProgress(.1),0);assert.equal(tools.pourProgress(.8),1);
   const [im,x,y,w,h]=calls[0];assert.equal(im.id,"jigger");assert.equal(x,-w*.5);assert.equal(y,-h*.065);
+  const mixing=tools.mixingLayout(.62),emptyMix=tools.mixingLayout(0);
+  assert.ok(mixing.x>110,"spout must not bias bowl aim");
+  assert.ok(Math.abs(mixing.x-(mixing.left+56*mixing.s))<1e-8);
+  assert.ok(Math.abs(mixing.rim-(mixing.top+23*mixing.s))<1e-8);
+  assert.ok(mixing.surface>mixing.rim&&mixing.surface<emptyMix.surface);
+  assert.ok(emptyMix.surface<111,"liquid cannot extend into the foot");
+  const mixPour=tools.pourPose("mix",.5,mixing);
+  assert.ok(Math.abs(mixPour.to.x-mixing.x)<mixing.halfWidth);
+  assert.equal(mixPour.to.y,mixing.surface);
   assert.equal(tools.scene(ctx,"blend",.5,"#fff"),false);
 });
