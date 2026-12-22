@@ -632,7 +632,7 @@ function playStep(only = false, serving = false) {
           visual.garnish=progress>0;visual.garnishProgress=progress;
         }
         const model=finishedDrink.guideLayout(d,visual);
-        const g={x:left+model.x*z,rim:top+model.rim*z,surface:top+model.surface*z,
+        const g={x:left+model.x*z,glassTop:top+model.glassTop*z,rim:top+model.rim*z,surface:top+model.surface*z,
           halfWidth:model.halfWidth*z,rimHalfWidth:model.rimHalfWidth*z,height:model.height*z,ice:model.ice};
         // Stream and submerged tool tips are behind the actual glass/ice.
         if(!only)guideTools.overlay(ctx,a,t,g.rim,g.height,d.c,g,"stream");

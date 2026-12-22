@@ -38,7 +38,7 @@ const guideTools=(()=>{
     c.restore();
   }
   function geometry(rim,height=60,options={}){
-    return {x:options.x??110,rim,surface:options.surface??rim+Math.min(18,height*.3),
+    return {x:options.x??110,rim,glassTop:options.glassTop??rim,surface:options.surface??rim+Math.min(18,height*.3),
       halfWidth:options.halfWidth??Math.min(20,height*.25),rimHalfWidth:options.rimHalfWidth??options.halfWidth??Math.min(20,height*.25),height,ice:!!options.ice};
   }
   function pourPose(a,t,g){
@@ -46,11 +46,12 @@ const guideTools=(()=>{
     const x=g.x+(g.ice&&a!=="strain"?g.halfWidth*.42:-Math.min(3,g.halfWidth*.12)),y=Math.max(5,g.rim-18);
     if(a==="strain"){
       // The supplied side-view mesh spans source x=27..168; its
-      // centre is x=97, and the plate meets the rim at source y=22.
+      // centre is x=97. Anchor the entire spring underside above the
+      // outer glass silhouette, not the lower internal liquid rim.
       const scale=Math.min((g.rimHalfWidth??g.halfWidth)*2.14/141,(218-g.x)/261,g.x/97);
-      const seat=g.rim-(1-p)*12;
+      const seat=(g.glassTop??g.rim)-2-(1-p)*12;
       return {id:"strainer-horizontal",x:g.x,y:seat,h:51*scale,angle:0,
-        pivot:[97/358,22/51],p,flow,from:{x:g.x,y:Math.max(2,seat-20)},
+        pivot:[97/358,1],p,flow,from:{x:g.x,y:Math.max(2,seat-51*scale-9)},
         to:{x:g.x,y:g.surface}};
     }
     const h=35,w=h*images.jigger.width/images.jigger.height,angle=-1.12*p;

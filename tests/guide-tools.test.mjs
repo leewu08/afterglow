@@ -31,9 +31,15 @@ test("Guide uses supplied PNG objects with preserved proportions and contact piv
   const g={x:110,rim:45,surface:60,halfWidth:15,height:60,ice:true};
   calls.length=0;rot.length=0;moves.length=0;tools.pour(ctx,"fill",.5,g.rim,"#a83b5a",g);
   assert.ok(rot.at(-1)<0);
-  const flat=tools.pourPose("strain",.5,{...g,rimHalfWidth:23});
+  const flat=tools.pourPose("strain",.5,{...g,glassTop:34,rimHalfWidth:23});
   assert.equal(flat.id,"strainer-horizontal");
-  assert.equal(flat.angle,0);assert.equal(flat.x,g.x);assert.equal(flat.y,g.rim);
+  assert.equal(flat.angle,0);assert.equal(flat.x,g.x);assert.equal(flat.y,32);assert.equal(flat.pivot[1],1);
+  for(const width of [8,15,23,40])for(const t of [0,.1,.2,.5,.8,.95,1]){
+    const glassTop=29,pose=tools.pourPose("strain",t,{...g,glassTop,rimHalfWidth:width});
+    const bottom=pose.y+pose.h*(1-pose.pivot[1]);
+    assert.ok(bottom<=glassTop-2,"entire strainer stays above glass throughout motion");
+    assert.ok(pose.from.y<pose.y);assert.equal(pose.angle,0);
+  }
   assert.equal(flat.to.x,g.x);assert.equal(flat.from.x,g.x);
   assert.equal(flat.h,tools.pourPose("strain",.7,{...g,halfWidth:8,rimHalfWidth:23}).h);
   assert.equal(tools.pourPose("strain",.1,g).flow,0);

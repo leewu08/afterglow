@@ -71,6 +71,9 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
 
     const g=art.assets.find(a=>a.name===d.g[0]);
     assert.ok(g);
+    const geometry=renderer.guideLayout(d);
+    assert.ok(geometry.glassTop<geometry.rim,"outer sprite top is above interior rim");
+    assert.ok(Math.abs(geometry.glassTop-(renderer.glassLayout(d).bottom-renderer.glassLayout(d).h))<1e-8);
     const ids=renderer.decorations(d);
     for(const n of ids)assert.equal(art.pairs[g.id+':a'+n].status,'approved');
     calls.length=0;el.dataset.art=d.i;paint(el);

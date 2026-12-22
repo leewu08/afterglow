@@ -334,7 +334,7 @@ const finishedDrink = (() => {
     const spec=glassSpec(d);if(!spec)return null;
     const box=glassLayout(d), liquid=liquidSpec(d,spec.g,stage);
     const x=box.x-box.w/2+box.w*liquid.cx/100,top=box.bottom-box.h;
-    return {x,rim:top+box.h*liquid.lip/100,surface:top+box.h*liquid.top/100,
+    return {x,glassTop:top,rim:top+box.h*liquid.lip/100,surface:top+box.h*liquid.top/100,
       halfWidth:box.w*Math.min(liquid.r[0],Math.max(liquid.radius,liquid.r[0]*.5))/100,
       rimHalfWidth:box.w*liquid.r[0]/100,
       height:box.h*(liquid.end-liquid.lip)/100,ice:!!liquid.ice};
