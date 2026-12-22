@@ -1,4 +1,11 @@
 // Independent, unmodified tool crops supplied by the user. Guide only.
+// Shared visual-flow and liquid-rise window. Straining has a distinct
+// seated hold before pouring and a second hold before tool removal.
+const guidePourWindow=a=>a==="strain"?[.35,.78]:[.20,.78];
+const guidePourProgress=(t,a)=>{
+  const [start,end]=guidePourWindow(a);
+  return Math.max(0,Math.min(1,(t-start)/(end-start)));
+};
 const guideTools=(()=>{
   const images=Object.fromEntries(Object.entries(__GUIDE_TOOL_PNGS__).map(([id,src])=>{
     const im=new Image();im.src=src;return [id,im];
@@ -18,12 +25,12 @@ const guideTools=(()=>{
   }
   const clamp=t=>Math.max(0,Math.min(1,t));
   // Show tool placement first, then flow; stop the stream before retracting.
-  const pourProgress=t=>clamp((t-.20)/.58);
-  function stream(c,from,to,color,flow,t,soda=false){
+  const pourProgress=guidePourProgress;
+  function stream(c,from,to,color,flow,t,soda=false,strain=false){
     if(flow<=0||to.y<=from.y)return;
     const midY=from.y+(to.y-from.y)*.52;
     const sway=Math.sin(t*16)*.35,midX=from.x+(to.x-from.x)*.22+sway;
-    const width=soda?1.15+.5*flow:.45+.35*flow;
+    const width=soda?1.15+.5*flow:strain?.8+.4*flow:.45+.35*flow;
     c.save();c.globalAlpha=(soda?.86:.64)*flow;
     const gradient=c.createLinearGradient(from.x,from.y,to.x,to.y);
     gradient.addColorStop(0,soda?"#e9fcff":color);
@@ -58,10 +65,13 @@ const guideTools=(()=>{
       // The supplied side-view mesh spans source x=27..168; its
       // centre is x=97. Anchor the entire spring underside above the
       // outer glass silhouette, not the lower internal liquid rim.
-      const scale=Math.min((g.rimHalfWidth??g.halfWidth)*2.14/141,(218-g.x)/261,g.x/97);
-      const seat=(g.glassTop??g.rim)-2-(1-p)*12;
+      const scale=.72*Math.min((g.rimHalfWidth??g.halfWidth)*2.14/141,(218-g.x)/261,g.x/97);
+      const seated=clamp(Math.min(t/.24,(1-t)/.16));
+      const [start,end]=guidePourWindow(a);
+      const strainFlow=clamp((t-start)/.055)*clamp((end-t)/.06);
+      const seat=(g.glassTop??g.rim)-2-(1-seated)*12;
       return {id:"strainer-horizontal",x:g.x,y:seat,h:51*scale,angle:0,
-        pivot:[97/358,1],p,flow,from:{x:g.x,y:Math.max(2,seat-51*scale-9)},
+        pivot:[97/358,1],p:seated,flow:strainFlow,from:{x:g.x,y:Math.max(2,seat-51*scale-9)},
         to:{x:g.x,y:g.surface}};
     }
     const h=35,w=h*images.jigger.width/images.jigger.height,angle=-1.12*p;
@@ -76,8 +86,10 @@ const guideTools=(()=>{
     const g=geometry(rim,options.height??60,options),q=pourPose(a,t,g);
     // Soda needs to be visible above the glass artwork, including the
     // ice and opaque liquid. Paint it once in the front/tool pass.
-    const soda=a==="soda";
-    if(soda?phase!=="stream":phase!=="tool")stream(c,q.from,q.to,color,q.flow,t,soda);
+    const soda=a==="soda",strain=a==="strain";
+    // Strained liquid must also remain visible on the glass foreground;
+    // the strainer is painted over the stream to preserve its silhouette.
+    if(soda||strain?phase!=="stream":phase!=="tool")stream(c,q.from,q.to,color,q.flow,t,soda,strain);
     if(phase!=="stream")draw(c,q.id,q.x,q.y,q.h,q.angle,q.pivot,q.p);
     return true;
   }

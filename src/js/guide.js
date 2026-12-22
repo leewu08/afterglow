@@ -285,6 +285,7 @@ function guideSequence(d){
 function guideDuration(a){
   if(a==="ice"||a==="herb"||a==="extra")return 530;
   if(a==="soda")return 900;
+  if(a==="strain")return 1000;
   if(a==="garnish"||a==="finish")return 0;
   if(["shake","dry","stir","soft","blend"].includes(a))return 880;
   return 760;
@@ -320,7 +321,7 @@ function guideGlassState(d,stageIndex,actionIndex,t,final){
   }
   plan.slice(0,at).forEach((a,i)=>apply(a,1,i));
   // Rise only while the stream is active, never during stirring/garnishing.
-  const u=guidePourActions.has(action)?clamp((t-.20)/.58):1-(1-clamp(t))**3;
+  const u=guidePourActions.has(action)?guidePourProgress(t,action):1-(1-clamp(t))**3;
   apply(action,u,at);
   if(["soft","stir"].includes(action)&&state.ice){
     const envelope=Math.max(0,Math.min(1,t/.18,(1-t)/.2));
@@ -749,7 +750,7 @@ function playStep(only = false, serving = false) {
       : a === "fill" && plans[i][0] === "add"
         ? 0.27
         : 0;
-    if (pouring) fill = prior + (fill - prior) * Math.max(0,Math.min(1,(t-.20)/.58));
+    if (pouring) fill = prior + (fill - prior) * guidePourProgress(t,a);
     let liquid = d.c;
     if (i === 28) liquid = "#ffb13e";
     if (i === 8 && s === 1) liquid = "#deecaa";

@@ -13,6 +13,7 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
     cut('const {items,D','const studioData='),
     cut('const garnishes =','function finishDrink()'),
     cut('const plans =','const stageName ='),
+    cut('const guidePourWindow=','const guideTools='),
     cut('const guideToolActions=','function playStep('),
     cut('const reviewedDrinkArt','function city()'),
     cut('const finishedArt=new Map();','function bottleArt('),
@@ -67,6 +68,14 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
     for(let s=0;s<plans[d.i].length;s++){
       const seq=sequence(d)[s];
       assert.equal(frame(seq,frame(seq,0).total).index,seq.length-1);
+      for(let a=0;a<seq.length;a++)if(seq[a]==="strain"){
+        const initial=guideState(d,s,a,0,false).fill;
+        const finished=guideState(d,s,a,1,false).fill;
+        assert.equal(guideState(d,s,a,.30,false).fill,initial);
+        assert.equal(guideState(d,s,a,.35,false).fill,initial);
+        assert.equal(guideState(d,s,a,.78,false).fill,finished);
+        assert.equal(guideState(d,s,a,.9,false).fill,finished);
+      }
       for(let a=0;a<seq.length;a++)for(const t of [0,.5,1]){
         const stage=guideState(d,s,a,t,s===2&&a===seq.length-1);
         assert.ok(stage.fill>=0&&stage.fill<=1);

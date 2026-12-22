@@ -5,7 +5,7 @@ import {runInNewContext} from "node:vm";
 import {build} from "../build.mjs";
 
 test("Guide uses supplied PNG objects with preserved proportions and contact pivots",async()=>{
-  const html=build(), start=html.indexOf("const guideTools=(()=>{"),end=html.indexOf("// src/js/guide.js",start);
+  const html=build(), start=html.indexOf("const guidePourWindow="),end=html.indexOf("// src/js/guide.js",start);
   const shapes={"jigger":[65,135],"shaker":[76,167],"mixing-glass":[100,147],"barspoon":[29,172],"muddler":[37,169],"strainer":[107,163],"strainer-horizontal":[358,51]};
   const urls=Object.fromEntries(Object.entries(shapes).map(([id,[w,h]])=>{
     const png=readFileSync(new URL("../assets/shared/"+(id==="strainer-horizontal"?"guide-tools-r2/":"guide-tools-r1/")+id+".png",import.meta.url));
@@ -40,6 +40,21 @@ test("Guide uses supplied PNG objects with preserved proportions and contact piv
     assert.ok(bottom<=glassTop-2,"entire strainer stays above glass throughout motion");
     assert.ok(pose.from.y<pose.y);assert.equal(pose.angle,0);
   }
+  const previousH=51*Math.min(23*2.14/141,(218-g.x)/261,g.x/97);
+  assert.ok(Math.abs(flat.h-previousH*.72)<1e-8);
+  for(const t of [0,.12,.24,.30,.35,.4,.5,.7,.78,.83,.9,1]){
+    const pose=tools.pourPose("strain",t,g);
+    if(t<=.35||t>=.78)assert.equal(pose.flow,0);
+    if(pose.flow>0){assert.equal(pose.p,1);assert.equal(pose.y,g.rim-2);}
+    if(t>=.24&&t<=.84)assert.equal(pose.p,1);
+  }
+  assert.equal(tools.pourProgress(.34,"strain"),0);
+  assert.equal(tools.pourProgress(.78,"strain"),1);
+  curves.length=0;calls.length=0;
+  tools.overlay(ctx,"strain",.5,g.rim,g.height,"#a83b5a",g,"stream");
+  assert.equal(curves.length,0);
+  tools.overlay(ctx,"strain",.5,g.rim,g.height,"#a83b5a",g,"tool");
+  assert.ok(curves.length>=3&&calls.length===1);
   assert.equal(flat.to.x,g.x);assert.equal(flat.from.x,g.x);
   assert.equal(flat.h,tools.pourPose("strain",.7,{...g,halfWidth:8,rimHalfWidth:23}).h);
   assert.equal(tools.pourPose("strain",.1,g).flow,0);
