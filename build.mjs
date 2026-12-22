@@ -51,6 +51,7 @@ const scripts = [
   "stock",
   "products",
   "details",
+  "guide-tools",
   "guide",
   "mix",
   "bar",
@@ -212,6 +213,7 @@ export function build(bartenderPack = JSON.parse(read("src/data/bartender-defaul
     "const stageSprites = " + JSON.stringify(["shared/walk-v010", "current/poses", "current/props", "shared/shake-high-4px", "shared/shake-left-4px", "shared/tray-r1/poses", "shared/tray-r1/tray-pickup-01", "shared/tray-r1/tray-pickup-02", "shared/tray-r1/tray-pickup-03", "shared/tray-r1/tray-rest", "shared/wash-r1/poses"].map(name => "data:image/png;base64," + readFileSync(file("assets/" + name + ".png")).toString("base64"))) + ";",
     ...scripts.map(
       (name) => "// src/js/" + name + ".js\n" + read("src/js/" + name + ".js")
+        .replace("__GUIDE_TOOL_PNGS__",()=>JSON.stringify(Object.fromEntries(["jigger","shaker","mixing-glass","barspoon","muddler","strainer"].map(id=>[id,"data:image/png;base64,"+readFileSync(file("assets/shared/guide-tools-r1/"+id+".png")).toString("base64")]))))
         .replace("__ICE_RECORDS__",()=>JSON.stringify(JSON.parse(read("assets/ice-r2/afterglow-ice-r2.json")).records))
         .replace("__ICE_PNGS__",()=>JSON.stringify([1,2,3,4,5,6].map(i=>"data:image/png;base64,"+readFileSync(file("assets/ice-r2/i"+i+".png")).toString("base64")))),
     ),

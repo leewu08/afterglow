@@ -84,7 +84,7 @@ const stageName = (x) =>
     .map((y) => actions[y])
     .join(" · ");
 let frameHandle = 0;
-finishedDrink.ready.then(()=>{if(page===5&&$("#bench"))playStep();});
+Promise.all([finishedDrink.ready,guideTools.ready]).then(()=>{if(page===5&&$("#bench"))playStep();});
 const garnishes = {};
 function trimFor(keys, ...types) {
   for (const k of keys) garnishes[k] = types;
@@ -591,7 +591,8 @@ function playStep(only = false, serving = false) {
       r(66, 113, 88, 2, "#100d20");
       r(83, 116, 54, 1, d.c + "88");
     }
-    // Keep tool-specific animations, but render drinking glasses from the
+    if(!serving&&!only&&guideTools.scene(ctx,a,t,d.c))return;
+    // Render drinking glasses from the
     // approved shared art rather than the old generic geometric glass.
     if(!serving&&!guideToolActions.has(a)){
       const visual=only?{fill:1,ice:true,rim:true,details:true,garnish:t>0,garnishProgress:t}:
@@ -604,18 +605,7 @@ function playStep(only = false, serving = false) {
         const rendered=finishedDrink.paint(ctx,d,visual);ctx.restore();
         if(rendered){
           const rim=111-box.h*z;
-          if(!only&&guidePourActions.has(a)&&t<.8){
-            const x=110, y=Math.max(12,rim-24);
-            r(x-1,y,3,Math.max(1,rim+5-y),d.c);
-            ctx.save();ctx.translate(x,y);ctx.rotate(-.6);
-            r(-6,-5,12,5,"#e2d7f3");r(-8,-23,16,18,"#8b87a4");
-            r(-5,-20,3,13,"#d5d0e4");ctx.restore();
-          }
-          if(!only&&a==="soft"){
-            const x=110+Math.sin(t*14)*4;
-            r(x,rim-16,2,Math.max(4,box.h*z*.72+16),"#e9d8ff");
-            dot(x+1,rim-16,2,"#ecc99b");
-          }
+          if(!only)guideTools.overlay(ctx,a,t,rim,box.h*z,d.c);
           return;
         }
       }
@@ -843,7 +833,7 @@ function playStep(only = false, serving = false) {
         r(110 + Math.sin(t * 30 + k) * 14, 58 + k, 3, 2, "#fff9");
     }
     ctx.restore();
-    if (pouring && t < 0.78) {
+    if (pouring && t < 0.78 && (serving || !guideTools.pour(ctx,a,t,y0,liquid))) {
       let x = 110,
         y = y0 - 14;
       r(
