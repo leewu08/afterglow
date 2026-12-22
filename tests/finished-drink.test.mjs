@@ -5,16 +5,18 @@ import {runInNewContext} from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
   const html=read('index.html');
-  const calls=[];
-  const ctx=new Proxy({}, {get:(o,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{if(k==='drawImage')calls.push(args)}});
+  const calls=[],fills=[];
+  const ctx=new Proxy({}, {get:(o,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{if(k==='drawImage')calls.push(args);if(k==='fillRect')fills.push(args)}});
   const el={dataset:{},getContext:()=>ctx};
   const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-  const {D,art,renderer,paint,bar}=runInNewContext([
+  const {D,art,renderer,paint,bar,guideState,plans}=runInNewContext([
     cut('const {items,D','const studioData='),
     cut('const garnishes =','function finishDrink()'),
+    cut('const plans =','const stageName ='),
+    cut('const guideToolActions=','function playStep('),
     cut('const reviewedDrinkArt','function city()'),
     cut('const finishedArt=new Map();','function bottleArt('),
-    '({D,art:reviewedDrinkArt,renderer:finishedDrink,paint:paintRecipeCard,bar:drawFinishedCocktail})'
+    '({D,art:reviewedDrinkArt,renderer:finishedDrink,paint:paintRecipeCard,bar:drawFinishedCocktail,guideState:guideGlassState,plans})'
   ].join('\n'),{ctx,Image:class{async decode(){}},document:{querySelectorAll:()=>[],createElement:()=>el}});
   await renderer.ready;
   assert.equal(Object.keys(art.pairs).length,684);
@@ -22,7 +24,29 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
   assert.equal(ice.length,43);
   assert.ok(ice.every(x=>x.record.status==="approved"));
   assert.equal(new Set(ice.map(x=>x.index)).size,6);
+  const negroni=D.find(d=>d.n==="네그로니"),g=art.assets.find(a=>a.name===negroni.g[0]);
+  assert.deepEqual(Array.from(plans[negroni.i]),["ice","fill","soft"]);
+  const empty=guideState(negroni,0,0,0,false), iced=guideState(negroni,0,0,1,false);
+  assert.equal(empty.fill,0);assert.equal(iced.iceProgress,1);assert.equal(iced.garnish,false);
+  calls.length=0;fills.length=0;renderer.paint(ctx,negroni,empty);
+  assert.equal(calls.length,1);assert.deepEqual(calls[0].slice(1,5),Array.from(g.crop));assert.equal(fills.length,0);
+  calls.length=0;fills.length=0;renderer.paint(ctx,negroni,iced);
+  assert.equal(calls.length,2);assert.equal(fills.length,0);
+  const incoming=guideState(negroni,1,0,0,false), filled=guideState(negroni,1,0,1,false);
+  assert.equal(incoming.iceProgress,1);assert.equal(incoming.fill,0);assert.ok(filled.fill>incoming.fill);
+  const stirring=guideState(negroni,2,0,0,true), complete=guideState(negroni,2,0,1,true);
+  assert.equal(stirring.fill,filled.fill);assert.equal(complete.fill,1);assert.equal(complete.garnishProgress,1);
+  calls.length=0;renderer.paint(ctx,negroni,complete);const finalGuide=calls.map(a=>a.slice(1,5));
+  calls.length=0;renderer.paint(ctx,negroni);assert.deepEqual(calls.map(a=>a.slice(1,5)),finalGuide);
   for(const d of D){
+    for(let s=0;s<plans[d.i].length;s++){
+      const seq=plans[d.i][s].split("+");
+      for(let a=0;a<seq.length;a++)for(const t of [0,.5,1]){
+        const stage=guideState(d,s,a,t,s===2&&a===seq.length-1);
+        assert.ok(stage.fill>=0&&stage.fill<=1);assert.ok(renderer.paint(ctx,d,stage));
+      }
+    }
+
     const g=art.assets.find(a=>a.name===d.g[0]);
     assert.ok(g);
     const ids=renderer.decorations(d);

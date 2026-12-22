@@ -771,3 +771,13 @@
   width: 68%;
   margin-bottom: 4px;
 }
+
+/* Guide context stays next to the recipe title on mobile and desktop. */
+.workbench .guideEquipment {margin:0 0 12px;color:var(--muted,#b1a8c9);font-size:13px;line-height:1.5}
+.workbench .guideIngredients {margin:18px 0 5px;font-size:16px}
+.workbench .timeline button {min-width:0;overflow-wrap:anywhere}
+@media (orientation: landscape) and (max-height: 550px) {
+  .workbench .stagebox {grid-row:4/7}
+  .workbench .trimReplay {grid-row:7}
+  .workbench .guideIngredients,.workbench .recipeItems {grid-column:1/-1}
+}

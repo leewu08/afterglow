@@ -211,16 +211,16 @@ const finishedDrink = (() => {
     const key=choices.find(k=>k.endsWith(':i'+preferred))??choices[0];
     return {record:iceRecords[key],index:Number(key.split(':i')[1])-1};
   }
-  function drawIce(ctx,ice,cw,ch){
+  function drawIce(ctx,ice,cw,ch,progress=1){
     const im=images[sheets.length+ice.index],p=ice.record;
     const z=Math.min(155/cw,180/ch),scale=p.scale/Math.max(im.width,im.height);
     ctx.save();
     // Map the lab's bottom-centred glass to the normalized bowl.
     ctx.scale(100/(cw*z),100/(ch*z));
-    ctx.translate(cw*z/2-128+p.x,ch*z-218+p.y);
+    ctx.translate(cw*z/2-128+p.x,ch*z-218+p.y-(1-progress)*ch*z);
     ctx.rotate(p.rotation*Math.PI/180);
     ctx.scale(p.flip?-scale:scale,scale);
-    ctx.globalAlpha=p.opacity/100;
+    ctx.globalAlpha=p.opacity/100*progress;
     ctx.drawImage(im,-im.width/2,-im.height/2);
     ctx.restore();
   }
@@ -315,7 +315,7 @@ const finishedDrink = (() => {
     const {glass,w,h}=spec;
     return {x:55+(glass.x-256)*.217,bottom:81+(glass.y+h/2-440)*.217,w:w*.217,h:h*.217};
   }
-  function paint(ctx,d){
+  function paint(ctx,d,stage={}){
     const spec=glassSpec(d);
     if(!loaded||!spec)return false;
     const {g,list,glass,cw,ch,z,w,h}=spec;
@@ -329,44 +329,45 @@ const finishedDrink = (() => {
       ctx.globalAlpha=(p.opacity??100)/100;
       ctx.drawImage(images[a.sheet],...a.crop,-u*f/2,-v*f/2,u*f,v*f);ctx.restore();
     }
-    const parts=list.flatMap(b=>b.garnishes);
+    const parts=stage.garnish===false?[]:list.flatMap(b=>b.garnishes);
     function layer(depth){
       for(const p of parts.filter(p=>p.depth===depth)){
         const a=byId.get(p.id),inner=depth==='bottom'||depth==='inside';
         sprite(a,glass.x+(inner?0:w*.36)+p.x,
           glass.y+h*(depth==='bottom' ? .15:depth==='inside'?-.10:-.43)+p.y,
-          p.scale/Math.max(a.crop[2],a.crop[3]),{...p,opacity:globalOpacity});
+          p.scale/Math.max(a.crop[2],a.crop[3]),{...p,opacity:globalOpacity*(stage.garnishProgress??1)});
       }
     }
     layer('behind');
-    const id=Number(g.id.slice(1)),ice=servingIce(d,g);
+    const id=Number(g.id.slice(1)),ice=stage.ice===false?null:servingIce(d,g);
     const [cx,lip,end,...r]=bowls[id-1];
     // Visual serving capacities in ml, ordered like bowls. Allow for dilution and ice.
     const capacity=[120,300,200,350,150,250,120,225,250,300,120,300,200,350,300,200,130,350,300][id-1];
     const ml=Object.values(d.r||{}).reduce((sum,v)=>sum+(Number(v)||0),0);
-    const displacement=ice?(ice.index===5 ? .50:.36):0;
-    const minimum=ice ? .72:([3,8].includes(id) ? .46:.76);
-    const fill=Math.min(ice ? .94:.91,Math.max(minimum,ml*1.15/capacity+displacement));
+    const finalIce=servingIce(d,g);
+    const displacement=finalIce?(finalIce.index===5 ? .50:.36):0;
+    const minimum=finalIce ? .72:([3,8].includes(id) ? .46:.76);
+    const fill=Math.min(finalIce ? .94:.91,Math.max(minimum,ml*1.15/capacity+displacement))*Math.max(0,Math.min(1,stage.fill??1));
     const top=end-(end-lip)*fill;
-    const pos=(1-fill)*(r.length-1),i=Math.floor(pos);
+    const pos=(1-fill)*(r.length-1),i=Math.min(r.length-2,Math.floor(pos));
     const radius=r[i]+(r[i+1]-r[i])*(pos-i);
     ctx.save();ctx.translate(glass.x-w/2,glass.y-h/2);ctx.scale(w/100,h/100);
     ctx.beginPath();
     const y=j=>lip+(end-lip)*j/(r.length-1);
     r.forEach((v,j)=>ctx.lineTo(cx-v,y(j)));
     for(let j=r.length-1;j>=0;j--)ctx.lineTo(cx+r[j],y(j));
-    ctx.closePath();ctx.clip();ctx.fillStyle=d.c;ctx.fillRect(0,top,100,end-top);
+    ctx.closePath();ctx.clip();if(fill>0){ctx.fillStyle=d.c;ctx.fillRect(0,top,100,end-top);
     const shade=ctx.createLinearGradient(0,top,0,end);
     shade.addColorStop(0,'#ffffff18');shade.addColorStop(1,'#1a0f3955');
     ctx.fillStyle=shade;ctx.fillRect(0,top,100,end-top);
-    detail(ctx,d,cx,top,end,[radius],"body");
-    if(ice)drawIce(ctx,ice,cw,ch);
+    if(stage.details!==false)detail(ctx,d,cx,top,end,[radius],"body");}
+    if(ice&&(stage.iceProgress??1)>0)drawIce(ctx,ice,cw,ch,stage.iceProgress??1);
     ctx.restore();
     ctx.save();ctx.translate(glass.x-w/2,glass.y-h/2);ctx.scale(w/100,h/100);
-    ctx.beginPath();ctx.ellipse(cx,top,radius,3,0,0,Math.PI*2);
-    ctx.fillStyle=d.c;ctx.fill();ctx.fillStyle='#ffffff55';ctx.fill();detail(ctx,d,cx,top,end,[radius],'surface');ctx.restore();
+    if(fill>0){ctx.beginPath();ctx.ellipse(cx,top,radius,3,0,0,Math.PI*2);
+    ctx.fillStyle=d.c;ctx.fill();ctx.fillStyle='#ffffff55';ctx.fill();if(stage.details!==false)detail(ctx,d,cx,top,end,[radius],'surface');}ctx.restore();
     layer('bottom');layer('inside');sprite(g,glass.x,glass.y,z);
-    paintRim(ctx,d,g,glass,z);
+    if(stage.rim!==false)paintRim(ctx,d,g,glass,z);
     layer('front');ctx.restore();return true;
   }
   // A glass has one local bottom-centred drawing rectangle and grip anchor.

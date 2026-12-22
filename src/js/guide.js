@@ -84,6 +84,7 @@ const stageName = (x) =>
     .map((y) => actions[y])
     .join(" · ");
 let frameHandle = 0;
+finishedDrink.ready.then(()=>{if(page===5&&$("#bench"))playStep();});
 const garnishes = {};
 function trimFor(keys, ...types) {
   for (const k of keys) garnishes[k] = types;
@@ -257,6 +258,45 @@ function deliver(glass, d) {
     if (sec < 2.05) frameHandle = requestAnimationFrame(slide);
   }
   slide(start);
+}
+
+// Guide states are reconstructed from previous recipe actions, so direct
+// step navigation and replay do not reset a filled glass to empty.
+const guideToolActions=new Set(["load","shake","dry","ginger","spoon","mix","stir","blendprep","blend","reserve"]);
+const guidePourActions=new Set(["add","fill","top","strain","serve","steam","soda","float","layer","cream"]);
+function guideGlassState(d,stageIndex,actionIndex,t,final){
+  const before=plans[d.i].slice(0,stageIndex).flatMap(a=>a.split("+"))
+    .concat(plans[d.i][stageIndex].split("+").slice(0,actionIndex));
+  const action=plans[d.i][stageIndex].split("+")[actionIndex];
+  const iceAllowed=finishedDrink.effects(d).ice!==null;
+  const state={fill:0,ice:false,rim:false,garnish:false,details:false};
+  const fillFor={mint:.12,muddle:.12,rinse:.06,add:.36,fill:.85,steam:.78,
+    strain:1,serve:1,top:1,soda:1,float:1,layer:1,cream:1,herb:.35};
+  function apply(a,u){
+    if(["ice","crush","herb","extra"].includes(a)&&iceAllowed){state.ice=true;state.iceProgress=u;}
+    if(a==="rim"||a==="chill"&&d.i===0){state.rim=u>.45;}
+    if(a==="garnish"){state.garnish=u>0;state.garnishProgress=u;}
+    if(a in fillFor){
+      state.fill=state.fill+(Math.max(state.fill,fillFor[a])-state.fill)*u;
+      if(iceAllowed&&["fill","strain","serve","top","soda"].includes(a)&&!state.ice){
+        state.ice=true;state.iceProgress=u;
+      }
+    }
+  }
+  before.forEach(a=>apply(a,1));
+  const eased=1-(1-Math.max(0,Math.min(1,t)))**3;
+  apply(action,eased);
+  if(final){
+    if(!guideToolActions.has(action)&&!["ice","chill","prep","rim"].includes(action)){
+      // Blend to the approved finished state; garnishes only on completion.
+      state.fill=state.fill+(1-state.fill)*eased;
+      if(iceAllowed){state.ice=true;state.iceProgress=Math.max(state.iceProgress??0,eased);}
+      state.rim=state.rim||eased>.5;
+      state.garnish=eased>.55;state.garnishProgress=eased===1?1:Math.max(0,(eased-.55)/.45);
+      state.details=eased>.8;
+    }
+  }
+  return state;
 }
 
 function playStep(only = false, serving = false) {
@@ -517,7 +557,7 @@ function playStep(only = false, serving = false) {
     });
   }
 
-  function scene(a, t, final, elapsed) {
+  function scene(a, t, final, elapsed, actionIndex=0) {
     const p = Math.min(1, t * 1.4),
       wave = Math.sin(25 * t),
       ease = 1 - (1 - p) ** 3;
@@ -550,6 +590,35 @@ function playStep(only = false, serving = false) {
       r(0, 109, 220, 2, "#5a305a");
       r(66, 113, 88, 2, "#100d20");
       r(83, 116, 54, 1, d.c + "88");
+    }
+    // Keep tool-specific animations, but render drinking glasses from the
+    // approved shared art rather than the old generic geometric glass.
+    if(!serving&&!guideToolActions.has(a)){
+      const visual=only?{fill:1,ice:true,rim:true,details:true,garnish:t>0,garnishProgress:t}:
+        guideGlassState(d,s,actionIndex,t,final);
+      const box=finishedDrink.glassLayout(d);
+      if(box){
+        const z=Math.min(1.45,88/box.h,110/box.w);
+        const left=110-box.x*z,top=111-box.bottom*z;
+        ctx.save();ctx.translate(left,top);ctx.scale(z,z);
+        const rendered=finishedDrink.paint(ctx,d,visual);ctx.restore();
+        if(rendered){
+          const rim=111-box.h*z;
+          if(!only&&guidePourActions.has(a)&&t<.8){
+            const x=110, y=Math.max(12,rim-24);
+            r(x-1,y,3,Math.max(1,rim+5-y),d.c);
+            ctx.save();ctx.translate(x,y);ctx.rotate(-.6);
+            r(-6,-5,12,5,"#e2d7f3");r(-8,-23,16,18,"#8b87a4");
+            r(-5,-20,3,13,"#d5d0e4");ctx.restore();
+          }
+          if(!only&&a==="soft"){
+            const x=110+Math.sin(t*14)*4;
+            r(x,rim-16,2,Math.max(4,box.h*z*.72+16),"#e9d8ff");
+            dot(x+1,rim-16,2,"#ecc99b");
+          }
+          return;
+        }
+      }
     }
     const mixer = ["load", "shake", "dry", "ginger", "spoon"].includes(a),
       mix = ["mix", "stir"].includes(a),
@@ -844,9 +913,9 @@ function playStep(only = false, serving = false) {
       n = Math.min(seq.length - 1, Math.floor(q));
     scene(
       seq[n],
-      Math.min(1, q - n),
+      only?Math.min(1,dt/Math.max(1,drawTime)):Math.min(1,q-n),
       s === 2 && n === seq.length - 1,
-      dt - wait,
+      dt - wait,n,
     );
     if (dt < Math.max(only ? 0 : seq.length * 1050, wait + drawTime))
       frameHandle = requestAnimationFrame(tick);
