@@ -115,6 +115,12 @@
       "group": "아트 검수",
       "title": "스터링 r1 · 작업대 잔 합성 검수",
       "path": "stir-review-r1.html"
+    },
+    {
+      "id": "stir-review-r2",
+      "group": "아트 검수",
+      "title": "스터링 r2 · 19종 잔·고정 손 레이어 검수",
+      "path": "stir-review-r2.html"
     }
   ],
   "trash": []
