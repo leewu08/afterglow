@@ -163,6 +163,7 @@ test('glass pickup preserves the displayed crop, position and size and transfers
     let matrix=[1,0,0,1,0,0], stack=[], selected=[], drinks=[], next;
     const point=(x,y)=>[matrix[0]*x+matrix[2]*y+matrix[4],matrix[1]*x+matrix[3]*y+matrix[5]];
     const ctx=new Proxy({
+      clearRect(x,y,w,h){if(w===900&&h===270){selected=[];drinks=[];}},
       save(){stack.push(matrix.slice())},restore(){matrix=stack.pop()},
       translate(x,y){const [a,b]=point(x,y);matrix[4]=a;matrix[5]=b},
       scale(x,y){matrix[0]*=x;matrix[1]*=x;matrix[2]*=y;matrix[3]*=y},
@@ -193,7 +194,7 @@ test('glass pickup preserves the displayed crop, position and size and transfers
     assert.equal($('#stagePlay').disabled,false);
     // Repaint and record the exact selected glass drawing while still on the rack.
     selected=[];$('#stageEdit').onclick();$('#stageEdit').onclick();
-    assert.equal(selected.length,2);
+    assert.equal(selected.length,1);
     const shelf=selected.at(-1);
     const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${glassId}: ${a} != ${b}`);
     const compare=(a,b)=>a.flat().forEach((x,i)=>near(x,b.flat()[i]));
@@ -218,12 +219,34 @@ test('glass pickup preserves the displayed crop, position and size and transfers
       }
       if(label==="칵테일 내려놓기 · 빈손 복귀"){assert.equal(drinks.length,1);customerDrink??=drinks[0].slice(1);}
       if(!next){assert.match(label,/완성/);finished=true;assert.equal(drinks.length,1);
+        assert.equal(selected.length,0,"served glass must not reappear on rack");
         assert.deepEqual(drinks[0].slice(1),customerDrink);}
 
     }
     assert.ok(grip&&transfer&&rest&&finished&&originDrink&&customerDrink,glassId);
+    // Already served: the physical source slot stays vacant even on repaint
+    // and a second order using it cannot create another copy.
+    selected=[];drinks=[];$('#stagePlay').onclick();
+    assert.match($('#stageStatus').textContent,/이미 서빙 중/);
+    assert.equal(next,null);assert.equal(selected.length,0);assert.equal(drinks.length,1);
+    selected=[];drinks=[];$('#stageEdit').onclick();$('#stageEdit').onclick();
+    assert.equal(selected.length,0);
+    selected=[];drinks=[];$('#stageClearServed').onclick();
+    assert.equal(selected.length,1);compare(selected[0],shelf);assert.equal(drinks.length,0);
     $('#stagePlay').onclick();next(gripTime);selected=[];$('#stagePlay').onclick();
     assert.equal(selected.length,1);compare(selected[0],shelf);
+    // Cancel AFTER the transfer to the customer, before ingredient cleanup:
+    // already served glass is still occupied, unlike an unfinished pickup.
+    $('#stagePlay').onclick();
+    for(let t=0;next&&t<30000;t+=15){
+      const fn=next;next=null;fn(t);
+      if($('#stageStatus').textContent==="칵테일 내려놓기 · 빈손 복귀"){
+        $('#stagePlay').onclick();break;
+      }
+    }
+    assert.equal(next,null);assert.equal(selected.length,0);assert.equal(drinks.length,1);
+    $('#stageClearServed').onclick();
+    assert.equal(selected.length,1);compare(selected[0],shelf);assert.equal(drinks.length,0);
     assert.deepEqual(env.S.bag,[0]);
     // A solid rear panel cannot supply an invisible glass.
     $('#stageEdit').onclick();

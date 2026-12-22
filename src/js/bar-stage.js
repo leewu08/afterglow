@@ -22,6 +22,11 @@ function mountBarStage(host) {
   const bar = activeBar();
   const served=barServedDrinks.get(bar)??new Map();
   barServedDrinks.set(bar,served);
+  // Each displayed rack slot owns exactly one physical glass. A served
+  // cocktail retains its source slot until that specific glass is recovered.
+  function servedOwnsGlass(slotId){
+    return !!slotId && [...served.values()].some(drink=>drink.sourceGlassSlotId===slotId);
+  }
   let pendingDrink=null;
   const clearServed=$("#stageClearServed");
   function syncServed(){clearServed.disabled=!!frame||!served.size;}
@@ -96,7 +101,7 @@ function project(id,u,v){const d=FURNITURE_DEFS[id],g=geometry(id);let t=u/d.sw;
       }
       for(const s of glassSlots){
         if(!s.row)rect(s.x-5,10,10,2,'#e7b37b');
-        if(held!==s && !(glass?.item===s && tray.slots.has(glass)) && !(glassCollected && glass?.item===s)) finishedDrink.drawEmpty(ctx,s);
+        if(held!==s && !servedOwnsGlass(s.id) && !(glass?.item===s && tray.slots.has(glass)) && !(glassCollected && glass?.item===s)) finishedDrink.drawEmpty(ctx,s);
       }
       rect(9,111,94,12,'#573339');
       rect(55,111,2,12,'#2a1b28');
@@ -527,6 +532,9 @@ function drawWalk(t,cargo=null){
     if(glass && furniture.glassRack.access==='back_access'){
       controls(false);return paint({label:"잔 진열장 뒷면에서는 잔을 꺼낼 수 없어요. 정면 또는 측면으로 돌려 주세요."});
     }
+    if(glass && servedOwnsGlass(glass.item.id)){
+      controls(false);return paint({label:glass.name+"은(는) 이미 서빙 중이에요. 잔 회수 후 제조해 주세요."});
+    }
     const serveSlot=serveSlots.find(s=>!served.has(s.id));
     if(!serveSlot){controls(false);return paint({label:"서빙 공간이 가득 찼어요. 잔 회수 후 제조해 주세요."});}
     const origin=drinkOrigin(), destination={...servedPoint(serveSlot),height:servedHeight()};
@@ -562,7 +570,8 @@ function drawWalk(t,cargo=null){
     trip(workX(),"쟁반 운반 · 작업대");
     liftTray(false,"작업대에 쟁반 내려놓기");
     steps.push({ms:450,at:()=>({label:"재료가 담긴 쟁반 · 작업대"})});
-    const drink={id:nextFinishedDrinkId++,recipe:structuredClone(current),origin,location:"tray",slotId:serveSlot.id,sprite:null};
+    const drink={id:nextFinishedDrinkId++,recipe:structuredClone(current),origin,location:"tray",
+      slotId:serveSlot.id,sourceGlassSlotId:glass?.item.id??null,sprite:null};
     steps.push({ms:16*90,at:t=>({shake:Math.floor(t/90),label:"셰이킹"}),finish:()=>{
       if(glass)tray.slots.delete(glass);
       drink.sprite=finishedSprite(current);
