@@ -265,36 +265,40 @@ function deliver(glass, d) {
 const guideToolActions=new Set(["load","shake","dry","ginger","spoon","mix","stir","blendprep","blend","reserve"]);
 const guidePourActions=new Set(["add","fill","top","strain","serve","steam","soda","float","layer","cream"]);
 function guideGlassState(d,stageIndex,actionIndex,t,final){
-  const before=plans[d.i].slice(0,stageIndex).flatMap(a=>a.split("+"))
-    .concat(plans[d.i][stageIndex].split("+").slice(0,actionIndex));
-  const action=plans[d.i][stageIndex].split("+")[actionIndex];
-  const iceAllowed=finishedDrink.effects(d).ice!==null;
+  const plan=plans[d.i].flatMap(a=>a.split("+"));
+  const at=plans[d.i].slice(0,stageIndex).flatMap(a=>a.split("+")).length+actionIndex;
+  const action=plan[at],iceAllowed=finishedDrink.effects(d).ice!==null;
   const state={fill:0,ice:false,rim:false,garnish:false,details:false};
   const fillFor={mint:.12,muddle:.12,rinse:.06,add:.36,fill:.85,steam:.78,
-    strain:1,serve:1,top:1,soda:1,float:1,layer:1,cream:1,herb:.35};
-  function apply(a,u){
+    strain:.8,serve:.8,top:1,soda:1,float:1,layer:1,cream:1,herb:.35};
+  const clamp=n=>Math.max(0,Math.min(1,n));
+  function apply(a,u,index){
     if(["ice","crush","herb","extra"].includes(a)&&iceAllowed){state.ice=true;state.iceProgress=u;}
     if(a==="rim"||a==="chill"&&d.i===0){state.rim=u>.45;}
     if(a==="garnish"){state.garnish=u>0;state.garnishProgress=u;}
     if(a in fillFor){
-      state.fill=state.fill+(Math.max(state.fill,fillFor[a])-state.fill)*u;
+      const lastPour=guidePourActions.has(a)&&!plan.slice(index+1).some(next=>guidePourActions.has(next));
+      const target=lastPour?1:fillFor[a];
+      state.fill=state.fill+(Math.max(state.fill,target)-state.fill)*u;
       if(iceAllowed&&["fill","strain","serve","top","soda"].includes(a)&&!state.ice){
         state.ice=true;state.iceProgress=u;
       }
     }
   }
-  before.forEach(a=>apply(a,1));
-  const eased=1-(1-Math.max(0,Math.min(1,t)))**3;
-  apply(action,eased);
-  if(final){
-    if(!guideToolActions.has(action)&&!["ice","chill","prep","rim"].includes(action)){
-      // Blend to the approved finished state; garnishes only on completion.
-      state.fill=state.fill+(1-state.fill)*eased;
-      if(iceAllowed){state.ice=true;state.iceProgress=Math.max(state.iceProgress??0,eased);}
-      state.rim=state.rim||eased>.5;
-      state.garnish=eased>.55;state.garnishProgress=eased===1?1:Math.max(0,(eased-.55)/.45);
-      state.details=eased>.8;
-    }
+  plan.slice(0,at).forEach((a,i)=>apply(a,1,i));
+  // Rise only while the stream is active, never during stirring/garnishing.
+  const u=guidePourActions.has(action)?clamp((t-.20)/.58):1-(1-clamp(t))**3;
+  apply(action,u,at);
+  if(["soft","stir"].includes(action)&&state.ice){
+    const envelope=Math.max(0,Math.min(1,t/.18,(1-t)/.2));
+    state.iceAgitation=Math.sin(t*15)*envelope;
+  }
+  if(final&&!guideToolActions.has(action)&&!["ice","chill","prep","rim"].includes(action)){
+    if(iceAllowed&&!state.ice&&t>=1){state.ice=true;state.iceProgress=1;}
+    state.rim=state.rim||t>=1;
+    state.garnish=t>.55;state.garnishProgress=clamp((t-.55)/.45);
+    if(t>=1)state.garnishProgress=1;
+    state.details=t>.8;
   }
   return state;
 }
@@ -343,7 +347,8 @@ function playStep(only = false, serving = false) {
   };
   const decor = s === 2 ? garnishes[i] || [] : [];
   const delay = decor[0] === "bean1" ? 320 : 710;
-  const drawTime = decor.length ? 900 + (decor.length - 1) * delay : 0;
+  const garnishCount=s===2?Math.max(decor.length,finishedDrink.decorations(d).length):0;
+  const drawTime = garnishCount ? 900 + (garnishCount - 1) * delay : 0;
   function line(x, y, u, v, c, w = 1) {
     const n = Math.ceil(Math.max(Math.abs(u - x), Math.abs(v - y), 1));
     for (let j = 0; j <= n; j++)
@@ -599,13 +604,21 @@ function playStep(only = false, serving = false) {
         guideGlassState(d,s,actionIndex,t,final);
       const box=finishedDrink.glassLayout(d);
       if(box){
-        const z=Math.min(1.45,88/box.h,110/box.w);
+        const z=Math.min(1.45,82/box.h,105/box.w);
         const left=110-box.x*z,top=111-box.bottom*z;
+        if(final&&drawTime){
+          const progress=only?t:Math.max(0,Math.min(1,elapsed/drawTime));
+          visual.garnish=progress>0;visual.garnishProgress=progress;
+        }
+        const model=finishedDrink.guideLayout(d,visual);
+        const g={x:left+model.x*z,rim:top+model.rim*z,surface:top+model.surface*z,
+          halfWidth:model.halfWidth*z,height:model.height*z,ice:model.ice};
+        // Stream and submerged tool tips are behind the actual glass/ice.
+        if(!only)guideTools.overlay(ctx,a,t,g.rim,g.height,d.c,g,"stream");
         ctx.save();ctx.translate(left,top);ctx.scale(z,z);
         const rendered=finishedDrink.paint(ctx,d,visual);ctx.restore();
         if(rendered){
-          const rim=111-box.h*z;
-          if(!only)guideTools.overlay(ctx,a,t,rim,box.h*z,d.c);
+          if(!only)guideTools.overlay(ctx,a,t,g.rim,g.height,d.c,g,"tool");
           return;
         }
       }
@@ -895,7 +908,7 @@ function playStep(only = false, serving = false) {
     if (!el.isConnected) return;
     const wait = only
       ? 0
-      : (seq.length - 1) * 1050 + (seq.at(-1) === "garnish" ? 80 : 970);
+      : (seq.length - 1) * 1050 + (seq.at(-1) === "garnish" ? 80 : 1050);
     const dt = reduce
       ? seq.length * 1050 + drawTime + 100
       : Math.max(0, now - start);

@@ -5,8 +5,8 @@ import {runInNewContext} from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
   const html=read('index.html');
-  const calls=[],fills=[];
-  const ctx=new Proxy({}, {get:(o,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{if(k==='drawImage')calls.push(args);if(k==='fillRect')fills.push(args)}});
+  const calls=[],fills=[],moves=[],spriteMoves=[];
+  const ctx=new Proxy({}, {get:(o,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{if(k==='drawImage'){calls.push(args);spriteMoves.push(moves.at(-1));}if(k==='translate')moves.push(args);if(k==='fillRect')fills.push(args)}});
   const el={dataset:{},getContext:()=>ctx};
   const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
   const {D,art,renderer,paint,bar,guideState,plans}=runInNewContext([
@@ -36,6 +36,22 @@ test('Reviewed glasses, garnish pairs and transparent bar drawings',async()=>{
   assert.equal(incoming.iceProgress,1);assert.equal(incoming.fill,0);assert.ok(filled.fill>incoming.fill);
   const stirring=guideState(negroni,2,0,0,true), complete=guideState(negroni,2,0,1,true);
   assert.equal(stirring.fill,filled.fill);assert.equal(complete.fill,1);assert.equal(complete.garnishProgress,1);
+  assert.equal(guideState(negroni,1,0,.1,false).fill,0);
+  assert.equal(guideState(negroni,1,0,.8,false).fill,filled.fill);
+  const midway=guideState(negroni,2,0,.45,true);
+  assert.equal(midway.fill,filled.fill);assert.notEqual(midway.iceAgitation,0);
+  assert.equal(complete.iceAgitation,0);
+  const low=renderer.guideLayout(negroni,incoming),high=renderer.guideLayout(negroni,filled);
+  assert.ok(low.surface>high.surface);assert.ok(high.surface>high.rim);assert.equal(high.ice,true);
+  const garnish=art.assets.find(a=>a.id==="a"+renderer.decorations(negroni)[0]);
+  const garnishY=progress=>{
+    calls.length=0; moves.length=0;spriteMoves.length=0;
+    renderer.paint(ctx,negroni,{...complete,garnish:true,garnishProgress:progress});
+    const i=calls.findIndex(a=>a.slice(1,5).join()===garnish.crop.join());
+    return i<0?null:spriteMoves[i][1];
+  };
+  assert.equal(garnishY(0),null);
+  assert.ok(garnishY(.35)<garnishY(.75));assert.ok(garnishY(.75)<garnishY(1));
   calls.length=0;renderer.paint(ctx,negroni,complete);const finalGuide=calls.map(a=>a.slice(1,5));
   calls.length=0;renderer.paint(ctx,negroni);assert.deepEqual(calls.map(a=>a.slice(1,5)),finalGuide);
   for(const d of D){

@@ -211,14 +211,14 @@ const finishedDrink = (() => {
     const key=choices.find(k=>k.endsWith(':i'+preferred))??choices[0];
     return {record:iceRecords[key],index:Number(key.split(':i')[1])-1};
   }
-  function drawIce(ctx,ice,cw,ch,progress=1){
+  function drawIce(ctx,ice,cw,ch,progress=1,agitation=0){
     const im=images[sheets.length+ice.index],p=ice.record;
     const z=Math.min(155/cw,180/ch),scale=p.scale/Math.max(im.width,im.height);
     ctx.save();
     // Map the lab's bottom-centred glass to the normalized bowl.
     ctx.scale(100/(cw*z),100/(ch*z));
-    ctx.translate(cw*z/2-128+p.x,ch*z-218+p.y-(1-progress)*ch*z);
-    ctx.rotate(p.rotation*Math.PI/180);
+    ctx.translate(cw*z/2-128+p.x+agitation*1.5,ch*z-218+p.y-(1-progress)*ch*z);
+    ctx.rotate((p.rotation+agitation*2)*Math.PI/180);
     ctx.scale(p.flip?-scale:scale,scale);
     ctx.globalAlpha=p.opacity/100*progress;
     ctx.drawImage(im,-im.width/2,-im.height/2);
@@ -315,6 +315,29 @@ const finishedDrink = (() => {
     const {glass,w,h}=spec;
     return {x:55+(glass.x-256)*.217,bottom:81+(glass.y+h/2-440)*.217,w:w*.217,h:h*.217};
   }
+  function liquidSpec(d,g,stage={}){
+    const id=Number(g.id.slice(1)),ice=stage.ice===false?null:servingIce(d,g);
+    const [cx,lip,end,...r]=bowls[id-1];
+    // Visual serving capacities in ml, ordered like bowls. Allow for dilution and ice.
+    const capacity=[120,300,200,350,150,250,120,225,250,300,120,300,200,350,300,200,130,350,300][id-1];
+    const ml=Object.values(d.r||{}).reduce((sum,v)=>sum+(Number(v)||0),0);
+    const finalIce=servingIce(d,g);
+    const displacement=finalIce?(finalIce.index===5 ? .50:.36):0;
+    const minimum=finalIce ? .72:([3,8].includes(id) ? .46:.76);
+    const fill=Math.min(finalIce ? .94:.91,Math.max(minimum,ml*1.15/capacity+displacement))*Math.max(0,Math.min(1,stage.fill??1));
+    const top=end-(end-lip)*fill;
+    const pos=(1-fill)*(r.length-1),i=Math.min(r.length-2,Math.floor(pos));
+    const radius=r[i]+(r[i+1]-r[i])*(pos-i);
+    return {ice,cx,lip,end,r,fill,top,radius};
+  }
+  function guideLayout(d,stage={}){
+    const spec=glassSpec(d);if(!spec)return null;
+    const box=glassLayout(d), liquid=liquidSpec(d,spec.g,stage);
+    const x=box.x-box.w/2+box.w*liquid.cx/100,top=box.bottom-box.h;
+    return {x,rim:top+box.h*liquid.lip/100,surface:top+box.h*liquid.top/100,
+      halfWidth:box.w*Math.min(liquid.r[0],Math.max(liquid.radius,liquid.r[0]*.5))/100,
+      height:box.h*(liquid.end-liquid.lip)/100,ice:!!liquid.ice};
+  }
   function paint(ctx,d,stage={}){
     const spec=glassSpec(d);
     if(!loaded||!spec)return false;
@@ -333,24 +356,19 @@ const finishedDrink = (() => {
     function layer(depth){
       for(const p of parts.filter(p=>p.depth===depth)){
         const a=byId.get(p.id),inner=depth==='bottom'||depth==='inside';
+        const index=parts.indexOf(p), progress=stage.garnishProgress??1;
+        const launch=Math.min(.55,index*.12),u=Math.max(0,Math.min(1,(progress-launch)/Math.max(.2,1-launch)));
+        if(u===0)continue;
+        // Keep the approved final position/scale/rotation unchanged. The
+        // guide's garnish travels down into place, rather than fading in.
+        const fall=stage.garnishProgress==null?0:(1-u*u)*h*1.15;
         sprite(a,glass.x+(inner?0:w*.36)+p.x,
-          glass.y+h*(depth==='bottom' ? .15:depth==='inside'?-.10:-.43)+p.y,
-          p.scale/Math.max(a.crop[2],a.crop[3]),{...p,opacity:globalOpacity*(stage.garnishProgress??1)});
+          glass.y+h*(depth==='bottom' ? .15:depth==='inside'?-.10:-.43)+p.y-fall,
+          p.scale/Math.max(a.crop[2],a.crop[3]),{...p,opacity:globalOpacity});
       }
     }
     layer('behind');
-    const id=Number(g.id.slice(1)),ice=stage.ice===false?null:servingIce(d,g);
-    const [cx,lip,end,...r]=bowls[id-1];
-    // Visual serving capacities in ml, ordered like bowls. Allow for dilution and ice.
-    const capacity=[120,300,200,350,150,250,120,225,250,300,120,300,200,350,300,200,130,350,300][id-1];
-    const ml=Object.values(d.r||{}).reduce((sum,v)=>sum+(Number(v)||0),0);
-    const finalIce=servingIce(d,g);
-    const displacement=finalIce?(finalIce.index===5 ? .50:.36):0;
-    const minimum=finalIce ? .72:([3,8].includes(id) ? .46:.76);
-    const fill=Math.min(finalIce ? .94:.91,Math.max(minimum,ml*1.15/capacity+displacement))*Math.max(0,Math.min(1,stage.fill??1));
-    const top=end-(end-lip)*fill;
-    const pos=(1-fill)*(r.length-1),i=Math.min(r.length-2,Math.floor(pos));
-    const radius=r[i]+(r[i+1]-r[i])*(pos-i);
+    const {ice,cx,lip,end,r,fill,top,radius}=liquidSpec(d,g,stage);
     ctx.save();ctx.translate(glass.x-w/2,glass.y-h/2);ctx.scale(w/100,h/100);
     ctx.beginPath();
     const y=j=>lip+(end-lip)*j/(r.length-1);
@@ -361,7 +379,7 @@ const finishedDrink = (() => {
     shade.addColorStop(0,'#ffffff18');shade.addColorStop(1,'#1a0f3955');
     ctx.fillStyle=shade;ctx.fillRect(0,top,100,end-top);
     if(stage.details!==false)detail(ctx,d,cx,top,end,[radius],"body");}
-    if(ice&&(stage.iceProgress??1)>0)drawIce(ctx,ice,cw,ch,stage.iceProgress??1);
+    if(ice&&(stage.iceProgress??1)>0)drawIce(ctx,ice,cw,ch,stage.iceProgress??1,stage.iceAgitation??0);
     ctx.restore();
     ctx.save();ctx.translate(glass.x-w/2,glass.y-h/2);ctx.scale(w/100,h/100);
     if(fill>0){ctx.beginPath();ctx.ellipse(cx,top,radius,3,0,0,Math.PI*2);
@@ -387,5 +405,5 @@ const finishedDrink = (() => {
     ctx.drawImage(images[box.asset.sheet],...box.asset.crop,-box.w/2,-box.h,box.w,box.h);
     ctx.restore();
   }
-  return {ready,paint,decorations,effects,servingIce,drawEmpty,emptyLayout,glassLayout};
+  return {ready,paint,decorations,effects,servingIce,drawEmpty,emptyLayout,glassLayout,guideLayout};
 })();

@@ -12,8 +12,8 @@ test("Guide uses supplied PNG objects with preserved proportions and contact piv
     assert.equal(png.readUInt32BE(16),w);assert.equal(png.readUInt32BE(20),h);
     return [id,"data:image/png;base64,"+png.toString("base64")];
   }));
-  const calls=[],rot=[],moves=[];
-  const ctx=new Proxy({drawImage:(...a)=>calls.push(a),rotate:a=>rot.push(a),translate:(...a)=>moves.push(a)},
+  const calls=[],rot=[],moves=[],curves=[],paths=[];
+  const ctx=new Proxy({drawImage:(...a)=>calls.push(a),rotate:a=>rot.push(a),translate:(...a)=>moves.push(a),createLinearGradient:()=>({addColorStop(){}}),quadraticCurveTo:(...a)=>curves.push(a),moveTo:(...a)=>paths.push(a)},
     {get:(o,k)=>o[k]??(()=>{})});
   const tools=runInNewContext(html.slice(start,end)+"\nguideTools",
     {Image:class{set src(s){this.id=Object.keys(urls).find(k=>urls[k]===s);assert.ok(this.id);[this.width,this.height]=shapes[this.id]}async decode(){}},console});
@@ -28,8 +28,23 @@ test("Guide uses supplied PNG objects with preserved proportions and contact piv
     assert.equal(calls.length,1);assert.equal(calls[0][0].id,id);
     for(const t of [0,1]){calls.length=0;tools.overlay(ctx,action,t,45,60,"#a83b5a");assert.equal(calls.length,0);}
   }
-  calls.length=0;rot.length=0;moves.length=0;tools.pour(ctx,"fill",.5,45,"#a83b5a");
-  assert.deepEqual(moves.at(-1),[110,26]);assert.ok(rot.at(-1)<0);
+  const g={x:110,rim:45,surface:60,halfWidth:15,height:60,ice:true};
+  calls.length=0;rot.length=0;moves.length=0;tools.pour(ctx,"fill",.5,g.rim,"#a83b5a",g);
+  assert.ok(rot.at(-1)<0);
+  const q=tools.pourPose("fill",.5,g);
+  assert.deepEqual(moves.at(-1),[q.x,q.y]);
+  assert.ok(q.from.y<g.rim&&q.to.y===g.surface);
+  assert.ok(curves.length>=3);
+  const angle=q.angle,h0=q.h,w0=h0*65/135,dx=-w0*.43,dy=-h0*.018;
+  assert.ok(Math.abs(q.x+dx*Math.cos(angle)-dy*Math.sin(angle)-q.from.x)<1e-8);
+  assert.ok(Math.abs(q.y+dx*Math.sin(angle)+dy*Math.cos(angle)-q.from.y)<1e-8);
+  for(const t of [0,.12,.85,1]){curves.length=0;tools.pour(ctx,"fill",t,g.rim,"#a83b5a",g,"stream");assert.equal(curves.length,0);}
+  calls.length=0;curves.length=0;tools.pour(ctx,"fill",.5,g.rim,"#a83b5a",g,"stream");assert.equal(calls.length,0);assert.ok(curves.length);
+  // Submerged spoon sits near the side, and tip stops just below surface.
+  moves.length=0;tools.overlay(ctx,"soft",.5,g.rim,g.height,"#a83b5a",g,"stream");
+  assert.ok(moves.at(-1)[0]<g.x-5);assert.equal(moves.at(-1)[1],g.surface+3);
+  calls.length=0;tools.pour(ctx,"fill",.5,g.rim,"#a83b5a",g,"tool");
+  assert.equal(tools.pourProgress(.1),0);assert.equal(tools.pourProgress(.8),1);
   const [im,x,y,w,h]=calls[0];assert.equal(im.id,"jigger");assert.equal(x,-w*.5);assert.equal(y,-h*.065);
   assert.equal(tools.scene(ctx,"blend",.5,"#fff"),false);
 });
